@@ -2760,7 +2760,7 @@ for (const L of ["a", "b", "c"]) {
 </script>
 <script>
 /* ---------- מסלול גיבוי: תיווך מוצפן (MQTT על WebSocket). השרת רואה רק נתונים מוצפנים ---------- */
-const RELAYS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+const RELAYS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://mqtt.eclipseprojects.io:443/mqtt"];
 const enc = new TextEncoder(), dec = new TextDecoder();
 async function deriveRoom(code) {
   const base = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveBits"]);
