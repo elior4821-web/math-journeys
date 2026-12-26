@@ -66,6 +66,9 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:start;
 <script>
 /* ===== תוכן המבדק. כל הטקסטים נכתבו במיוחד. בכל שאלת בחירה התשובה הנכונה כתובה ראשונה, והמערכת מערבבת ===== */
 const GRADES = { 4: "ד׳", 5: "ה׳", 6: "ו׳" };
+/* קצב קריאה בקול, מילים בדקה: טבלה מקובלת בהוראה מתקנת, לא נורמה ארצית רשמית. אפשר להחליף כאן במספרים אחרים: [מ, עד] */
+const NORM_WPM = { 2: [40, 60], 3: [60, 80], 4: [80, 100], 5: [100, 120], 6: [120, null] };
+const GR = { 2: "ב׳", 3: "ג׳", 4: "ד׳", 5: "ה׳", 6: "ו׳" };
 const DIMS = { E: "מידע גלוי", I: "מה שמשתמע", P: "פרשנות ורעיון מרכזי", V: "הערכה וביקורת" };
 
 const ALOUD = {
@@ -548,6 +551,9 @@ let sure = false; function ask2(fn) { if (sure) { sure = false; fn(); } else { s
 /* ---------- דוח ---------- */
 const DOMS = [["read", "קריאה בקול", 15], ["comp", "הבנת הנקרא", 40], ["lang", "לשון ומילים", 25], ["write", "כתיבה", 20]];
 const G = (n) => "כיתה " + GRADES[n];
+const wpmGrade = (w) => { const k = Object.keys(NORM_WPM).map(Number).filter((g) => w >= NORM_WPM[g][0]); return k.length ? Math.max(...k) : 0; };
+const wpmText = (s, w) => { const n = NORM_WPM[s.grade], g = wpmGrade(w); return `${g ? `מתאים לטווח של כיתה ${GR[g]}` : `מתחת לטווח של כיתה ${GR[2]}`}; המקובל ב${G(s.grade)}: ${n[1] ? `${n[0]} עד ${n[1]}` : `${n[0]} ומעלה`}`; };
+const accBand = (a) => (a > .85 ? "גבוה" : a >= .65 ? "בינוני" : "נמוך");
 const idx = (s, k) => s.plan.findIndex((x) => x.k === k);
 function langRows(s) {
   return LANG.map((l) => { const f = (term) => { const i = s.plan.findIndex((x) => x.k === "lang" && x.id === l.id && x.term === term); return i < 0 ? null : pts(s.plan[i], s.r[i]); }; const n = f(false); return { l, n, m: f(true), hasTerm: !!l.m && s.grade > 4 }; }).filter((x) => x.n != null);
@@ -574,7 +580,9 @@ function insights(s, R) {
     const fl = ((s.r[idx(s, "aloud")] || {}).rate || {}).flow;
     if (R.al.acc >= .97) good.push(`קריאה מדויקת: ${pct(R.al.acc)}% מהמילים נקראו נכון`); else if (R.al.acc < .93) find.push(`הדיוק בקריאה בקול ${pct(R.al.acc)}%. הפענוח עצמו עדיין דורש מאמץ`);
     if (fl != null && fl <= 1) find.push("הקריאה קטועה, עם עצירות רבות"); else if (fl === 3) good.push("קריאה רציפה וקולחת");
-    if (R.al.acc < .93 || (fl != null && fl <= 1)) T("שטף קריאה", "קריאה מאומצת משאירה פחות כוח להבנה.", "חמש דקות בתחילת שיעור: קוראים אותו קטע קצר שלוש פעמים ורושמים כל פעם את הקצב. אפשר לקרוא יחד, משפט אתה ומשפט הוא.");
+    const slow = R.al.wpm != null && R.al.wpm < NORM_WPM[s.grade - 1][0];
+    if (slow) find.push(`קצב הקריאה בקול, ${R.al.wpm} מילים נכונות בדקה, נמוך מהמקובל לכיתה (${wpmText(s, R.al.wpm)})`);
+    if (R.al.acc < .93 || slow || (fl != null && fl <= 1)) T("שטף קריאה", "קריאה מאומצת משאירה פחות כוח להבנה.", "חמש דקות בתחילת שיעור: קוראים אותו קטע קצר שלוש פעמים ורושמים כל פעם את הקצב. אפשר לקרוא יחד, משפט אתה ומשפט הוא.");
   }
   if (R.retell) { if (R.retell[0] >= 3) good.push(`סיפור מחדש של הקטע בעל פה: ${R.retell[0]} מתוך ${R.retell[1]} נקודות עיקריות`); else if (R.retell[0] <= 1) find.push(`אחרי הקריאה בקול נזכרו רק ${R.retell[0]} מתוך ${R.retell[1]} נקודות עיקריות`); }
   let heavy = false;
@@ -611,7 +619,7 @@ const mark = (p) => (p == null ? "לבדיקה" : p === 1 ? "נכון" : p === 0
 
 function reportText(R, I) {
   const L = [`מבדק עברית: ${S.names.g}, ${G(S.grade)}, ${new Date(S.date).toLocaleDateString("he-IL")}`, `ציון משוקלל: ${pct(R.total)}${R.partial ? " (חלקי)" : ""}`]; if (levelText(R)) L.push(`הבנת הנקרא: ${levelText(R)}`);
-  L.push("", ...DOMS.filter(([k]) => R[k] != null).map(([k, t]) => `${t}: ${pct(R[k])}`)); if (R.al) L.push(`קצב קריאה בקול: ${R.al.wpm ?? "–"} מילים נכונות בדקה, דיוק ${pct(R.al.acc)}%`);
+  L.push("", ...DOMS.filter(([k]) => R[k] != null).map(([k, t]) => `${t}: ${pct(R[k])}`)); if (R.al) L.push(`קצב קריאה בקול: ${R.al.wpm ?? "–"} מילים נכונות בדקה, דיוק ${pct(R.al.acc)}%`, ...(R.al.wpm != null ? [`${wpmText(S, R.al.wpm)} (טבלה מקובלת, לא רשמית)`] : []));
   if (I.good.length) L.push("", "מה הולך טוב:", ...I.good.map((x) => "• " + x)); if (I.find.length) L.push("", "מה בולט:", ...I.find.map((x) => "• " + x)); if (I.todo.length) L.push("", "במה להתחיל:", ...I.todo.map((x, i) => `${i + 1}. ${x.t}: ${x.how}`));
   L.push("", "כל התשובות:"); S.plan.forEach((st, i) => { const q = item(st), r = S.r[i]; if (!q || !r || !seen(r)) return; L.push(`• ${q.q} | ${ansText(st, r)} | ${mark(pts(st, r))} | ${mmss(r.ms)}${r.help ? " | בעזרה" : ""}${r.note ? " | " + r.note : ""}`); });
   if (R.w >= 0 && clean((S.r[R.w] || {}).text)) L.push("", "מה שנכתב:", S.r[R.w].text); if (S.notes) L.push("", "הערות:", S.notes);
@@ -634,7 +642,7 @@ function vReport() {
       R.unratedRead && h("div.pend", {}, h("p", {}, h("b", {}, "קריאה בקול")), pick4(idx(S, "aloud"), "flow", FLU.flow), pick4(idx(S, "aloud"), "expr", FLU.expr))),
     R.pendingW && writing(),
     h("section", {}, h("h2", {}, "לפי תחום"), O && h("p.note", {}, `בהשוואה למבדק מ-${new Date(old.date).toLocaleDateString("he-IL")}`),
-      DOMS.filter(([k]) => S.parts.includes(k)).map(([k, t]) => bar(t, R[k], k === "read" && R.al ? `דיוק ${pct(R.al.acc)}%, ${R.al.wpm ?? "–"} מילים נכונות בדקה, ${R.al.s} היתקעויות${R.retell ? `. סיפר מחדש ${R.retell[0]} מתוך ${R.retell[1]} נקודות` : ""}` : k === "comp" ? R.texts.map((x) => `${x.heard ? "בהקראה" : "בקריאה לבד"}: ${pct(x.p)}, רמת ${G(x.lvl)}`).join(". ") : null, O && O[k]))),
+      DOMS.filter(([k]) => S.parts.includes(k)).map(([k, t]) => bar(t, R[k], k === "read" && R.al ? `דיוק ${pct(R.al.acc)}%, ${R.al.wpm ?? "–"} מילים נכונות בדקה, ${R.al.s} היתקעויות${R.al.wpm != null ? `. קצב: ${wpmText(S, R.al.wpm)}` : ""}. דיוק לפי כלי משרד החינוך: ${accBand(R.al.acc)}${R.retell ? `. סיפר מחדש ${R.retell[0]} מתוך ${R.retell[1]} נקודות` : ""}` : k === "comp" ? R.texts.map((x) => `${x.heard ? "בהקראה" : "בקריאה לבד"}: ${pct(x.p)}, רמת ${G(x.lvl)}`).join(". ") : null, O && O[k]))),
     I.good.length > 0 && h("section", {}, h("h2", {}, "מה הולך טוב"), h("ul", {}, I.good.map((x) => h("li", {}, x)))),
     I.find.length > 0 && h("section", {}, h("h2", {}, "מה בולט"), h("ul", {}, I.find.map((x) => h("li", {}, x)))),
     I.todo.length > 0 && h("section", {}, h("h2", {}, "במה להתחיל"), h("ol.start", {}, I.todo.map((x) => h("li", {}, h("b", {}, x.t), h("p", {}, x.why), h("p", {}, x.how))))),
@@ -645,7 +653,7 @@ function vReport() {
     R.pending.length === 0 && S.plan.some((st, i) => item(st) && !item(st).o && S.r[i] && S.r[i].grade != null) && h("details.noprint", {}, h("summary", {}, "לתקן בדיקה של תשובות פתוחות"), S.plan.map((st, i) => (item(st) && !item(st).o && S.r[i] && S.r[i].grade != null ? h("div.pend", {}, h("p", {}, item(st).q), h("p.live", {}, S.r[i].text), grader(i)) : null))),
     h("section.noprint", {}, h("label", { for: "rn" }, "הערות שלי לדוח"), h("textarea#rn", { rows: 3, value: S.notes, oninput: (e) => { S.notes = e.target.value; saveR(); } })), S.notes && h("section.onlyprint", {}, h("h2", {}, "הערות"), h("p", {}, S.notes)),
     h("section.noprint", {}, h("h2", {}, "הודעה לאמא"), h("p.note", {}, "בלי ציון. אפשר לערוך לפני ששולחים."), h("textarea#pt", { rows: 11, value: S.parent ?? parentText(R, I), oninput: (e) => { S.parent = e.target.value; saveR(); } }), copyBtn("העתקת ההודעה", () => $("#pt").value, "par", "primary")),
-    h("section", {}, h("h2", {}, "איך חושב הציון"), h("p.note", {}, "קריאה בקול 15%, הבנה 40%, לשון 25%, כתיבה 20%. תחום שלא נבדק לא נספר. טקסט ברמה אחת מתחת לכיתה נספר ב-85% ושתי רמות מתחת ב-70%. תשובה עם עזרה נספרת כחצי. זה כלי עזר למורה, לא מבחן רשמי ולא אבחון, ואין בו השוואה לנורמה ארצית.")),
+    h("section", {}, h("h2", {}, "איך חושב הציון"), h("p.note", {}, "קריאה בקול 15%, הבנה 40%, לשון 25%, כתיבה 20%. תחום שלא נבדק לא נספר. טקסט ברמה אחת מתחת לכיתה נספר ב-85% ושתי רמות מתחת ב-70%. תשובה עם עזרה נספרת כחצי. טווחי הקצב לקוחים מטבלה מקובלת בהוראה מתקנת. הם לא נורמה ארצית רשמית ולא נספרים בציון. זה כלי עזר למורה, לא מבחן רשמי ולא אבחון.")),
     h("div.nav.noprint", {}, copyBtn("העתקת הדוח המלא", () => reportText(R, I), "rep"), btn("הדפסה או שמירה כ-PDF", () => print(), "second"), live && btn("חזרה למבדק", () => act({ type: "back" }), "link"), btn("לדף הפתיחה", reset, "link"), btn(sure ? "בטוח? הדוח יימחק מהדפדפן" : "מחיקת הדוח", () => ask2(() => { disk.set("mivdak-history", (disk.get("mivdak-history") || []).filter((x) => x.id !== S.id)); reset(); }), "link")));
 }
 function saveR() { archive(); if ((disk.get("mivdak-active") || {}).S?.id === S.id) disk.set("mivdak-active", { mode, code, S }); }
