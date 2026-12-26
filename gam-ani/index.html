@@ -3172,7 +3172,7 @@ function vMenu() {
   const any = Object.keys(S.played).length;
   return h("main", {}, h("h1", {}, any ? "מה עכשיו?" : mode === "guest" ? `היי ${nameOf("g")}, במה מתחילים?` : "במה מתחילים?"),
     h("div.games", {}, GAMES.map(([k, t, d]) => h("button.game", { onclick: () => act({ type: "open", game: k }) }, art[k](), h("span", {}, h("b", {}, t), h("small", {}, S.played[k] ? "שיחקנו. אפשר שוב" : d))))),
-    mode !== "guest" && any ? btn("סיום וסיכום", () => act({ type: "end" }), "second") : null);
+    mode !== "guest" && any ? [btn("סיום וסיכום", () => act({ type: "end" }), "second"), mode === "host" && toTest()] : null);
 }
 
 /* מי מנחש נכון */
@@ -3294,8 +3294,9 @@ function vEnd() {
       h("section.sum", {}, h("h2", {}, "הסיכום שלך"), h("p.note", {}, "מופיע רק במסך הזה. שום דבר לא נשמר ברשת, אז כדאי להעתיק לפני שסוגרים."),
         h("label", { for: "nt-all" }, "משהו להוסיף?"), h("textarea#nt-all", { rows: 2, value: S.notes.all || "", oninput: (e) => { S.notes.all = e.target.value; store.set("gamani-host", { mode, code, S }); $("#sumtext").textContent = summary(); } }),
         h("pre#sumtext", {}, summary()), copyBtn("העתקת הסיכום", summary, "sum", "primary")),
-      h("div.nav", {}, btn("חזרה לתפריט", () => act({ type: "menu" }), "second"), btn(sure ? "למחוק הכול ולהתחיל מחדש?" : "משחק חדש", () => { if (sure) reset(); else { sure = true; render(); setTimeout(() => { sure = false; render(); }, 4000); } }, "link"))]);
+      h("div.nav", {}, btn("חזרה לתפריט", () => act({ type: "menu" }), "second"), toTest(), btn(sure ? "למחוק הכול ולהתחיל מחדש?" : "משחק חדש", () => { if (sure) reset(); else { sure = true; render(); setTimeout(() => { sure = false; render(); }, 4000); } }, "link"))]);
 }
+const toTest = () => btn("למבדק עברית", () => { store.set("mivdak-prefill", { name: S.names.g, grade: { a: 4, b: 4, c: 6 }[S.level] }, localStorage); open("../mivdak/", "_blank"); }, "link");
 function reset() { net.stop(); store.del("gamani-host"); S = null; mode = null; link = "off"; sure = false; render(); }
 
 function aside() {
