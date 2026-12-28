@@ -525,6 +525,8 @@ const clone = (x) => JSON.parse(JSON.stringify(x));
 let mode = null;          /* desk = המחשב של הילד | remote = הפלאפון של המורה | file = צפייה בדוח שמור */
 let S = null, link = "off", code = null;
 const CAP = 14, STAY = 7, EVERY = 2;
+/* דוחות ושיעורים שנשמרו בגרסה הקודמת */
+const fixOld = (s) => (s && s.plan ? { base: {}, cur: {}, miss0: {}, re: {}, an: {}, hold: {}, log: [], m: 0, ...s } : s);
 const lobby = () => ({ screen: "lobby" });
 const rec = (s, i = s.i) => (s.r[i] = s.r[i] || {});
 const ord = (o) => shuffle(o.map((_, i) => i));
@@ -1205,8 +1207,8 @@ const tl = (ms) => (ms > 0 ? `נשארו ${Math.ceil(ms / 60000)} דק׳` : "ה�
 const joinUrl = () => location.href.split("#")[0].split("?")[0] + "#" + code;
 let copied = "", form = { name: "", grade: 5, list: null, len: 50, join: "", meet: true };
 function copyBtn(label, text, key, cls = "second") { return btn(copied === key ? "הועתק" : label, async () => { try { await navigator.clipboard.writeText(text()); } catch { const t = h("textarea", { value: text() }); document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); } copied = key; render(); setTimeout(() => { copied = ""; render(); }, 1800); }, cls); }
-const hist = () => { const L = disk.get("zinuk-history") || []; return L.length ? h("section", {}, h("h2", {}, "דוחות קודמים"), h("p.note", {}, "שמורים רק במכשיר הזה."), L.map((x) => h("div", {}, btn(`${x.name}, כיתה ${GRADES[x.grade]}, ${new Date(x.date).toLocaleDateString("he-IL")}`, () => { S = clone(x); if (S.screen !== "report") { S.screen = "report"; S.ended = S.ended || S.t0; } mode = "file"; render(); }, "link")))) : null; };
-function openDesk(old) { mode = "desk"; code = old ? old.code : newCode(); S = old ? old.S : lobby(); if (S.screen === "run" && !S.paused && Date.now() - (old.at || 0) > 60000) S.paused = Math.max(S.t0, old.at || S.t0); store.set("zinuk-tab", code); wake(); net.host(); render(); }
+const hist = () => { const L = disk.get("zinuk-history") || []; return L.length ? h("section", {}, h("h2", {}, "דוחות קודמים"), h("p.note", {}, "שמורים רק במכשיר הזה."), L.map((x) => h("div", {}, btn(`${x.name}, כיתה ${GRADES[x.grade]}, ${new Date(x.date).toLocaleDateString("he-IL")}`, () => { S = fixOld(clone(x)); if (S.screen !== "report") { S.screen = "report"; S.ended = S.ended || S.t0; } mode = "file"; render(); }, "link")))) : null; };
+function openDesk(old) { mode = "desk"; code = old ? old.code : newCode(); S = old ? fixOld(old.S) : lobby(); if (S.screen === "run" && !S.paused && Date.now() - (old.at || 0) > 60000) S.paused = Math.max(S.t0, old.at || S.t0); store.set("zinuk-tab", code); wake(); net.host(); render(); }
 function openRemote(c) { code = c; mode = "remote"; const o = disk.get("zinuk-remote"); net.token = o && o.code === c ? o.token : newCode() + newCode(); disk.set("zinuk-remote", { code: c, token: net.token }); net.tries = 0; S = null; wake(); net.join(); render(); }
 function vHome() {
   const act0 = disk.get("zinuk-active"), rem = disk.get("zinuk-remote"), phone = matchMedia("(pointer:coarse) and (max-width:700px)").matches;
