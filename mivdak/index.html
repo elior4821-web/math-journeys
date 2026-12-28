@@ -610,9 +610,10 @@ function insights(s, R) {
   if (d != null && d < .6) { if (e != null && e - d >= .2) find.push("מידע גלוי נמצא בקלות יחסית, והקושי מתחיל כשצריך להסיק"); else find.push("הסקת מסקנות והבנת הרעיון המרכזי עדיין קשות"); T("קריאה בין השורות", "הרבה שאלות בבית הספר דורשות להסיק, ולא רק לאתר.", "עובדים על מילים של שיר או על סרטון קצר: ״מה לא נאמר אבל אפשר להבין? איך יודעים?״ ורק אחר כך עוברים לטקסט."); }
   else if (d != null && d >= .75) good.push("הסקת מסקנות והבנה של מה שלא נאמר במפורש");
   if (R.open != null && R.mc != null && R.mc - R.open >= .3) find.push("בשאלות בחירה ההצלחה גבוהה בהרבה מאשר בתשובות כתובות. הקושי הוא גם בניסוח");
-  const no = R.rows.filter((x) => x.n < 1), term = R.rows.filter((x) => x.n === 1 && x.m != null && x.m < 1), both = R.rows.filter((x) => x.n === 1 && x.m === 1), nm = (L) => L.map((x) => x.l.t).join(", ");
+  const no = R.rows.filter((x) => x.n === 0), half = R.rows.filter((x) => x.n > 0 && x.n < 1), term = R.rows.filter((x) => x.n === 1 && x.m != null && x.m < 1), both = R.rows.filter((x) => x.n === 1 && x.m === 1), nm = (L) => L.map((x) => x.l.t).join(", ");
   if (both.length) good.push(`שליטה בנושא ובמונח: ${nm(both)}`);
   if (no.length) { find.push(`עוד לא מבוסס, גם בלי המונח: ${nm(no)}`); T("נושאי לשון מהיסוד", "כאן חסר הרעיון עצמו, לא רק השם שלו.", `נושא אחד בשיעור, קודם במשחק מיון ורק אחר כך בהגדרה. להתחיל ב: ${no.slice(0, 2).map((x) => x.l.t).join(", ")}.`); }
+  if (half.length) find.push(`הצליח רק בעזרה: ${nm(half)}. כדאי לבדוק שוב בלי עזרה`);
   if (term.length) { find.push(`הרעיון מובן, חסר המונח: ${nm(term)}`); T("מונחים בלשון", "ההבנה כבר שם, ולכן זה שיפור מהיר.", `כרטיסייה לכל מונח עם דוגמה אחת אישית. להתחיל ב: ${term.slice(0, 2).map((x) => x.l.t).join(", ")}.`); }
   if (R.write != null) {
     const o = R.oral.content, c = R.wrate.content;
