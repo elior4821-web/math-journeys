@@ -88,7 +88,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:start;
 <script>
 "use strict";
 /* ---------- משימות. ב-o התשובה הראשונה היא הנכונה. a = תשובה מספרית. w = משפט לסידור ---------- */
-const GRADES = { 5: "ה׳", 6: "ו׳", 7: "ז׳", 8: "ח׳" };
+const GRADES = { 5: "ה׳", 6: "ו׳", 7: "ז׳", 8: "ח׳", 9: "ט׳", 10: "י׳" };
 const SUBJ = { en: "אנגלית", ma: "מתמטיקה" };
 const mc = (q, o, x = {}) => ({ t: "mc", q, o, ...x });
 const nu = (q, x, a, e = {}) => ({ t: "num", q, x, a, ...e });
@@ -688,7 +688,7 @@ function saveR() { archive(); if ((disk.get("mesimot-active") || {}).S?.id === S
 
 
 /* ---------- פתיחה וחיבור ---------- */
-let form = { name: "", grade: 8, track: "base", list: TRACKS.base.list.slice(), join: "" };
+const pre = disk.get("mesimot-prefill") || {}, preG = GRADES[pre.grade] ? pre.grade : 8, preT = preG === 7 || preG > 8 ? "grade" : "base"; disk.del("mesimot-prefill"); let form = { name: clean(pre.name, 14), grade: preG, track: preT, list: TRACKS[preT].list.slice(), join: "" };
 const estMin = (list, T) => Math.round(list.reduce((t, k) => t + (ST[k].fixed ? 4 : k === "read" ? T.per * .8 : T.per * .55) + .5, 0) + 2 * Math.max(0, Math.ceil(list.length / T.every) - 1));
 function vHome() {
   const go = (m) => { form.name = clean(form.name, 14); if (!form.name) { $("#nm").focus(); return; } if (!form.list.length) return; S = newState(form); mode = m; if (m === "solo") { code = null; S.screen = "intro"; commit(); } else { code = newCode(); net.host(false); commit(); } };
@@ -699,7 +699,7 @@ function vHome() {
     active && active.S && active.S.screen !== "report" && h("div.resume", {}, h("p", {}, `המשימות של ${active.S.names.g} עוד פתוחות.`), btn("להמשיך", () => resume(active), "second")),
     h("label", { for: "nm" }, "שם פרטי של הילד"), h("input#nm", { value: form.name, maxlength: 14, autocomplete: "off", oninput: (e) => (form.name = e.target.value) }),
     h("p.lab", {}, "כיתה"), seg("grade", Object.entries(GRADES).map(([k, v]) => [+k, v])),
-    h("p.lab", {}, "מאיפה מתחילים"), seg("track", Object.entries(TRACKS).map(([k, v]) => [k, v.t]), (k) => (form.list = TRACKS[k].list.slice())), h("p.note", {}, `${T.per} שאלות במשימה, הפסקה אחרי כל ${T.every} משימות. בערך ${estMin(form.list, T)} דקות.`),
+    h("p.lab", {}, "מאיפה מתחילים"), seg("track", Object.entries(TRACKS).map(([k, v]) => [k, v.t]), (k) => (form.list = TRACKS[k].list.slice())), h("p.note", {}, `${form.grade > 8 ? "השאלות מגיעות עד רמת ח׳ בערך. " : ""}${T.per} שאלות במשימה, הפסקה אחרי כל ${T.every} משימות. בערך ${estMin(form.list, T)} דקות.`),
     h("details", { open: !!form.op, ontoggle: (e) => (form.op = e.target.open) }, h("summary", {}, "אילו משימות"), Object.entries(SUBJ).map(([s, n]) => [h("p.lab", {}, n), h("div.flags", {}, Object.keys(ST).filter((k) => ST[k].s === s).map((k) => btn(ST[k].t, () => tog(k), "chip", { "aria-pressed": String(form.list.includes(k)) })))])),
     btn("לפתוח משימות", () => go("host")), btn("ממכשיר אחד, בשיתוף מסך", () => go("solo"), "second"),
     hist.length ? h("section", {}, h("h2", {}, "דוחות קודמים"), h("p.note", {}, "שמורים רק בדפדפן הזה."), hist.map((x) => h("div.hist", {}, btn(`${x.names.g}, ${new Date(x.date).toLocaleDateString("he-IL")}`, () => { S = x; mode = "solo"; code = null; render(); }, "link")))) : null,

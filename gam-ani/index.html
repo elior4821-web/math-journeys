@@ -47,8 +47,8 @@ label,.lab{font-weight:500;font-size:16px}
 .hero h1{font-size:clamp(54px,17vw,76px);font-weight:800;line-height:1.05}
 .setup{display:flex;flex-direction:column;gap:12px}
 .setup .primary{margin-top:8px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-.seg button{min-height:50px;font-weight:500}
+.seg{display:grid;grid-template-columns:repeat(5,1fr);border:2px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.seg button{min-height:50px;font-weight:500;padding:0 2px;white-space:nowrap}
 .seg button+button{border-inline-start:2px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--blue);color:#fff}
 details{border-top:1px solid var(--line);padding-top:10px}
@@ -146,6 +146,16 @@ details>*+*{margin-top:8px}
 .sum{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:20px}
 pre{font:inherit;font-size:16px;white-space:pre-wrap;margin:0;background:#fff;padding:16px;border-radius:12px}
 aside{margin-top:32px;border-top:2px solid var(--blue);padding-top:14px;display:grid;gap:10px;font-size:16px}
+.g-ic svg{display:block;width:104px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.vsb{min-height:190px;border-radius:22px;padding:18px 12px;font-size:26px;font-weight:700;line-height:1.2;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center}.v0{background:var(--blue);color:#fff}.v1{background:var(--yellow)}.vsb:active:not(:disabled){transform:translateY(3px)}.vsb[aria-pressed=true]{box-shadow:0 0 0 4px var(--paper),0 0 0 8px var(--ink)}.vsb.match{background:var(--green);color:#fff}.vsb .tok{border:2px solid #fff}
+.fuse{height:8px;border-radius:4px;background:#DCE4E8;overflow:hidden}.fuse i{display:block;height:100%;background:var(--ink);transform-origin:right;animation:fuse linear forwards}@keyframes fuse{from{transform:scaleX(var(--from))}to{transform:scaleX(0)}}
+.opt small{color:var(--mute);font-weight:400;font-size:15px}.opt.lie{background:var(--ink);border-color:var(--ink);color:#fff}.opt.lie small{color:#C9D6DD}
+.no{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;box-shadow:inset 0 0 0 2px var(--line)}.no.on{background:var(--ink);color:#fff;box-shadow:none}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.cols .big{display:flex;align-items:center;gap:8px;margin-bottom:8px}.rk{margin:0;padding:0;list-style-position:inside;display:grid;gap:6px}.rk li{background:#fff;border:2px solid var(--line);border-radius:10px;padding:9px 12px}.rk .same{background:var(--green);border-color:var(--green);color:#fff}.rk small{display:block;font-size:14px;opacity:.85}
+.coins b{font-size:34px;font-weight:800}.shop{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{position:relative;background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 10px;display:grid;justify-items:center;gap:2px;text-align:center;font-weight:500;line-height:1.25}.item .em{font-size:36px}.item small{color:var(--mute);font-weight:400;font-size:15px}.item[aria-pressed=true]{border-color:var(--ink);background:#FFF0C2}.item:disabled{opacity:.4}.item .toks{position:absolute;top:8px;inset-inline-end:8px}
+.gam:disabled{opacity:.4}.team{font-size:42px;display:flex;flex-wrap:wrap;gap:8px}.out{list-style:none;margin:0;padding:0;display:grid;gap:10px}.out li{background:#fff;border-radius:12px;padding:12px 16px;border-inline-start:6px solid var(--line);display:grid}.out .y{border-color:var(--green)}
+.mission .quiet{color:#fff}
+@media (min-width:900px){.shop{grid-template-columns:repeat(3,1fr)}}
 @media (min-width:900px){
   #app:has(.with-aside){max-width:940px}
   .with-aside{display:grid;grid-template-columns:minmax(0,560px) 1fr;gap:0 48px;align-items:start}
@@ -2757,6 +2767,141 @@ for (const L of ["a", "b", "c"]) {
   DICE[L].forEach((t, i) => t.q.push(...DICE_MORE[L][i]));
   GUESS[L].push(...GUESS_MORE[L]);
 }
+
+/* ===== כיתות ז׳–י׳ ===== */
+LEVELS.d = "ז׳–ח׳"; LEVELS.e = "ט׳–י׳";
+const TEEN = (l) => l === "d" || l === "e";
+DICE.d = [
+  { t: "משחקים ומסך", q: [
+    "באיזה משחק הכי מעצבן להפסיד?", "איזה משחק מחקת וחזרת אליו בכל זאת?", "מה הדבר הכי שווה שבנית או השגת במשחק?", "איזה משחק מקבל יותר מדי כבוד?", "מה עדיף, משחק עם סיפור טוב או משחק עם חברים?", "אם היה אפשר לשנות דבר אחד במשחק שאוהבים, מה הוא היה?",
+    "איזו אפליקציה גוזלת לך הכי הרבה זמן?", "מה הדבר האחרון שלמדת מסרטון?", "איזה משחק היית מלמד או מלמדת אותי קודם?", "מה עושים כשהאינטרנט נופל לשעה?", "איזו דמות ממשחק הייתה שורדת הכי טוב בכיתה שלך?", "כמה זמן אפשר לשחק לפני שזה נמאס?"] },
+  { t: "מוזיקה, סדרות ורשת", q: [
+    "איזה שיר רץ אצלך השבוע?", "איזה שיר כולם אוהבים, ולך נמאס ממנו?", "על איזו סדרה אפשר לדבר איתך שעה?", "איזה סוג סרטונים מצחיק אותך הכי הרבה?", "איזה שיר מתאים להליכה הביתה מבית הספר?", "איזה סוף של סדרה או סרט היה הכי מאכזב?",
+    "אם היה לך ערוץ, על מה הוא היה?", "איזה טרנד הכי מיותר?", "איזה שיר מביך שאהבת פעם?", "איזה סרט אפשר לראות שוב ושוב?", "לאיזו הופעה היית הולך או הולכת מחר?", "איזו דמות מסדרה הכי דומה לך באופי?"] },
+  { t: "דעות ודברים קטנים", q: [
+    "איזו דעה שלך אף אחד בכיתה לא מסכים איתה?", "איזה מאכל אנשים אוהבים ולך הוא לא ברור?", "איזה דבר קטן משפר לך את היום?", "איזה דבר קטן מצליח לעצבן אותך כל פעם?", "על מה מתווכחים אצלכם בכיתה הכי הרבה?", "איזה חוק בלתי כתוב כולם צריכים להכיר?",
+    "מה דבר שכולם עושים, ולך הוא נראה מוזר?", "איזו מילה כולם אומרים ונמאס לשמוע?", "מה הכי טוב לאכול באחת בלילה?", "איזה כישרון חסר שימוש יש לך?", "איזו פדיחה כבר מצחיקה אותך היום?", "מה עדיף, חורף עם שמיכה או קיץ עם ים?"] },
+  { t: "מה אם", q: [
+    "אם היה אפשר לדעת הכול בנושא אחד, איזה נושא?", "אם היית מנהל או מנהלת של בית הספר לשבוע, מה משתנה ביום הראשון?", "אם היה אפשר לדבר עם חיה אחת, איזו?", "אם הטלפון שלך היה מדבר, על מה הוא היה מתלונן?", "אם היה אפשר לחזור על יום אחד שוב, איזה?", "אם היינו מתחלפים ליום, מה היה הכי קשה לי בחיים שלך?",
+    "אם היה לך כפתור שמשתיק דבר אחד בעולם, מה זה היה?", "אם היית ממציא או ממציאה חג, מה היו עושים בו?", "אם היה אפשר לשתול בראש של כולם שיר אחד, איזה?", "אם היו נותנים לך לתכנן חדר בבית הספר, מה היה בו?", "אם היה אפשר לדלג על דבר אחד בכל בוקר, על מה?", "אם היו עושים עליך סדרה, איך היו קוראים לה?"] },
+  { t: "מוטיבציה ולחץ", learn: 1, q: [
+    "מה גורם לך להתחיל משהו שאין לך חשק אליו?", "מתי הרגשת לאחרונה שהשתפרת במשהו?", "מה עוזר לך להירגע לפני מבחן?", "מה הדבר שהכי קל לך להתמיד בו?", "איזה משפט של מורה עוזר, ואיזה רק מלחיץ?", "מה עושים כשנתקעים ואין כוח להמשיך?",
+    "מתי ביום יש לך הכי הרבה כוח?", "על איזה דבר היית רוצה שיגידו לך ״כל הכבוד״ יותר?", "מה יותר מלחיץ, מבחן או לדבר מול הכיתה?", "איך נראית הפסקה שבאמת עוזרת לך?", "מה יכול להפוך יום גרוע ליום בסדר?", "איזה דבר קשה הצלחת לעשות בסוף?"] },
+  { t: "בית ספר בכנות", q: [
+    "איזה שיעור עובר לך הכי מהר?", "מה מורים לא קולטים על הגיל שלך?", "איזה מקצוע היה יותר טוב אם היו מלמדים אותו אחרת? איך?", "כשלא מבינים משהו, מה הכי טוב שהמורה יעשה?", "מה הדבר הכי שימושי שלמדת מחוץ לבית הספר?", "איך הכי קל לך לזכור חומר?",
+    "מה עדיף, הסבר קצר או הרבה דוגמאות?", "במה אנשים באים אליך לעזרה?", "מה הכי מעצבן בשיעורי בית?", "איך היה נראה שיעור פרטי מושלם?", "מה היית רוצה להבין סוף סוף עד סוף השנה?", "איזה מורה זכור לך לטובה, ולמה?"] }
+];
+DICE.e = [
+  { t: "מסך, משחקים ורשת", q: [
+    "איזו אפליקציה היית מוחק או מוחקת מהעולם?", "מה הדבר הכי מעניין שהאלגוריתם יודע עליך?", "איזה משחק עדיין שווה, גם אחרי שנים?", "על איזה נושא נפלת פעם לחור של סרטונים?", "מה עדיף, קבוצת וואטסאפ גדולה או שיחה עם אדם אחד?", "מה היה קורה לך בשבוע בלי טלפון?",
+    "איזה תוכן ברשת באמת מלמד אותך משהו?", "איזה טרנד יביך את כולנו בעוד עשר שנים?", "מה הכי מעצבן בהודעות קוליות?", "במה בינה מלאכותית עוזרת לך, ובמה היא רק מפריעה?", "איזה משחק היית ממליץ או ממליצה למי שלא משחק בכלל?", "מתי המסך עושה לך טוב, ומתי פחות?"] },
+  { t: "מוזיקה וסדרות", q: [
+    "איזה שיר מתאר את השבוע שלך?", "איזה אמן או להקה גילית לאחרונה?", "איזה אלבום או פלייליסט אפשר לשמוע מההתחלה עד הסוף?", "איזו סדרה קיבלה סוף גרוע?", "איזה סרט שינה לך משהו במחשבה?", "איזה שיר היה מושלם לקרדיטים של הסרט עליך?",
+    "איזה שיר ישן יותר ממך ועדיין מעולה?", "על איזו סדרה כולם מתלהבים, ולך היא סתם?", "מה שומעים כשצריך להתרכז?", "איזו דמות מסדרה היית רוצה כחבר או חברה?", "איזה שיר הורס לך את מצב הרוח?", "אם היה אפשר לראות הופעה אחת מכל הזמנים, של מי?"] },
+  { t: "דעות", q: [
+    "על מה שינית את דעתך השנה?", "איזה דבר כולם לוקחים ברצינות, ולך הוא נראה מיותר?", "איזו עצה שקיבלת הייתה באמת טובה?", "איזו עצה כולם נותנים, והיא לא עובדת?", "מה דבר שאנשים מבינים עליך לא נכון?", "על איזה נושא אפשר להתווכח איתך עד הבוקר?",
+    "מה הופך מישהו לחבר טוב?", "איזו תכונה הכי מרשימה אותך באנשים?", "איזה הרגל קטן שווה לכל אחד לאמץ?", "מה מבוגרים שוכחים על הגיל הזה?", "באיזה נושא היית רוצה לדעת יותר?", "איזו דעה לא פופולרית יש לך על אוכל?"] },
+  { t: "עתיד ומה אם", q: [
+    "איזה מקצוע מסקרן אותך, גם אם הוא לא הגיוני?", "מה היית לומד או לומדת אם לא היו ציונים?", "איזה דבר היית רוצה לדעת לעשות עד סוף התיכון?", "איפה היית רוצה לגור לשנה אחת?", "אם היה אפשר לשאול את עצמך מהעתיד שאלה אחת, מה השאלה?", "אם היה לך פודקאסט, על מה הוא היה?",
+    "אם היה אפשר לעבוד לשבוע בכל מקום בעולם, איפה?", "איזה דבר ייעלם מהעולם בעוד עשרים שנה?", "אם היית מתכנן או מתכננת תיכון חדש, מה היה בו?", "אם היה לך יום פנוי לגמרי מחר, איך הוא היה נראה?", "איזו בעיה בעולם היית רוצה שיפתרו קודם?", "איזה סיכון קטן שווה לקחת השנה?"] },
+  { t: "מוטיבציה ולחץ", learn: 1, q: [
+    "מה גורם לך להשקיע במשהו בלי שמבקשים ממך?", "איך אפשר לראות עליך שיש לחץ?", "מה באמת עוזר בתקופת מבחנים, ומה סתם אומרים?", "איזה דבר הפסקת באמצע, ומה גרם לזה?", "מה עדיף, מטרה גדולה או צעד קטן כל יום?", "מתי ציון לא שיקף את מה שידעת?",
+    "מה נותן לך כוח אחרי יום ארוך?", "איזו ציפייה של אחרים הכי מעייפת?", "במה היית רוצה להיות פחות קשה עם עצמך?", "מה הדבר שהכי גאה בו השנה, גם אם אף אחד לא ראה?", "איך הכי טוב להזכיר לך לעשות משהו, בלי לעצבן?", "איזו שעה ביום הכי טובה לך ללמוד?"] },
+  { t: "לימודים בכנות", q: [
+    "איזה מקצוע מרגיש לך שימושי, ואיזה לא?", "מה מפריד אצלך בין שיעור טוב לשיעור מבוזבז?", "איך הכי נכון ללמד אותך משהו חדש?", "מה היית רוצה שמורה פרטי יידע מראש?", "כשנתקעים בתרגיל, מה הצעד הראשון שלך?", "מה עוזר לך יותר, לתרגל לבד או עם מישהו?",
+    "איזה נושא הסתבך לך מתישהו ונשאר ככה?", "איזה מורה הצליח לעניין אותך, ואיך?", "מה כדאי שנעשה בתחילת כל שיעור?", "כמה זמן אפשר ללמוד ברצף לפני שזה מתבזבז?", "מה היית רוצה שיקרה בציונים עד סוף השנה?", "מה דבר שלמדת לבד, בלי בית ספר?"] }
+];
+GUESS.d = [
+  { q: "יום שישי בצהריים. מה עדיף?", o: ["לישון", "חברים", "מסך", "אוכל של שישי"] },
+  { q: "מה מזמינים?", o: ["המבורגר", "סושי", "פיצה", "שווארמה"] },
+  { q: "מה הכי מציק?", o: ["סוללה על 1%", "ספוילרים", "לקום מוקדם", "מישהו שלועס בקול"] },
+  { q: "איזה כוח-על?", o: ["לעצור את הזמן", "להיעלם", "לעוף", "לזכור הכול"] },
+  { q: "איך עונים להודעה?", o: ["מיד", "קוראים ושוכחים", "רק אימוג׳י", "קולית של שתי דקות"] },
+  { q: "איזה סוג משחק?", o: ["אקשן", "בנייה ויצירה", "ספורט ומרוצים", "לא ממש משחקים"] },
+  { q: "איזה סרט רואים הערב?", o: ["קומדיה", "אימה", "אקשן", "דוקו"] },
+  { q: "איזה תפקיד בעבודה קבוצתית?", o: ["עושה הכול", "מחלק תפקידים", "אחראי על המצב רוח", "מופיע בסוף"] },
+  { q: "איזו חופשה?", o: ["ים", "חו״ל", "בית ומזגן", "טיול עם חברים"] },
+  { q: "מה הכי קשה לוותר עליו לשבוע?", o: ["טלפון", "מוזיקה", "ממתקים", "לישון מאוחר"] },
+  { q: "איזה שעון הכי מתאים לך?", o: ["ציפור בוקר", "אחר הצהריים", "ערב", "חיית לילה"] },
+  { q: "מה הכי עוזר כשחומר מסתבך?", o: ["דוגמה פתורה", "הסבר במילים פשוטות", "לנסות לבד", "הפסקה וחזרה"], learn: 1 },
+  { q: "מתי לומדים למבחן?", o: ["כמה ימים לפני", "ערב לפני", "בהפסקה שלפני", "איזה מבחן?"], learn: 1 },
+  { q: "מה הכי מלחיץ בלימודים?", o: ["מבחנים", "לדבר מול הכיתה", "לא להבין משהו", "ציונים"], learn: 1 },
+  { q: "איך נראה שיעור טוב?", o: ["הרבה תרגול", "משחק ותחרות", "שיחה והסברים", "קצר ולעניין"], learn: 1 }
+];
+GUESS.e = [
+  { q: "יום פנוי לגמרי. מה קודם?", o: ["לישון", "חברים", "ספורט או אוויר", "סדרה"] },
+  { q: "קפה, תה או כלום?", o: ["קפה", "תה", "משהו קר ומתוק", "כלום, תודה"] },
+  { q: "איך הכי נוח לדבר?", o: ["פנים אל פנים", "הודעות", "שיחת טלפון", "הודעות קוליות"] },
+  { q: "מה הכי מציק באנשים?", o: ["מאחרים", "מתקנים כל מילה", "מדברים בסרט", "לא עונים"] },
+  { q: "איזה כוח-על?", o: ["לעצור את הזמן", "לקרוא מחשבות", "לדעת כל שפה", "לא להזדקק לשינה"] },
+  { q: "איזה סרט הערב?", o: ["מתח", "קומדיה", "דוקו", "מדע בדיוני"] },
+  { q: "איזה תפקיד בקבוצה?", o: ["מוביל", "מתכנן", "עושה את העבודה", "שומר על אווירה טובה"] },
+  { q: "לאן טסים מחר?", o: ["עיר גדולה", "הרים ושלג", "אי שקט", "יפן, ברור"] },
+  { q: "מה הכי קשה לוותר עליו לשבוע?", o: ["טלפון", "מוזיקה", "שינה", "זמן לבד"] },
+  { q: "איך מקבלים החלטה?", o: ["תחושת בטן", "רשימת בעד ונגד", "שואלים מישהו", "דוחים למחר"] },
+  { q: "מתי המוח עובד הכי טוב?", o: ["בוקר", "צהריים", "ערב", "אחרי חצות"], learn: 1 },
+  { q: "איך לומדים למבחן?", o: ["סיכומים", "תרגול שאלות", "מסבירים למישהו", "קוראים וזהו"], learn: 1 },
+  { q: "מה הכי מוריד מוטיבציה?", o: ["יותר מדי חומר", "לא להבין בשביל מה", "ציון לא הוגן", "עייפות"], learn: 1 },
+  { q: "מה הכי עוזר כשיש לחץ?", o: ["ספורט או הליכה", "מוזיקה", "לדבר עם מישהו", "לסיים כבר עם זה"], learn: 1 },
+  { q: "מה הכי חשוב במורה פרטי?", o: ["סבלנות", "הסברים ברורים", "חוש הומור", "שלא יחפור"], learn: 1 }
+];
+/* cam = דורש מצלמה. תמיד אפשר להחליף */
+MISSIONS.d = [
+  { t: "קרב מבטים: מי שמחייך ראשון מפסיד.", cam: 1 }, { t: "מביאים את החפץ הכי מוזר שאפשר להגיע אליו בעשר שניות.", cam: 1 }, { t: "מציירים אחד את השני בעשר שניות, בלי להסתכל על הדף.", cam: 1 },
+  { t: "מוכרים אחד לשני את החפץ הכי קרוב, בחמש עשרה שניות." }, { t: "ממציאים יחד שם ללהקה ואת שם השיר הראשון שלה." }, { t: "חצי דקה עונים על הכול רק בשאלות." }, { t: "אומרים ״נגמרה הסוללה״ כמו בטריילר לסרט אימה." }, { t: "בונים יחד סיפור: כל אחד בתורו, רק שלוש מילים. חמישה סיבובים." }, { t: "כל אחד מתאר סרט או משחק בצורה הכי גרועה שאפשר, והשני מנחש." }
+];
+MISSIONS.e = [
+  { t: "מציירים אחד את השני בעשר שניות, בלי להסתכל על הדף.", cam: 1 }, { t: "מראים חפץ מהחדר שיש לו סיפור, ומספרים אותו בחצי דקה.", cam: 1 }, { t: "קרב מבטים: מי שמחייך ראשון מפסיד.", cam: 1 },
+  { t: "כל אחד מתאר סרט או סדרה בצורה הכי גרועה שאפשר, והשני מנחש." }, { t: "ממציאים יחד סטארט-אפ מיותר לגמרי ואת הסיסמה שלו." }, { t: "חצי דקה מגינים ברצינות על דעה מגוחכת: ״מרק הוא משקה״." }, { t: "בונים יחד סיפור: כל אחד בתורו, רק שלוש מילים. חמישה סיבובים." }, { t: "כל אחד אומר שלוש מילים שמתארות את השבוע, והשני שואל על אחת מהן." }, { t: "ממציאים מילה חדשה בעברית ומסבירים מתי משתמשים בה." }
+];
+
+/* או-או: בחירה מהירה */
+const OROR = {
+  d: [["לילה", "בוקר"], ["פיצה", "המבורגר"], ["מוזיקה", "סדרות"], ["חורף", "קיץ"], ["להתחיל מהקשה", "להתחיל מהקל"], ["מחשב", "קונסולה"], ["כלב", "חתול"], ["לנצח לבד", "לנצח בקבוצה"], ["מתוק", "מלוח"], ["לשמוע הסבר", "לראות דוגמה"], ["הרים", "ים"], ["ספוילר קטן", "אף מילה"], ["הפסקה אחת ארוכה", "כמה הפסקות קצרות"], ["לדעת את העתיד", "לשנות את העבר"], ["לדבר עם חיות", "לדבר בכל השפות"], ["אימה", "קומדיה"], ["לכתוב", "לדבר"], ["מבחן הפתעה", "עבודה ארוכה"], ["לאכול לאט", "לסיים ראשון"], ["תוכנית מראש", "נראה מה יהיה"]],
+  e: [["לילה", "בוקר"], ["תוכנית מראש", "לזרום"], ["עיר", "טבע"], ["מוזיקה בכל רגע", "שקט"], ["להוביל", "להצטרף"], ["להתחיל מהקשה", "להתחיל מהקל"], ["סרט אחד טוב", "שלושה פרקים"], ["לדעת קצת על הכול", "לדעת הכול על דבר אחד"], ["לכתוב", "לדבר"], ["חריף", "מתוק"], ["ללמוד לבד", "ללמוד עם מישהו"], ["צילום", "זיכרון"], ["לדעת את העתיד", "לשנות את העבר"], ["מבחן בעל פה", "מבחן בכתב"], ["להגיע מוקדם", "ברגע האחרון"], ["מסיבה גדולה", "ארבעה חברים"], ["ספר מודפס", "מסך"], ["ביקורת ישירה", "ביקורת עדינה"], ["להיות הכי טוב", "להשתפר כל הזמן"], ["ספורט", "אמנות"]]
+};
+/* מדרגים: ארבעה דברים, מהמקום הראשון לאחרון */
+const RANK = {
+  d: [
+    { q: "מה הכי שווה לקבל מחר?", o: ["יום חופש", "אוזניות חדשות", "כרטיס להופעה", "ארוחה במסעדה"] },
+    { q: "איזה אוכל שורד עד סוף החיים?", o: ["פיצה", "שניצל", "פסטה", "סושי"] },
+    { q: "מה הכי מבאס?", o: ["טלפון נשבר", "חופש בלי מזגן", "ספוילר לסדרה", "לקום בשש"] },
+    { q: "מה הכי חשוב בחבר?", o: ["אפשר לסמוך עליו", "מצחיק", "תמיד זמין", "אומר את האמת"] },
+    { q: "מה הכי עוזר ללמוד?", o: ["הרבה תרגול", "הסבר טוב", "שקט", "הפסקות"], learn: 1 },
+    { q: "בשביל איזה שיעור הכי שווה לקום בבוקר?", o: ["ספורט", "מתמטיקה", "אנגלית", "מדעים"], learn: 1 },
+    { q: "מה הכי נותן כוח להתחיל?", o: ["מישהו שמאמין בי", "מטרה ברורה", "פרס קטן", "פשוט לסיים עם זה"], learn: 1 }
+  ],
+  e: [
+    { q: "מה הכי שווה בסוף שבוע?", o: ["שינה", "חברים", "שקט", "לעשות משהו חדש"] },
+    { q: "מה הכי חשוב בעבודה עתידית?", o: ["עניין", "שעות נוחות", "אנשים טובים", "להשפיע על משהו"] },
+    { q: "מה הכי מעייף?", o: ["לחכות", "לריב", "להסביר את עצמי", "לקום מוקדם"] },
+    { q: "איזו תכונה הכי חשובה?", o: ["אומץ", "חוש הומור", "סבלנות", "כנות"] },
+    { q: "מה הכי עוזר לפני מבחן?", o: ["לתרגל שאלות", "לישון טוב", "ללמוד עם מישהו", "סיכום קצר"], learn: 1 },
+    { q: "מה הכי מלחיץ?", o: ["זמן קצר", "ציפיות", "הרבה חומר בבת אחת", "לא לדעת מה יהיה"], learn: 1 },
+    { q: "מה הכי נותן מוטיבציה?", o: ["לראות שיפור", "סקרנות", "מטרה לטווח רחוק", "מישהו שעושה איתי"], learn: 1 }
+  ]
+};
+/* רעיונות לשתי אמיתות ושקר */
+const TRUTH_IDEAS = { d: ["מקום שהייתי בו", "משהו שאכלתי פעם", "כישרון מוזר", "פחד מצחיק", "שיא שלי במשחק", "דבר שאיבדתי"], e: ["דבר שעשיתי פעם אחת", "מישהו מפורסם שפגשתי", "כישרון מוזר", "אוסף או תחביב ישן", "משהו שאני לא סובל", "טעות מצחיקה"] };
+/* הצוות שלנו: 15 מטבעות. k = הצורך שהפריט מכסה */
+const TEAM = [
+  { t: "אי בודד", d: "חודש על אי, בלי קליטה. מה לוקחים?", needs: { food: ["אוכל", "דגים על האש כל ערב", "קוקוס. שוב קוקוס."], safe: ["מחסה", "ישנים יבש גם בסערה", "הסערה הראשונה הייתה ארוכה מאוד"], mood: ["מצב רוח", "יש צחוקים גם ביום העשרים", "ביום השמיני התחלתם לדבר עם אבן"], know: ["דרך הביתה", "סירה ראתה אתכם ביום ה-12", "חיכיתם את כל החודש"] },
+    i: [["🎣", "חכה", 4, "food"], ["🥥", "ספר ״מה אוכלים באי״", 3, "food"], ["⛺", "אוהל טוב", 5, "safe"], ["🧥", "שני ברזנטים", 3, "safe"], ["🎸", "גיטרה", 3, "mood"], ["🐶", "כלב נאמן", 5, "mood"], ["⚽", "כדור", 2, "mood"], ["🔦", "פנס איתות", 4, "know"], ["🧭", "מצפן ומפה", 5, "know"], ["🍫", "ארגז שוקולד", 2, "food"]] },
+  { t: "זומבים בעיר", d: "שבוע בסופר נטוש עד שמגיע חילוץ. את מי ואת מה לוקחים?", needs: { food: ["אוכל", "ארוחות חמות, גם בסוף העולם", "קורנפלקס בלי חלב, שבעה ימים"], safe: ["הגנה", "אף זומבי לא עבר את הדלת", "ישנתם בתורנות של עשר דקות"], mood: ["מצב רוח", "יש אפילו ערב קריוקי", "אף אחד לא מדבר עם אף אחד"], know: ["תוכנית", "ידעתם בדיוק מתי ולאן לצאת", "יצאתם מהדלת הלא נכונה"] },
+    i: [["👩‍🍳", "טבחית", 4, "food"], ["🥫", "עגלת שימורים", 3, "food"], ["🚪", "דלת פלדה", 5, "safe"], ["🐕", "כלב שמירה", 4, "safe"], ["🛒", "מחסום עגלות", 2, "safe"], ["🎤", "מיקרופון קריוקי", 2, "mood"], ["🃏", "חפיסת קלפים", 2, "mood"], ["🤓", "חבר שראה את כל הסרטים", 4, "know"], ["📻", "מכשיר קשר", 5, "know"], ["🗺️", "מפת הביוב", 3, "know"]] },
+  { t: "חודש במאדים", d: "החללית קטנה. מה נכנס?", needs: { food: ["אוכל", "גידלתם עגבנייה ראשונה במאדים", "משחה בטעם עוף, שלוש פעמים ביום"], safe: ["חמצן", "נושמים עמוק", "דיברתם מעט כדי לחסוך באוויר"], mood: ["מצב רוח", "הייתה מסיבה בלי כוח משיכה", "ביום ה-20 רבתם על הכיסא ליד החלון"], know: ["תיקונים", "כל תקלה נפתרה תוך שעה", "דבק. הכול מחובר בדבק."] },
+    i: [["🌱", "חממה קטנה", 5, "food"], ["🍕", "פיצות קפואות", 3, "food"], ["🫧", "מכונת חמצן נוספת", 5, "safe"], ["👩‍🚀", "חליפות רזרביות", 3, "safe"], ["🎮", "קונסולה", 4, "mood"], ["🎧", "כל המוזיקה בעולם", 2, "mood"], ["🐈", "חתול חלל", 4, "mood"], ["🤖", "רובוט מתקן", 5, "know"], ["🧰", "ארגז כלים", 3, "know"], ["📖", "מדריך של אלף עמודים", 2, "know"]] },
+  { t: "טיול שהשתבש", d: "האוטובוס נתקע במדבר עד מחר בבוקר. מה היה כדאי להביא?", needs: { food: ["אוכל ומים", "ארוחת ערב מתחת לכוכבים", "חצי חטיף לכל אחד"], safe: ["חום", "היה חם ונעים", "למדתם שבמדבר קר בלילה"], mood: ["מצב רוח", "זה הפך ללילה הכי טוב בשנה", "שתיקה של שמונה שעות"], know: ["חילוץ", "חילצו אתכם לפני הזריחה", "חיכיתם עד הצהריים"] },
+    i: [["💧", "ג׳ריקן מים", 4, "food"], ["🍳", "ערכת פויקה", 4, "food"], ["🔥", "עצים ומדורה", 3, "safe"], ["🛌", "שקי שינה", 5, "safe"], ["🧣", "ערמת שמיכות", 3, "safe"], ["🎸", "מישהו עם גיטרה", 3, "mood"], ["👻", "אלופת סיפורי האימה", 2, "mood"], ["🔋", "סוללה ניידת", 3, "know"], ["🔧", "נהגת שמבינה במנועים", 5, "know"], ["🎆", "זיקוק איתות", 3, "know"]] }
+];
+const COINS = 15;
+Object.assign(TIPS, {
+  oror: ["לבחור מהר גם אצלך, בלי להסביר. את ההסברים שומרים לתשובה אחת שהפתיעה.", "בסוף אפשר לשאול: ״על איזו בחירה היית מתווכח?״"],
+  truth: ["להתחיל מהדברים שלך. אמת קצת מביכה אצלך פותחת את הדלת.", "אחרי הגילוי שואלים על אמת אחת: ״רגע, איך זה קרה?״"],
+  rank: ["המקום האחרון מעניין לפעמים יותר מהראשון.", "אם הניחוש היה רחוק: ״מה הייתי צריך לדעת עליך כדי לנחש נכון?״"],
+  team: ["לשים לב איך מתקבלת החלטה: מציע, מתווכח או זורם? זה עוזר לתכנן עבודה משותפת.", "אפשר להתעקש קצת על פריט מיותר, ולתת לשכנע אותך."],
+  teen: ["כדאי לענות ראשון או ראשונה, ובכנות. זה מקל על הצד השני.", "תשובה של מילה אחת זה בסדר. שאלת המשך אחת, ואז ממשיכים.", "לא להפוך תשובה על לחץ לשיחת חינוך. ״נשמע מעייף״ מספיק.", "עלה משהו שמדאיג באמת? להקשיב, לא להבטיח סודיות, ולעדכן את ההורים או את מי שאחראי."]
+});
 </script>
 <script>
 /* ---------- מסלול גיבוי: תיווך מוצפן (MQTT על WebSocket). השרת רואה רק נתונים מוצפנים ---------- */
@@ -2843,7 +2988,7 @@ let code = null;
 
 function newState(level, name) {
   return { level, names: { h: name || "המורה", g: "" }, screen: "lobby", played: {}, matches: [], missionsUsed: [], mission: null,
-    guess: null, planet: null, dice: null, log: [], notes: {} };
+    guess: null, planet: null, dice: null, oror: null, truth: null, rank: null, team: null, teamsUsed: [], log: [], notes: {} };
 }
 const seenAll = () => store.get("gamani-seen", localStorage) || {};
 function markSeen(kind, id) { const s = seenAll(); const k = S.level + kind; s[k] = [...new Set([...(s[k] || []), id])]; store.set("gamani-seen", s, localStorage); }
@@ -2856,6 +3001,13 @@ function startGuess(s) {
   qs.splice(GUESS_ROUNDS - 2, 0, fresh(all.filter((i) => GUESS[s.level][i].learn))[0]);
   s.guess = { qs, i: 0, self: {}, guess: {}, hits: { h: 0, g: 0 }, over: false };
 }
+const ORORN = 10, RANKN = 3;
+const freshPick = (kind, n, all) => { const a = shuffle(all.filter((i) => !isSeen(kind, i))); return a.concat(shuffle(all.filter((i) => isSeen(kind, i)))).slice(0, n); };
+const both = (o) => o.h != null && o.g != null;
+function startRank(s) { const R = RANK[s.level], a = R.map((_, i) => i); const qs = freshPick("r", RANKN - 1, a.filter((i) => !R[i].learn)); qs.splice(1, 0, freshPick("r", 1, a.filter((i) => R[i].learn))[0]); return { qs, i: 0, self: {}, guess: {}, pts: { h: 0, g: 0 }, over: false }; }
+const isPerm = (v) => Array.isArray(v) && v.length === 4 && new Set(v).size === 4 && v.every((x) => isInt(x, 4));
+const rankDone = (r) => both(r.self) && (mode === "solo" || both(r.guess));
+const teamCost = (t) => Object.keys(t.on).reduce((n, i) => n + TEAM[t.sc].i[i][2], 0);
 const freshDice = () => ({ used: {}, n: 0, h: null, g: null, hs: 0, gs: 0, q: null, cell: null, me: {}, over: false });
 const guessDone = (g) => ["h", "g"].every((r) => g.self[r] != null && g.guess[r] != null);
 
@@ -2869,7 +3021,7 @@ function addMatch(s, text) {
 }
 
 /* פעולות שמותר לילד לשלוח */
-const GUEST_OK = ["open", "menu", "pick", "gnext", "gskip", "pset", "ptoggle", "pstep", "roll", "more", "me", "dnext", "dskip", "missionDone"];
+const GUEST_OK = ["opick", "onext", "tw", "tpick", "tnext", "rk", "rnext", "tt", "tok", "swapMission", "open", "menu", "pick", "gnext", "gskip", "pset", "ptoggle", "pstep", "roll", "more", "me", "dnext", "dskip", "missionDone"];
 
 function reduce(s, role, a) {
   const solo = mode === "solo";
@@ -2877,14 +3029,35 @@ function reduce(s, role, a) {
   const g = s.guess, p = s.planet, d = s.dice;
   switch (a.type) {
     case "open":
-      if (!["guess", "planet", "dice"].includes(a.game) || !["menu", "end"].includes(s.screen)) return;
+      if (!gamesOf(s.level).includes(a.game) || !["menu", "end"].includes(s.screen)) return;
       if (a.game === "guess") startGuess(s);
       if (a.game === "planet" && (!p || p.step === "done")) s.planet = { step: "look", look: { c: 0, s: 1, r: 1, m: 1 }, name: "", who: [], day: [], law: [], learn: [], gift: "" };
       if (a.game === "dice" && (!d || d.over)) s.dice = Object.assign(freshDice(), { used: d ? d.used : {} });
+      if (a.game === "oror" && (!s.oror || s.oror.over)) s.oror = { qs: freshPick("o", ORORN, OROR[s.level].map((_, i) => i)), i: 0, pick: {}, same: [], over: false };
+      if (a.game === "truth" && (!s.truth || s.truth.step === "done")) s.truth = { id: Date.now(), step: mode === "solo" ? "say" : "write", w: {}, turn: "h", items: null, lie: null, pick: null, hits: { h: 0, g: 0 } };
+      if (a.game === "rank" && (!s.rank || s.rank.over)) s.rank = startRank(s);
+      if (a.game === "team" && (!s.team || s.team.over)) { let L = TEAM.map((_, i) => i).filter((i) => !s.teamsUsed.includes(i)); if (!L.length) { s.teamsUsed = []; L = TEAM.map((_, i) => i); } const sc = pick(L); s.teamsUsed.push(sc); s.team = { sc, on: {}, ok: {}, over: false }; }
       s.screen = a.game; return;
-    case "menu": if (role === "h" || (g && g.over) || (p && p.step === "done") || (d && d.n >= DICE_ROUNDS - 1)) s.screen = "menu"; return;
+    case "menu": if (role === "h" || (g && g.over) || (p && p.step === "done") || (d && d.n >= DICE_ROUNDS - 1) || (["oror", "rank", "team"].includes(s.screen) && s[s.screen].over) || (s.screen === "truth" && s.truth.step === "done")) s.screen = "menu"; return;
     case "end": s.screen = "end"; return;
     case "missionDone": s.mission = null; return;
+    case "swapMission": { if (s.mission == null) return; const M = MISSIONS[s.level], L = M.map((_, i) => i).filter((i) => i !== s.mission && !M[i].cam); const n = L.filter((i) => !s.missionsUsed.includes(i)); s.mission = pick(n.length ? n : L); s.missionsUsed.push(s.mission); return; }
+
+    case "opick": { const o = s.oror; if (!o || o.over || a.at !== o.i || o.pick[who] != null || !isInt(a.v, 2)) return; o.pick[who] = a.v; if (both(o.pick)) { const q = OROR[s.level][o.qs[o.i]]; markSeen("o", o.qs[o.i]); s.log.push({ k: "oror", v: q[o.pick.g], n: q[1 - o.pick.g] }); if (o.pick.h === o.pick.g) o.same.push(q[o.pick.g]); } return; }
+    case "onext": { const o = s.oror; if (!o || o.over || a.at !== o.i || !both(o.pick)) return; o.pick = {}; if (o.i + 1 >= o.qs.length) { o.over = true; s.played.oror = true; if (o.same.length) addMatch(s, `או-או, אותה בחירה: ${o.same.join(", ")}`); } else o.i++; return; }
+
+    case "tw": { const t = s.truth; if (!t || t.step !== "write" || t.w[who] || !Array.isArray(a.v) || a.v.length !== 3) return; const v = a.v.map((x) => clean(x, 90)); if (v.some((x) => !x) || new Set(v).size < 3) return; t.w[who] = v; if (t.w.h && t.w.g) truthTurn(t, "h"); return; }
+    case "tpick": { const t = s.truth; if (!t || a.at !== t.turn || t.pick != null) return;
+      if (t.step === "say") { if (typeof a.v !== "boolean") return; t.pick = a.v ? 1 : 0; if (a.v) t.hits[t.turn === "h" ? "g" : "h"]++; return; }
+      if (t.step !== "guess" || who === t.turn || !isInt(a.v, 3)) return; t.pick = a.v; if (a.v === t.lie) t.hits[who]++; if (t.turn === "g") s.log.push({ k: "truth", yes: t.w.g.slice(0, 2), no: t.w.g[2] }); return; }
+    case "tnext": { const t = s.truth; if (!t || a.at !== t.turn || t.pick == null) return; if (t.turn === "h") { if (t.step === "say") { t.turn = "g"; t.pick = null; } else truthTurn(t, "g"); } else { t.step = "done"; s.played.truth = true; } return; }
+
+    case "rk": { const k = s.rank; if (!k || k.over || a.at !== k.i || !["self", "guess"].includes(a.kind) || k[a.kind][who] || !isPerm(a.v) || (a.kind === "guess" && !k.self[who])) return; k[a.kind][who] = a.v;
+      if (rankDone(k)) { const q = RANK[s.level][k.qs[k.i]]; markSeen("r", k.qs[k.i]); for (const x of ["h", "g"]) if (k.guess[x]) k.pts[x] += k.guess[x].filter((v, i) => v === k.self[x === "h" ? "g" : "h"][i]).length; s.log.push({ k: "rank", q: q.q, g: k.self.g.map((i) => q.o[i]), learn: !!q.learn }); if (k.self.h[0] === k.self.g[0]) addMatch(s, `${q.q} במקום הראשון: ${q.o[k.self.g[0]]}`); } return; }
+    case "rnext": { const k = s.rank; if (!k || k.over || a.at !== k.i) return; if (!rankDone(k) && !a.skip) return; k.self = {}; k.guess = {}; if (k.i + 1 >= k.qs.length) { k.over = true; s.played.rank = true; } else k.i++; return; }
+
+    case "tt": { const t = s.team; if (!t || t.over || !isInt(a.v, TEAM[t.sc].i.length)) return; if (t.on[a.v]) delete t.on[a.v]; else { if (teamCost(t) + TEAM[t.sc].i[a.v][2] > COINS) return; t.on[a.v] = who; } t.ok = {}; return; }
+    case "tok": { const t = s.team; if (!t || t.over || !Object.keys(t.on).length) return; if (solo) t.ok = { h: true, g: true }; else t.ok[who] = !t.ok[who]; if (t.ok.h && t.ok.g) { t.over = true; s.played.team = true; const names = Object.keys(t.on).map((i) => TEAM[t.sc].i[i][1]); s.log.push({ k: "team", t: TEAM[t.sc].t, v: names }); addMatch(s, `צוות משותף ל״${TEAM[t.sc].t}״`); } return; }
 
     case "pick": {
       if (!g || a.at !== g.i || g.over || guessDone(g) || !["self", "guess"].includes(a.kind)) return;
@@ -2936,7 +3109,7 @@ function reduce(s, role, a) {
         d.cell = d.h * 6 + d.g; const base = d.h * 100 + d.g, alt = base + 6;
         const both = shuffle([base, alt]); const id = both.find((x) => !isSeen("d", x)) ?? both[0];
         d.q = DICE[s.level][d.h].q[id % 100]; markSeen("d", id);
-        s.log.push({ k: "dice", q: d.q, topic: DICE[s.level][d.h].t, learn: d.h === 5 });
+        s.log.push({ k: "dice", q: d.q, topic: DICE[s.level][d.h].t, learn: d.h === 5 || !!DICE[s.level][d.h].learn });
       }
       return;
     }
@@ -2955,9 +3128,13 @@ function reduce(s, role, a) {
       return;
   }
 }
+function truthTurn(t, turn) { const w = t.w[turn], o = shuffle([0, 1, 2]); Object.assign(t, { step: "guess", turn, items: o.map((i) => w[i]), lie: o.indexOf(2), pick: null }); }
 function publicView(s) {
   const v = JSON.parse(JSON.stringify(s)); delete v.notes; delete v.log; delete v.missionsUsed;
   if (v.guess && !guessDone(v.guess)) for (const k of ["self", "guess"]) if (v.guess[k].h != null) v.guess[k].h = true;
+  if (v.oror && !both(v.oror.pick) && v.oror.pick.h != null) v.oror.pick.h = 9;
+  if (v.rank && !rankDone(v.rank)) for (const k of ["self", "guess"]) if (v.rank[k].h) v.rank[k].h = true;
+  if (v.truth) { v.truth.w = { h: !!v.truth.w.h, g: !!v.truth.w.g }; if (v.truth.pick == null) v.truth.lie = null; }
   return v;
 }
 function act(a) {
@@ -3056,7 +3233,7 @@ async function wake() { try { if (mode && navigator.wakeLock) lock = await navig
 let voice = null;
 if ("speechSynthesis" in window) { const f = () => { voice = speechSynthesis.getVoices().find((v) => /^(he|iw)/i.test(v.lang)) || null; }; f(); speechSynthesis.addEventListener?.("voiceschanged", () => { const had = voice; f(); if (!had && voice) render(); }); }
 function say(t) { if (!voice) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.voice = voice; u.lang = voice.lang; u.rate = .92; speechSynthesis.speak(u); }
-const readable = () => voice && S && S.level !== "c";
+const readable = () => voice && S && ["a", "b"].includes(S.level);
 const sayBtn = (t) => readable() && h("button.say", { onclick: () => say(t), "aria-label": "הקראה" }, h("span", { svg: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>' }));
 let lastSaid = "";
 function autoSay(t) { if (S.level === "a" && mode !== "host" && t !== lastSaid) { lastSaid = t; setTimeout(() => say(t), 250); } }
@@ -3166,12 +3343,18 @@ function vJoin() {
       h("button.primary", { type: "submit" }, "כניסה למשחק"),
       h("p.note", {}, "המורה רואה את התשובות שלך. אין תשובות נכונות, ואפשר לדלג על כל שאלה.")));
 }
-const GAMES = [["guess", "מי מנחש נכון?", "עונים על עצמנו ומנחשים מה השני ענה"], ["planet", "הכוכב שלי", "בונים כוכב לכת ומחליטים מה קורה בו"], ["dice", "מגלגלים", "שתי קוביות, שאלה אחת, ומחפשים ״גם אני״"]];
+const GAMES = [["guess", "מי מנחש נכון?", "עונים על עצמנו ומנחשים מה השני ענה"], ["planet", "הכוכב שלי", "בונים כוכב לכת ומחליטים מה קורה בו"], ["dice", "מגלגלים", "שתי קוביות, שאלה אחת, ומחפשים ״גם אני״"],
+  ["oror", "או-או", "עשר בחירות מהירות, חמש שניות לכל אחת"], ["rank", "מדרגים", "מסדרים ארבעה דברים ומנחשים את הסדר של השני"], ["truth", "שתי אמיתות ושקר", "כל אחד מספר שלושה דברים. מה מהם לא נכון?"], ["team", "הצוות שלנו", "חמישה עשר מטבעות, והחלטה אחת משותפת"]];
+const gamesOf = (l) => (TEEN(l) ? ["oror", "guess", "rank", "truth", "dice", "team"] : ["guess", "planet", "dice"]);
 function vMenu() {
-  const art = { guess: () => overlap(.42, null, "g-ov"), planet: () => h("span.g-pl", { svg: planetSvg({ c: 1, s: 1, r: 1, m: 0 }).replace(/<circle [^>]*opacity="\.7"\/>/g, "") }), dice: () => h("span.g-di", {}, h("i.die.h", { svg: face(5) }), h("i.die.g", { svg: face(3) })) };
+  const art = { guess: () => overlap(.42, null, "g-ov"), planet: () => h("span.g-pl", { svg: planetSvg({ c: 1, s: 1, r: 1, m: 0 }).replace(/<circle [^>]*opacity="\.7"\/>/g, "") }), dice: () => h("span.g-di", {}, h("i.die.h", { svg: face(5) }), h("i.die.g", { svg: face(3) })),
+    oror: () => h("span.g-ic", { svg: '<svg viewBox="0 0 104 60"><rect x="4" y="12" width="44" height="36" rx="10" fill="#0F6FC4"/><rect x="56" y="12" width="44" height="36" rx="10" fill="#FFC91F"/><path d="M22 30l6 6 11-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>' }),
+    rank: () => h("span.g-ic", { svg: '<svg viewBox="0 0 104 60"><rect x="38" y="8" width="28" height="48" rx="4" fill="#0B8043"/><rect x="8" y="24" width="28" height="32" rx="4" fill="#0F6FC4"/><rect x="68" y="34" width="28" height="22" rx="4" fill="#FFC91F"/></svg>' }),
+    truth: () => h("span.g-ic", { svg: '<svg viewBox="0 0 104 60"><rect x="6" y="14" width="28" height="34" rx="6" fill="#0B8043"/><rect x="38" y="14" width="28" height="34" rx="6" fill="#0B8043"/><rect x="70" y="10" width="28" height="34" rx="6" fill="#12212B" transform="rotate(9 84 27)"/></svg>' }),
+    team: () => h("span.g-ic", { svg: '<svg viewBox="0 0 104 60"><path d="M12 48q40-14 80 0" fill="none" stroke="#12212B" stroke-width="4" stroke-linecap="round"/><path d="M52 10v32M52 12l22 18H52z" fill="#FFC91F" stroke="#12212B" stroke-width="3" stroke-linejoin="round"/><circle cx="28" cy="34" r="8" fill="#0F6FC4"/></svg>' }) };
   const any = Object.keys(S.played).length;
   return h("main", {}, h("h1", {}, any ? "מה עכשיו?" : mode === "guest" ? `היי ${nameOf("g")}, במה מתחילים?` : "במה מתחילים?"),
-    h("div.games", {}, GAMES.map(([k, t, d]) => h("button.game", { onclick: () => act({ type: "open", game: k }) }, art[k](), h("span", {}, h("b", {}, t), h("small", {}, S.played[k] ? "שיחקנו. אפשר שוב" : d))))),
+    h("div.games", {}, gamesOf(S.level).map((k) => GAMES.find((x) => x[0] === k)).map(([k, t, d]) => h("button.game", { onclick: () => act({ type: "open", game: k }) }, art[k](), h("span", {}, h("b", {}, t), h("small", {}, S.played[k] ? "שיחקנו. אפשר שוב" : d))))),
     mode !== "guest" && any ? [btn("סיום וסיכום", () => act({ type: "end" }), "second"), mode === "host" && toTest()] : null);
 }
 
@@ -3202,6 +3385,56 @@ function vGuess() {
     done && h("div.reveal", { role: "status" }, h("p.big", {}, same ? "גם אני! אותה תשובה בדיוק." : "תשובות שונות. מעניין לשמוע למה."),
       ["g", "h"].map((r) => { const x = r === "h" ? "g" : "h", ok = g.guess[r] === g.self[x]; return h("p", {}, token(r), ok ? "ניחוש נכון!" : `הניחוש היה: ${q.o[g.guess[r]]}`); })),
     done ? btn(g.i + 1 < g.qs.length ? "לשאלה הבאה" : "לסיום", () => act({ type: "gnext", at: g.i })) : btn("דילוג על השאלה", () => act({ type: "gskip", at: g.i }), "link"));
+}
+
+/* או-או */
+let orKey = "", orT0 = 0;
+function vOror() {
+  const o = S.oror, m = me(); if (o.over) return h("main", {}, h("h1", {}, `אותה בחירה ב-${o.same.length} מתוך ${o.qs.length}`), o.same.length > 0 && h("ul.shared", {}, o.same.map((t) => h("li", {}, t))), h("p.lead", {}, o.same.length >= 7 ? "זה כבר חשוד." : o.same.length >= 4 ? "חצי-חצי. בדיוק מספיק כדי להתווכח." : "כמעט כלום במשותף, אז יש על מה לדבר."), btn("לתפריט המשחקים", () => act({ type: "menu" })));
+  const q = OROR[S.level][o.qs[o.i]], done = both(o.pick), who = mode === "solo" ? (o.pick.g == null ? "g" : "h") : m, mine = o.pick[m]; const key = o.i + (mode === "solo" ? who : ""); if (orKey !== key) { orKey = key; orT0 = Date.now(); }
+  const can = !done && (mode === "solo" || mine == null), left = Math.max(0, 5000 - (Date.now() - orT0));
+  return h("main", {}, h("p.step", {}, `${o.i + 1} מתוך ${o.qs.length}`), h("h1", {}, mode === "solo" && !done ? `${nameOf(who)}, מה עדיף?` : "מה עדיף?"),
+    h("div.vs", {}, q.map((t, i) => { const at = done ? ["h", "g"].filter((r) => o.pick[r] === i) : []; return h("button.vsb.v" + i + (at.length === 2 ? ".match" : ""), { disabled: !can, "aria-pressed": !done && mode !== "solo" && mine === i ? "true" : null, onclick: () => act({ type: "opick", at: o.i, v: i, who }) }, h("span", {}, t), at.length > 0 && h("span.toks", {}, at.map(token))); })),
+    can ? h("div.fuse", { "aria-hidden": "true" }, h("i", { style: `animation-duration:${left}ms;--from:${left / 5000}` })) : null,
+    done ? [h("p.big", { role: "status" }, o.pick.h === o.pick.g ? "גם אני!" : "כל אחד והבחירה שלו."), btn(o.i + 1 < o.qs.length ? "הבא" : "לסיום", () => act({ type: "onext", at: o.i }))] : h("p.hint", { role: "status" }, can ? "חמש שניות. בלי לחשוב יותר מדי." : `מחכים ל${nameOf(m === "h" ? "g" : "h")}…`));
+}
+/* שתי אמיתות ושקר */
+let tw = store.get("gamani-tw") || { k: "", v: ["", "", ""] };
+function vTruth() {
+  const t = S.truth, m = me(), o = m === "h" ? "g" : "h";
+  if (t.step === "done") return h("main", {}, h("h1", {}, "סיימנו"), h("div.score", {}, ["h", "g"].map((r) => h("p", {}, token(r), h("span", {}, t.hits[r] ? `${nameOf(r)}: תפיסה של השקר` : `${nameOf(r)}: הפעם השקר עבד`)))), btn("לתפריט המשחקים", () => act({ type: "menu" })));
+  if (t.step === "say") { const x = t.turn, y = x === "h" ? "g" : "h"; return h("main", {}, h("h1", {}, `התור של ${nameOf(x)}`), t.pick == null ? [h("p.lead", {}, `אומרים בקול שלושה דברים, ואחד מהם לא נכון. ${nameOf(y)} מנחש מה השקר.`), ideas(), btn("הניחוש היה נכון", () => act({ type: "tpick", at: x, v: true })), btn("הפעם השקר עבד", () => act({ type: "tpick", at: x, v: false }), "second")] : [h("p.big", {}, t.pick ? "נתפס!" : "עבד."), h("p.lead", {}, "עכשיו מספרים את הסיפור מאחורי אחת האמיתות."), btn(x === "h" ? "לתור הבא" : "לסיום", () => act({ type: "tnext", at: x }))]); }
+  if (t.step === "write") {
+    if (t.w[m]) return h("main", {}, h("h1", {}, "נשמר"), h("p.hint", { role: "status" }, `מחכים ש${nameOf(o)} יסיימו לכתוב…`));
+    const key = (code || "") + t.id; if (tw.k !== key) tw = { k: key, v: ["", "", ""] };
+    const ok = () => tw.v.every((x) => clean(x, 90)) && new Set(tw.v.map((x) => clean(x, 90))).size === 3, field = (i, lab, ph) => [h("label", { for: "tw" + i }, lab), h("input", { id: "tw" + i, value: tw.v[i], maxlength: 90, autocomplete: "off", placeholder: ph, oninput: (e) => { tw.v[i] = e.target.value; store.set("gamani-tw", tw); $("#twgo").disabled = !ok(); } })];
+    return h("main", {}, h("h1", {}, "שני דברים נכונים ואחד לא"), h("p.hint", {}, `כותבים על עצמנו. הסדר יתערבב, ו${nameOf(o)} ינסו למצוא את השקר.`), h("form.setup", { onsubmit: (e) => { e.preventDefault(); if (ok()) act({ type: "tw", v: tw.v.slice() }); } }, field(0, "נכון", "למשל: ראיתי פעם דולפין"), field(1, "גם נכון", ""), field(2, "השקר", "שישמע אמיתי"), h("button#twgo.primary", { type: "submit", disabled: !ok() }, "מוכן")), ideas(), h("p.note", {}, "לא חייבים משהו אישי. גם אוכל, משחקים ומקומות זה טוב."));
+  }
+  const mineT = t.turn === m, done = t.pick != null;
+  return h("main", {}, h("h1", {}, mineT ? (done ? "הנה הניחוש" : `${nameOf(o)} מחפשים את השקר שלך`) : `מה השקר של ${nameOf(o)}?`), h("div.opts", {}, t.items.map((x, i) => h("button.opt" + (done && i === t.lie ? ".lie" : ""), { disabled: mineT || done, onclick: () => act({ type: "tpick", at: t.turn, v: i }) }, h("span", {}, x), done && h("small", {}, i === t.lie ? "השקר" : "נכון"), done && i === t.pick && h("span.toks", {}, token(t.turn === "h" ? "g" : "h"))))),
+    done ? [h("p.big", { role: "status" }, t.pick === t.lie ? "נתפס!" : "השקר עבד."), h("p.hint", {}, "עכשיו מספרים בקול את הסיפור מאחורי אחת האמיתות."), btn(t.turn === "h" ? "לתור הבא" : "לסיום", () => act({ type: "tnext", at: t.turn }))] : mineT && h("p.hint", {}, "פנים רציניות עכשיו."));
+}
+const ideas = () => h("p.note", {}, "רעיונות: " + TRUTH_IDEAS[S.level].join(", ") + ".");
+/* מדרגים */
+let rk = { k: "", v: [] };
+function vRank() {
+  const r = S.rank, m = me(), o = m === "h" ? "g" : "h";
+  if (r.over) return h("main", {}, h("h1", {}, "סיימנו לדרג"), mode !== "solo" && h("div.score", {}, ["h", "g"].map((x) => h("p", {}, token(x), h("span", {}, `${nameOf(x)}: ${r.pts[x]} מקומות בניחוש מדויק`)))), btn("לתפריט המשחקים", () => act({ type: "menu" })));
+  const q = RANK[S.level][r.qs[r.i]], done = rankDone(r), step = h("p.step", {}, `דירוג ${r.i + 1} מתוך ${r.qs.length}`), next = btn(r.i + 1 < r.qs.length ? "לדירוג הבא" : "לסיום", () => act({ type: "rnext", at: r.i }));
+  if (done) return h("main", {}, step, h("h1", {}, q.q), h("div.cols", {}, ["h", "g"].map((x) => h("div", {}, h("p.big", {}, token(x), " ", nameOf(x)), h("ol.rk", {}, r.self[x].map((v, i) => { const y = x === "h" ? "g" : "h", hit = r.guess[y] && r.guess[y][i] === v; return h("li" + (r.self.h[i] === r.self.g[i] ? ".same" : ""), {}, q.o[v], hit && h("small", {}, `${nameOf(y)}: ניחוש נכון`)); }))))), h("p.big", { role: "status" }, r.self.h[0] === r.self.g[0] ? "גם אני! אותו מקום ראשון." : "מקום ראשון שונה. מה ההסבר?"), next);
+  let who = m, kind = null; if (mode === "solo") { who = r.self.g ? "h" : "g"; kind = "self"; } else if (!r.self[m]) kind = "self"; else if (!r.guess[m]) kind = "guess";
+  if (!kind) return h("main", {}, step, h("h1", {}, q.q), h("p.hint", { role: "status" }, `מחכים ל${nameOf(o)}…`));
+  const key = [r.i, kind, who, r.qs[0]].join(); if (rk.k !== key) rk = { k: key, v: [] }; const tap = (i) => () => { rk.v = rk.v.includes(i) ? rk.v.filter((x) => x !== i) : [...rk.v, i]; render(); };
+  return h("main", {}, step, h("h1", {}, q.q), h("p.hint" + (kind === "guess" ? ".guessing" : ""), { role: "status" }, kind === "guess" ? `ועכשיו לנחש: מה הסדר של ${nameOf(o)}?` : `${mode === "solo" ? nameOf(who) + ": " : ""}לוחצים לפי הסדר, מהמקום הראשון עד האחרון.`),
+    h("div.opts", {}, q.o.map((t, i) => { const n = rk.v.indexOf(i); return h("button.opt", { "aria-pressed": n >= 0 ? "true" : null, onclick: tap(i) }, h("span", {}, t), h("b.no" + (n >= 0 ? ".on" : ""), { "aria-label": n >= 0 ? "מקום " + (n + 1) : "עוד לא דורג" }, n >= 0 ? String(n + 1) : "")); })), btn("זה הסדר", () => act({ type: "rk", at: r.i, kind, v: rk.v, who }), "primary", { disabled: rk.v.length < 4 }), btn("דילוג על הדירוג", () => act({ type: "rnext", at: r.i, skip: true }), "link"));
+}
+/* הצוות שלנו */
+function vTeam() {
+  const t = S.team, X = TEAM[t.sc], m = me(), o = m === "h" ? "g" : "h", cost = teamCost(t), left = COINS - cost;
+  if (t.over) { const have = new Set(Object.keys(t.on).map((i) => X.i[i][3])), n = have.size; return h("main", {}, h("h1", {}, `${X.t}: ${["", "שרדתם בקושי", "שרדתם, עם סיפורים", "כמעט מושלם", "צוות החלומות"][n]}`), h("p.team", {}, Object.keys(t.on).map((i) => h("span", { title: X.i[i][1] }, X.i[i][0]))), h("ul.out", {}, Object.entries(X.needs).map(([k, [name, yes, no]]) => h("li" + (have.has(k) ? ".y" : ""), {}, h("b", {}, name), h("span", {}, have.has(k) ? yes : no)))), btn("לתפריט המשחקים", () => act({ type: "menu" }))); }
+  return h("main", {}, h("h1", {}, X.t), h("p.lead", {}, X.d), h("p.coins", { role: "status" }, h("b", {}, String(left)), left === 1 ? " מטבע נשאר" : " מטבעות נשארו"),
+    h("div.shop", {}, X.i.map(([e, name, c], i) => { const w = t.on[i]; return h("button.item", { "aria-pressed": String(!!w), disabled: !w && c > left, onclick: () => act({ type: "tt", v: i }) }, h("span.em", { "aria-hidden": "true" }, e), h("span", {}, name), h("small", {}, c === 1 ? "מטבע" : `${c} מטבעות`), w && mode !== "solo" && h("span.toks", {}, token(w))); })),
+    h("p.hint", {}, "מתווכחים בקול. כל אחד יכול להוסיף ולהוריד, ויוצאים לדרך רק כששניכם מסכימים."), h("button.gam", { disabled: !cost, "aria-pressed": String(!!t.ok[m]), onclick: () => act({ type: "tok" }) }, h("span", {}, "יוצאים לדרך"), mode !== "solo" && h("small", {}, t.ok[m] ? `מחכים ל${nameOf(o)}` : t.ok[o] ? `אצל ${nameOf(o)} כבר הסכימו` : "צריך ששניכם תלחצו")));
 }
 
 /* הכוכב שלי */
@@ -3277,11 +3510,14 @@ function summary() {
   const p = S.planet, L = [], n = (e) => S.notes["d:" + e.q] ? `\n   הערה: ${S.notes["d:" + e.q]}` : "";
   L.push(`היכרות עם ${nameOf("g")}, ${new Date().toLocaleDateString("he-IL")}`);
   if (S.matches.length) L.push("", "ענינו דומה על:", ...S.matches.map((t) => "• " + t));
-  const learn = [...S.log.filter((e) => e.learn).map((e) => e.k === "guess" ? `• ${e.q} ${e.g}` : `• דיברנו על: ${e.q}${n(e)}`), ...(p && p.learn.length ? [`• איך לומדים בכוכב: ${p.learn.join(", ")}`] : [])];
+  const learn = [...S.log.filter((e) => e.learn).map((e) => e.k === "guess" ? `• ${e.q} ${e.g}` : e.k === "rank" ? `• ${e.q} ${e.g[0]}` : `• דיברנו על: ${e.q}${n(e)}`), ...(p && p.learn.length ? [`• איך לומדים בכוכב: ${p.learn.join(", ")}`] : [])];
   if (learn.length) L.push("", "על לימודים:", ...learn);
   const g = S.log.filter((e) => e.k === "guess" && !e.learn); if (g.length) L.push("", "תשובות קצרות:", ...g.map((e) => `• ${e.q} ${e.g}`));
   if (p && (p.name || p.who.length)) { L.push("", `הכוכב${p.name ? ": " + p.name : ""}`); [["who", "מי גר שם"], ["day", "מה עושים"], ["law", "מה אסור"]].forEach(([k, t]) => p[k].length && L.push(`• ${t}: ${p[k].join(", ")}`)); if (p.gift) L.push(`• המתנה שלי: ${p.gift}`); }
   const dq = S.log.filter((e) => e.k === "dice" && !e.learn); if (dq.length) L.push("", "דיברנו על:", ...dq.map((e) => `• ${e.q}${e.match ? " (גם אני!)" : ""}${n(e)}`));
+  const by = (k) => S.log.filter((e) => e.k === k), oo = by("oror"), rr = by("rank"), tt = by("truth"), te = by("team");
+  if (rr.length) L.push("", "הדירוגים:", ...rr.map((e) => `• ${e.q} ${e.g.map((x, i) => `${i + 1}. ${x}`).join("  ")}`)); if (oo.length) L.push("", "או-או, הבחירות של " + nameOf("g") + ":", "• " + oo.map((e) => `${e.v} (ולא ${e.n})`).join(", "));
+  if (tt.length) L.push("", "שתי אמיתות ושקר:", ...tt.map((e) => `• נכון: ${e.yes.join("; ")}. השקר: ${e.no}`)); if (te.length) L.push("", "הצוות שלנו:", ...te.map((e) => `• ${e.t}: ${e.v.join(", ")}`));
   if (S.notes.all) L.push("", "הערות שלי:", S.notes.all);
   return L.join("\n");
 }
@@ -3296,20 +3532,21 @@ function vEnd() {
         h("pre#sumtext", {}, summary()), copyBtn("העתקת הסיכום", summary, "sum", "primary")),
       h("div.nav", {}, btn("חזרה לתפריט", () => act({ type: "menu" }), "second"), toTest(), btn(sure ? "למחוק הכול ולהתחיל מחדש?" : "משחק חדש", () => { if (sure) reset(); else { sure = true; render(); setTimeout(() => { sure = false; render(); }, 4000); } }, "link"))]);
 }
-const toTest = () => btn("למבדק עברית", () => { store.set("mivdak-prefill", { name: S.names.g, grade: { a: 4, b: 4, c: 6 }[S.level] }, localStorage); open("../mivdak/", "_blank"); }, "link");
+const toTest = () => [!TEEN(S.level) && btn("למבדק עברית", () => { store.set("mivdak-prefill", { name: S.names.g, grade: { a: 4, b: 4, c: 6 }[S.level] }, localStorage); open("../mivdak/", "_blank"); }, "link"),
+  S.level !== "a" && S.level !== "b" && btn("למשימות באנגלית ובמתמטיקה", () => { store.set("mesimot-prefill", { name: S.names.g, grade: { c: 6, d: 7, e: 9 }[S.level] }, localStorage); open("../mesimot/", "_blank"); }, "link")];
 function reset() { net.stop(); store.del("gamani-host"); S = null; mode = null; link = "off"; sure = false; render(); }
 
 function aside() {
   if (mode !== "host" || ["lobby", "end"].includes(S.screen)) return null;
-  const t = TIPS[S.screen], tip = S.screen === "planet" ? t[S.planet.step] : Array.isArray(t) ? t[(S.log.length + S.matches.length) % t.length] : t;
+  const t = S.screen === "dice" && TEEN(S.level) ? (S.dice && S.dice.h != null && DICE[S.level][S.dice.h].learn ? TIPS.teen[2] + " " + TIPS.teen[3] : TIPS.teen.slice(0, 2)) : TIPS[S.screen], tip = S.screen === "planet" ? t[S.planet.step] : Array.isArray(t) ? t[(S.log.length + S.matches.length) % t.length] : t;
   const d = S.dice, k = S.screen === "dice" && d && d.q ? "d:" + d.q : "all";
   return h("aside", {}, h("h2", {}, "רק אצלך"), tip && h("p", {}, tip), h("label", { for: "nt" }, k === "all" ? "הערות לעצמי" : "מה ענו על השאלה הזאת?"),
     h("textarea#nt", { rows: 3, "data-k": k, value: S.notes[k] || "", oninput: (e) => { S.notes[k] = e.target.value; store.set("gamani-host", { mode, code, S }); } }));
 }
 function missionEl() {
   if (!S || S.mission == null || (S.screen === "dice" && (Date.now() < spin.h || Date.now() < spin.g))) return null;
-  const t = MISSIONS[S.level][S.mission];
-  return h("div.mission", { role: "dialog", "aria-modal": "true", "aria-labelledby": "ms" }, h("div", {}, overlap(closeness(S.matches.length), null, "ov"), h("p", {}, `${S.matches.length} דברים משותפים! משימה לשניכם:`), h("h1#ms", {}, t), readable() && sayBtn(t), btn("עשינו את זה", () => act({ type: "missionDone" }))));
+  const M = MISSIONS[S.level][S.mission], t = M.t || M;
+  return h("div.mission", { role: "dialog", "aria-modal": "true", "aria-labelledby": "ms" }, h("div", {}, overlap(closeness(S.matches.length), null, "ov"), h("p", {}, `${S.matches.length} דברים משותפים! משימה לשניכם:`), h("h1#ms", {}, t), readable() && sayBtn(t), btn("עשינו את זה", () => act({ type: "missionDone" })), TEEN(S.level) && btn(M.cam ? "משימה בלי מצלמה" : "משימה אחרת", () => act({ type: "swapMission" }), "quiet")));
 }
 
 /* ---------- ציור המסך ---------- */
@@ -3319,12 +3556,12 @@ function render() {
   drawHeader();
   let v; const hash = location.hash.slice(1);
   if (!S || (mode === "guest" && link === "busy")) v = CODE.test(hash) || mode === "guest" ? (code = mode === "guest" ? code : hash, vJoin()) : vHome();
-  else v = { lobby: vLobby, menu: vMenu, guess: vGuess, planet: vPlanet, dice: vDice, end: vEnd }[S.screen]();
+  else v = { lobby: vLobby, menu: vMenu, guess: vGuess, planet: vPlanet, dice: vDice, oror: vOror, truth: vTruth, rank: vRank, team: vTeam, end: vEnd }[S.screen]();
   document.body.dataset.level = S ? S.level : "";
   const kids = [banner(), v, S && aside(), missionEl()].filter(Boolean); body.replaceChildren(...kids);
   body.className = "body" + (body.querySelector("aside") ? " with-aside" : "");
   if (keep) { const n = document.getElementById(keep.id); if (n && n.dataset.k === keep.k) { n.focus({ preventScroll: true }); try { n.setSelectionRange(keep.s, keep.e); } catch {} } }
-  const key = S ? [S.screen, S.guess && S.guess.i, S.planet && S.planet.step].join() : "home"; if (key !== lastScreen) { lastScreen = key; scrollTo(0, 0); }
+  const key = S ? [S.screen, S.guess && S.guess.i, S.planet && S.planet.step, S.oror && S.oror.i, S.rank && S.rank.i, S.truth && S.truth.step + S.truth.turn].join() : "home"; if (key !== lastScreen) { lastScreen = key; scrollTo(0, 0); }
 }
 addEventListener("hashchange", () => { if (!mode) render(); });
 
