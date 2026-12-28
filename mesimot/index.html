@@ -72,6 +72,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:start;
 .key0{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:15px;color:var(--mute)}.key0 i{display:inline-block;width:16px;height:12px;border-radius:3px;margin-inline-end:6px}
 .reco{background:var(--ink);color:#fff;border-radius:18px;padding:24px;display:grid;gap:10px}.reco .nums{display:flex;flex-wrap:wrap;gap:12px 44px}.reco b{font-size:44px;line-height:1.1;font-weight:800;display:block}.reco p{max-width:62ch}.reco .soft{color:#C9D6DD;font-size:16px}
 .tl{width:100%;display:block}.endq{grid-template-columns:repeat(3,1fr)!important}@media print{.reco{background:#fff;color:#000;border:2px solid #000}.reco .soft{color:#333}.steps i,.key0 i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.off{background:#FFF0C2;border-radius:12px;padding:10px 14px;font-size:16px}
 </style>
 </head>
 <body>
@@ -214,7 +215,7 @@ class Relay {
     const end = () => { if (this.dead) return; this.dead = true; this.ready = false; clearInterval(this.ping); clearTimeout(this.wait); try { this.ws.close(); } catch {} onClose(); };
     this.end = end; this.str = str;
     try { this.ws = new WebSocket(url, "mqtt"); } catch { setTimeout(end); return; }
-    const ws = this.ws; ws.binaryType = "arraybuffer"; this.wait = setTimeout(() => { if (!this.ready) end(); }, 9000);
+    const ws = this.ws; ws.binaryType = "arraybuffer"; this.wait = setTimeout(() => { if (!this.ready) end(); }, 25000);
     ws.onopen = () => this.pkt(0x10, [...str("MQTT"), 4, 2, 0, 40, ...str("ga" + [...crypto.getRandomValues(new Uint8Array(9))].map((b) => b.toString(16)).join(""))]);
     ws.onclose = ws.onerror = end;
     ws.onmessage = (e) => {
@@ -358,7 +359,10 @@ function publicView(s) {
   return { names: { g: s.names.g }, screen: s.screen, i: s.i, paused: !!s.paused, build: s.build, prog: progress(s), total: s.list.length, done: D, nowM: Math.min(s.list.length, D + 1), subj: [...new Set(s.list.map((k) => ST[k].s))], st: run ? st : null, opts: run && st.k === "pick" ? choices(s) : null, more: run && st.k === "end" ? leftM(s).length : null,
     n: run && st.k === "it" ? mItems(s, st.s).filter((x) => x.i <= s.i).length : null, left: run && st.k === "break" ? Math.max(0, (r.until || 0) - (s.paused || Date.now())) : null, r: run ? { sel: r.sel, text: r.text, seq: r.seq } : {} };
 }
-function act(a) { if (mode === "guest") { net.send({ t: "act", a }); return; } if (reduce(S, "h", a) === "quiet" && ["score", "draft", "away"].includes(a.type)) { save(); return; } commit(); }
+/* נלחץ בזמן ניתוק: נשלח כשהחיבור חוזר. המורה מתעלם ממה שכבר לא רלוונטי */
+let queue = [];
+const netFlush = () => { const q = queue; queue = []; q.forEach((a) => net.send({ t: "act", a })); };
+function act(a) { if (mode === "guest") { if (link === "on" && net.conn && net.conn.open) net.send({ t: "act", a }); else if (a.type !== "draft") { queue = queue.filter((x) => x.type !== a.type); queue.push(a); if (a.type === "sel" && S.r && a.i === S.i) S.r.sel = a.v; if (!["score", "away"].includes(a.type)) render(); } return; } if (reduce(S, "h", a) === "quiet" && ["score", "draft", "away"].includes(a.type)) { save(); return; } commit(); }
 function save() { if (mode === "host" || mode === "solo") { if (S.screen === "report") archive(); disk.set("mesimot-active", { mode, code, S }); } }
 function commit() { save(); if (mode === "host") net.send({ t: "state", s: publicView(S) }); render(); }
 function archive() { const L = (disk.get("mesimot-history") || []).filter((x) => x.id !== S.id); L.unshift(JSON.parse(JSON.stringify(S))); disk.set("mesimot-history", L.slice(0, 60)); }
@@ -378,7 +382,7 @@ const net = {
     const { room, key } = await deriveRoom(code); if (!live()) return;
     const ok = () => { if (!live()) return; this.ready = true; clearTimeout(this.failT); if (link === "failed") setLink(S.screen === "lobby" ? "waiting" : "lost"); render(); };
     this.failT = setTimeout(() => { if (live() && !this.ready) setLink("failed"); }, 14000);
-    this.timer = setInterval(() => { if (link === "on" && Date.now() - this.last > 12000) setLink("lost"); }, 2000);
+    this.timer = setInterval(() => { if (link === "on" && Date.now() - this.last > 16000) setLink("lost"); }, 2000);
     const direct = () => {
       if (!live()) return; const p = this.peer = new Peer(ID_PREFIX + room, PEER_OPTS), mine = () => live() && this.peer === p;
       p.on("open", ok); p.on("connection", (c) => c.on("data", (m) => mine() && this.heard(c, m)));
@@ -411,31 +415,35 @@ const net = {
     if (m.t === "act" && m.a && GUEST_OK.includes(m.a.type)) { const q = reduce(S, "g", m.a); if (q === "quiet") { save(); render(); } else commit(); }
   },
 
-  /* הילד: way 0 = ישיר, 1 ו-2 = תיווך. מה שעבד נשמר לחיבור הבא */
+  /* הילד: מנסים את כל הדרכים במקביל, מדברים עם אחת בכל רגע, והראשונה שעונה נשארת */
   async join() {
-    this.stop(); const gen = this.gen, live = () => gen === this.gen, way = this.way; let got = false; const t0 = Date.now();
-    setLink(S ? "lost" : this.tries >= 4 ? "failed" : "waiting");
+    this.stop(); const gen = this.gen, live = () => gen === this.gen; let got = false; const t0 = Date.now();
+    setLink(S ? "lost" : this.tries >= 2 ? "failed" : "waiting");
     const { room, key } = await deriveRoom(code); if (!live()) return;
-    let moved = false;
-    const again = (ms) => { if (!live() || moved) return; moved = true; this.tries++; if (!got) this.way = (way + 1) % (1 + RELAYS.length); if (S) setLink("lost"); this.retryT = setTimeout(() => live() && this.join(), ms); };
-    const hello = () => { this.last = Date.now(); this.send({ t: "hello", name: this.name, token: this.token }); };
-    const onData = (m) => {
-      if (!live() || !m) return; this.last = Date.now();
+    const ready = []; let trial = null, moved = false;
+    const again = (ms) => { if (!live() || moved) return; moved = true; this.tries++; if (S) setLink("lost"); this.retryT = setTimeout(() => live() && this.join(), ms); };
+    const next = () => { if (!live() || got) return; clearTimeout(trial); const c = ready.shift(); if (!c) { this.conn = null; return; } if (!c.open) return next(); this.conn = c; this.way = c.way; this.last = Date.now(); this.send({ t: "hello", name: this.name, token: this.token }); trial = setTimeout(() => { ready.push(c); next(); }, 8000); };
+    const add = (c, way) => { if (!live() || got) return; c.way = way; ready.push(c); if (!this.conn) next(); };
+    const lost = (c) => { if (!live()) return; if (got) { if (this.conn === c) again(300); } else if (this.conn === c) { this.conn = null; next(); } };
+    const onData = (c, m) => {
+      if (!live() || !m || c !== this.conn) return; this.last = Date.now();
       if (m.t === "busy") { this.stop(); store.del("mesimot-guest"); setLink("busy"); return; }
-      if (m.t === "state") { got = true; this.tries = 0; S = m.s; if (link !== "on") setLink("on"); else render(); }
+      if (m.t === "state") { if (!got) { got = true; clearTimeout(trial); this.relays.filter((r) => r !== c.relay).forEach((r) => r.end()); if (!c.direct && this.peer) { const p = this.peer; this.peer = null; p.destroy(); } } this.tries = 0; S = m.s; if (link !== "on") setLink("on"); else render(); netFlush(); }
     };
-    if (way === 0) {
+    try {
       const p = this.peer = new Peer(PEER_OPTS);
-      p.on("open", () => { if (!live() || this.conn) return; const c = this.conn = p.connect(ID_PREFIX + room, { reliable: true }); c.on("open", hello); c.on("data", onData); c.on("close", () => again(800)); });
-      p.on("error", () => again(500));
-    } else {
-      const id = Math.random().toString(36).slice(2, 12).padEnd(8, "x");
-      const r = new Relay(RELAYS[way - 1], `mesimot/${room}/${id}`, key, () => { this.conn = { get open() { return r.ready; }, send: (m) => r.send(`mesimot/${room}/h`, { id, m }), close() {} }; hello(); }, (_, m) => onData(m), () => again(800));
+      p.on("open", () => { if (!live() || got || this.peer !== p) return; const c = p.connect(ID_PREFIX + room, { reliable: true }); c.direct = true; c.on("open", () => add(c, 0)); c.on("data", (m) => onData(c, m)); c.on("close", () => lost(c)); });
+      p.on("error", () => {});
+    } catch {}
+    const relay = (i, n) => {
+      if (!live() || got) return; const id = Math.random().toString(36).slice(2, 12).padEnd(8, "x"); let c = null;
+      const r = new Relay(RELAYS[i], `mesimot/${room}/${id}`, key, () => { c = { relay: r, get open() { return r.ready; }, send: (m) => r.send(`mesimot/${room}/h`, { id, m }), close() {} }; add(c, i + 1); }, (_, m) => c && onData(c, m), () => { this.relays = this.relays.filter((x) => x !== r); if (c) lost(c); if (live() && !got) setTimeout(() => relay(i, n + 1), 1500 * (n + 1)); });
       this.relays.push(r);
-    }
+    };
+    RELAYS.forEach((_, i) => relay(i, 0));
     this.timer = setInterval(() => {
-      if (got) { this.send({ t: "ping" }); if (Date.now() - this.last > 12000) again(200); }
-      else if (Date.now() - t0 > (way ? 10000 : 7000)) again(100);
+      if (got) { this.send({ t: "ping" }); if (Date.now() - this.last > 16000) again(200); }
+      else { if (Date.now() - t0 > 14000 && !S && link !== "failed") setLink("failed"); if (Date.now() - t0 > 45000) again(100); }
     }, 2500);
   }
 };
@@ -524,11 +532,12 @@ function drum(k) {
 const PADS = [["בס", "1"], ["סנר", "2"], ["מצילה", "3"], ["טם", "4"]];
 
 function vStudent(v) {
-  if (link !== "on" && mode === "guest" && v.screen !== "report") return h("main.mid", {}, h("h1", {}, "החיבור נקטע"), h("p.lead", { role: "status" }, "מתחברים שוב. הכול נשמר."));
+  const off = link !== "on" && mode === "guest" && v.screen !== "report";
+  if (off && (v.paused || !v.st || v.screen !== "run")) return h("main.mid", {}, h("h1", {}, "החיבור נקטע"), h("p.lead", { role: "status" }, "מתחברים שוב. הכול נשמר."));
   if (v.screen === "intro") return h("main.mid", {}, h("h1", {}, `היי ${v.names.g}, מה בונים היום?`), h("div.gpick.bpick", {}, Object.entries(BUILDS).map(([k, b]) => h("button", { type: "button", "aria-pressed": String(v.build === k), onclick: () => send("build", { v: k }) }, cubes(k, 1), h("b", {}, b.t)))), h("p.lead", {}, "כל משימה מוסיפה קוביות, גם כשלא יודעים. אין ציון, ומותר לדלג."), h("p.note", {}, "המורה רואה את התשובות, כמה זמן לקחו ואם יצאת מהדף, כדי לבנות שיעור שמתאים לך."), h("p.wait", {}, v.build ? "המורה מתחיל בעוד רגע" : "בוחרים, והמורה מתחיל"));
   if (v.screen === "report") return h("main.mid", {}, h("h1", {}, "סיימנו להיום!"), cubes(v.build, v.prog, true), h("p.lead", {}, "תודה על ההשקעה. אפשר לסגור את הדף."));
   if (v.paused) return h("main.mid", {}, h("h1", {}, "עצרנו רגע"), h("p.lead", {}, "המורה ימשיך כשתהיו מוכנים."));
-  return h("main", {}, ["it"].includes(v.st.k) ? bar0(v) : null, task(v));
+  return h("main", {}, off && h("p.off", { role: "status" }, queue.some((a) => ["submit", "dk", "pick", "go", "resume"].includes(a.type)) ? "נשמר. נשלח ברגע שהחיבור חוזר…" : "החיבור נקטע לרגע. אפשר להמשיך לענות."), ["it"].includes(v.st.k) ? bar0(v) : null, task(v));
 }
 
 /* ---------- מסך המורה ---------- */
@@ -691,7 +700,7 @@ function saveR() { archive(); if ((disk.get("mesimot-active") || {}).S?.id === S
 const pre = disk.get("mesimot-prefill") || {}, preG = GRADES[pre.grade] ? pre.grade : 8, preT = preG === 7 || preG > 8 ? "grade" : "base"; disk.del("mesimot-prefill"); let form = { name: clean(pre.name, 14), grade: preG, track: preT, list: TRACKS[preT].list.slice(), join: "" };
 const estMin = (list, T) => Math.round(list.reduce((t, k) => t + (ST[k].fixed ? 4 : k === "read" ? T.per * .8 : T.per * .55) + .5, 0) + 2 * Math.max(0, Math.ceil(list.length / T.every) - 1));
 function vHome() {
-  const go = (m) => { form.name = clean(form.name, 14); if (!form.name) { $("#nm").focus(); return; } if (!form.list.length) return; S = newState(form); mode = m; if (m === "solo") { code = null; S.screen = "intro"; commit(); } else { code = newCode(); net.host(false); commit(); } };
+  const go = (m) => { form.name = clean(form.name, 14); if (!form.name) { $("#nm").focus(); return; } if (!form.list.length) return; const old = disk.get("mesimot-active"); if (old && old.S && old.S.screen === "run" && old.S.plan.some((x, i) => x.k === "it" && old.S.r[i] && old.S.r[i].ms != null)) { S = old.S; S.screen = "report"; S.ended = S.t0 || Date.now(); S.paused = null; archive(); } S = newState(form); mode = m; if (m === "solo") { code = null; S.screen = "intro"; commit(); } else { code = newCode(); net.host(false); commit(); } };
   const active = disk.get("mesimot-active"), hist = disk.get("mesimot-history") || [], T = TRACKS[form.track];
   const seg = (key, L, fn) => h("div.seg", { style: `grid-template-columns:repeat(${L.length},1fr)` }, L.map(([k, t]) => h("button", { type: "button", "aria-pressed": String(form[key] === k), onclick: () => { form[key] = k; if (fn) fn(k); render(); } }, t)));
   const tog = (k) => { const has = form.list.includes(k); form.list = has ? form.list.filter((x) => x !== k) : [...form.list, k]; const O = [...T.list, ...Object.keys(ST).filter((x) => !T.list.includes(x))]; form.list.sort((a, b) => O.indexOf(a) - O.indexOf(b)); render(); };
