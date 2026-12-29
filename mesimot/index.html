@@ -184,8 +184,19 @@ const ST = {
 };
 const TRACKS = {
   base: { t: "מהבסיס, בצעדים קטנים", per: 4, every: 2, list: ["listen", "calc", "vocab", "frac", "sent", "geo", "read"], start: {}, d: 1 },
-  grade: { t: "לפי כיתה ז׳", per: 5, every: 3, list: ["vocab", "signed", "read", "gram", "alg", "listen", "word", "talk"], start: { signed: 3, calc: 3, frac: 3, geo: 3, word: 3 }, d: 2 }
+  grade: { t: "לפי הכיתה", per: 5, every: 3 }
 };
+/* המסלול לפי כיתה: מתחילים בערך שנה מתחת לכיתה, ועולים משם. d = שלב הפתיחה באנגלית */
+const LOW = ["vocab", "calc", "read", "frac", "gram", "word", "listen", "geo"], HIGH = ["vocab", "signed", "read", "gram", "alg", "listen", "word", "talk"];
+const BY_GRADE = {
+  5: { list: LOW, d: 2, start: { listen: 1, sent: 1, gram: 1, signed: 1, alg: 1 } },
+  6: { list: LOW, d: 2, start: { calc: 3, frac: 3, geo: 3, word: 3, signed: 1, alg: 1 } },
+  7: { list: HIGH, d: 2, start: { vocab: 3, signed: 3, calc: 3, frac: 3, geo: 3, word: 3 } },
+  8: { list: HIGH, d: 3, start: { signed: 4, calc: 4, frac: 4, geo: 4, word: 4, alg: 3 } }
+};
+const byGrade = (g) => BY_GRADE[Math.min(8, Math.max(5, +g || 7))];
+const trackList = (track, g) => (track === "grade" ? byGrade(g).list : TRACKS.base.list).slice();
+const trackName = (track, g) => (track === "grade" ? `לפי כיתה ${GRADES[g]}` : TRACKS.base.t);
 /* מה שנבנה תוך כדי המשימות */
 const COL = { R: "#E8694F", W: "#F7F9FA", B: "#0F6FC4", D: "#7A5230", G: "#0B8043", Y: "#FFC91F", O: "#F08A24", N: "#B98352", K: "#12212B", S: "#9FAEB7" };
 const BUILDS = {
@@ -288,7 +299,7 @@ function pts(st, r) { /* 0..1, או null אם לא נענה או לא נבדק *
 }
 const mean = (a) => { a = a.filter((x) => x != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; };
 const mItems = (s, k) => s.plan.map((st, i) => ({ st, i, r: s.r[i] || {} })).filter((x) => x.st.k === "it" && x.st.s === k);
-const startL = (s, k) => Math.min(maxL(k), TRACKS[s.track].start[k] || TRACKS[s.track].d);
+const startL = (s, k) => { const T = s.track === "grade" ? byGrade(s.grade) : TRACKS.base; return Math.min(maxL(k), T.start[k] || T.d); };
 /* אחרי תשובה נכונה עולים שלב, אחרי טעות יורדים. לא מסיימים משימה על כישלון */
 function nextItem(s, k) {
   const L = mItems(s, k), D = ST[k]; if (D.fixed) return L.length < D.L[0].I.length ? { lvl: 1, n: L.length } : null;
@@ -575,8 +586,14 @@ const HOW = {
   alg: ["ביטויים וחזקות", "מציבים מספרים בביטוי ובודקים, לפני שעוברים לכללים."]
 };
 const SOFT = { listen: "לחבר בין מה ששומעים למה שכתוב באנגלית", vocab: "אוצר מילים באנגלית", sent: "בניית משפטים באנגלית", gram: "דקדוק באנגלית, דרך משפטים", read: "קריאה והבנה באנגלית", talk: "דיבור וכתיבה באנגלית", calc: "חיזוק לוח הכפל", frac: "שברים", geo: "היקף, שטח וזוויות", word: "פתרון בעיות מילוליות", signed: "מספרים מכוונים", alg: "חזקות וביטויים אלגבריים" };
-/* עד איזה שלב מצפים כרגע (אמצע כיתה ז׳). מעבר לזה זה אתגר, לא פער */
-const AIM = { listen: 5, vocab: 5, sent: 5, gram: 5, read: 5, calc: 5, frac: 6, geo: 5, word: 5, signed: 5, alg: 2 };
+/* עד איזה שלב מצפים כרגע, לפי הכיתה (אמצע השנה). מעבר לזה זה אתגר, לא פער */
+const AIM = {
+  5: { listen: 3, vocab: 3, sent: 2, gram: 2, read: 3, calc: 4, frac: 4, geo: 3, word: 3, signed: 1, alg: 1 },
+  6: { listen: 4, vocab: 4, sent: 4, gram: 3, read: 3, calc: 5, frac: 5, geo: 3, word: 4, signed: 1, alg: 1 },
+  7: { listen: 5, vocab: 5, sent: 5, gram: 5, read: 5, calc: 5, frac: 6, geo: 5, word: 5, signed: 5, alg: 2 },
+  8: { listen: 6, vocab: 6, sent: 6, gram: 6, read: 6, calc: 5, frac: 6, geo: 6, word: 6, signed: 6, alg: 6 }
+};
+const aimOf = (g, k) => AIM[Math.min(8, Math.max(5, +g || 7))][k];
 const NOUN = { listen: "הבנה של מה ששומעים באנגלית", vocab: "אוצר מילים באנגלית", sent: "בניית משפטים באנגלית", gram: "דקדוק באנגלית", read: "קריאה באנגלית", calc: "חשבון", frac: "שברים", geo: "צורות ומידות", word: "בעיות מילוליות", signed: "מספרים מכוונים", alg: "חזקות וביטויים" };
 const median = (a) => { a = a.slice().sort((x, y) => x - y); return a.length ? (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2 : null; };
 function strand(s, k) {
@@ -621,10 +638,10 @@ function recoLines(F) {
 }
 function compute(s) {
   const X = Object.keys(ST).map((k) => strand(s, k)).filter(Boolean), lad = X.filter((x) => !x.fixed), F = focusOf(s), all = s.plan.map((st, i) => ({ st, r: s.r[i] || {}, q: item(st) })).filter((x) => x.q && x.r.ms != null);
-  const need = (x) => x.top / AIM[x.k], weak = lad.filter((x) => x.top < AIM[x.k] && x.n >= 2).sort((a, b) => need(a) - need(b)); let todo = weak.slice(0, 3);
+  const need = (x) => x.top / aimOf(s.grade, x.k), weak = lad.filter((x) => x.top < aimOf(s.grade, x.k) && x.n >= 2).sort((a, b) => need(a) - need(b)); let todo = weak.slice(0, 3);
   for (const sb of new Set(lad.map((x) => ST[x.k].s))) if (todo.length === 3 && !todo.some((x) => ST[x.k].s === sb)) { const w = weak.find((x) => ST[x.k].s === sb); if (w) todo[2] = w; }
   const P = s.plan.map((st, i) => (st.k === "pick" ? s.r[i] : null)).filter((r) => r && r.v && !r.byT && r.of && r.of.length === 2 && ST[r.of[0]].s !== ST[r.of[1]].s);
-  return { X, lad, F, todo, weak, strong: lad.filter((x) => x.top >= AIM[x.k]), pend: X.flatMap((x) => x.pend || []), dk: all.filter((x) => x.r.dk).length, fast: all.filter((x) => pts(x.st, x.r) === 0 && !x.r.dk && x.r.ms < 3500).length, count: all.length, picks: P.length ? { n: P.length, en: P.filter((r) => ST[r.v].s === "en").length } : null };
+  return { X, lad, F, todo, weak, strong: lad.filter((x) => x.top >= aimOf(s.grade, x.k)), pend: X.flatMap((x) => x.pend || []), dk: all.filter((x) => x.r.dk).length, fast: all.filter((x) => pts(x.st, x.r) === 0 && !x.r.dk && x.r.ms < 3500).length, count: all.length, picks: P.length ? { n: P.length, en: P.filter((r) => ST[r.v].s === "en").length } : null };
 }
 const lvlText = (x) => { const L = ST[x.k].L; return x.top ? `הצליח עד ״${L[x.top - 1].n}״ (בערך כיתה ${L[x.top - 1].g})` : `עוד לא מבוסס גם ב״${L[x.low - 1].n}״ (בערך כיתה ${L[x.low - 1].g})`; };
 const nextText = (x) => (x.top < x.max ? `הצעד הבא: ${ST[x.k].L[x.top ? x.top : x.low - 1].n}` : "סיים את כל הסולם");
@@ -646,7 +663,7 @@ function reportText(R) {
   L.push("", "כל התשובות:"); S.plan.forEach((st, i) => { const it = item(st), r = S.r[i]; if (!it || !r || r.ms == null) return; L.push(`• ${askText(it)} | ${ansText(st, r)} | ${r.skip ? "–" : mark(pts(st, r))} | ${mmss(r.ms)}${r.help ? " | בעזרה" : ""}${r.note ? " | " + r.note : ""}`); }); if (S.notes) L.push("", "הערות:", S.notes); return L.join("\n");
 }
 function parentText(R) {
-  const n = S.names.g, good = R.lad.filter((x) => x.top >= 1).sort((a, b) => b.top / AIM[b.k] - a.top / AIM[a.k]).slice(0, 3).map((x) => `${NOUN[x.k]}: ${ST[x.k].L[x.top - 1].n}`), F = R.F;
+  const n = S.names.g, good = R.lad.filter((x) => x.top >= 1).sort((a, b) => b.top / aimOf(S.grade, b.k) - a.top / aimOf(S.grade, a.k)).slice(0, 3).map((x) => `${NOUN[x.k]}: ${ST[x.k].L[x.top - 1].n}`), F = R.F;
   return [`שלום, סיימנו מפגש עם משימות קצרות ב${[...new Set(R.X.map((x) => SUBJ[ST[x.k].s]))].join(" וב")} עם ${n}.`, good.length ? `\nמה כבר עובד טוב:\n${good.map((x) => "• " + x).join("\n")}` : null, R.todo.length ? `\nעל מה נעבוד בשיעורים הקרובים:\n${R.todo.map((x) => "• " + SOFT[x.k]).join("\n")}` : null, F.lesson ? `\nאורך השיעור שאני ממליץ עליו כרגע הוא ${F.lesson} דקות, ביחידות עבודה קצרות עם הפסקות קטנות ביניהן.` : null, `\nזו תמונת מצב ראשונה ממפגש אחד. אעדכן בהמשך איך מתקדמים.`].filter(Boolean).join("\n");
 }
 /* תוכנית לחודש: שני נושאים בשיעור, מתקדמים שלב אחרי פעמיים, ובסוף מודדים שוב */
@@ -697,18 +714,18 @@ function saveR() { archive(); if ((disk.get("mesimot-active") || {}).S?.id === S
 
 
 /* ---------- פתיחה וחיבור ---------- */
-const pre = disk.get("mesimot-prefill") || {}, preG = GRADES[pre.grade] ? pre.grade : 8, preT = preG === 7 || preG > 8 ? "grade" : "base"; disk.del("mesimot-prefill"); let form = { name: clean(pre.name, 14), grade: preG, track: preT, list: TRACKS[preT].list.slice(), join: "" };
+const pre = disk.get("mesimot-prefill") || {}, preG = GRADES[pre.grade] ? pre.grade : 8, preT = preG === 7 || preG > 8 ? "grade" : "base"; disk.del("mesimot-prefill"); let form = { name: clean(pre.name, 14), grade: preG, track: preT, list: trackList(preT, preG), join: "" };
 const estMin = (list, T) => Math.round(list.reduce((t, k) => t + (ST[k].fixed ? 4 : k === "read" ? T.per * .8 : T.per * .55) + .5, 0) + 2 * Math.max(0, Math.ceil(list.length / T.every) - 1));
 function vHome() {
   const go = (m) => { form.name = clean(form.name, 14); if (!form.name) { $("#nm").focus(); return; } if (!form.list.length) return; const old = disk.get("mesimot-active"); if (old && old.S && old.S.screen === "run" && old.S.plan.some((x, i) => x.k === "it" && old.S.r[i] && old.S.r[i].ms != null)) { S = old.S; S.screen = "report"; S.ended = S.t0 || Date.now(); S.paused = null; archive(); } S = newState(form); mode = m; if (m === "solo") { code = null; S.screen = "intro"; commit(); } else { code = newCode(); net.host(false); commit(); } };
   const active = disk.get("mesimot-active"), hist = disk.get("mesimot-history") || [], T = TRACKS[form.track];
   const seg = (key, L, fn) => h("div.seg", { style: `grid-template-columns:repeat(${L.length},1fr)` }, L.map(([k, t]) => h("button", { type: "button", "aria-pressed": String(form[key] === k), onclick: () => { form[key] = k; if (fn) fn(k); render(); } }, t)));
-  const tog = (k) => { const has = form.list.includes(k); form.list = has ? form.list.filter((x) => x !== k) : [...form.list, k]; const O = [...T.list, ...Object.keys(ST).filter((x) => !T.list.includes(x))]; form.list.sort((a, b) => O.indexOf(a) - O.indexOf(b)); render(); };
+  const tog = (k) => { const has = form.list.includes(k); form.list = has ? form.list.filter((x) => x !== k) : [...form.list, k]; const TL = trackList(form.track, form.grade), O = [...TL, ...Object.keys(ST).filter((x) => !TL.includes(x))]; form.list.sort((a, b) => O.indexOf(a) - O.indexOf(b)); render(); };
   return h("main.home", {}, h("h1.title", {}, "משימות"), h("p.lead", {}, "משימות קצרות באנגלית ובמתמטיקה. בסוף: הרמה בכל נושא, וכמה זמן כדאי לעבוד."),
     active && active.S && active.S.screen !== "report" && h("div.resume", {}, h("p", {}, `המשימות של ${active.S.names.g} עוד פתוחות.`), btn("להמשיך", () => resume(active), "second")),
     h("label", { for: "nm" }, "שם פרטי של הילד"), h("input#nm", { value: form.name, maxlength: 14, autocomplete: "off", oninput: (e) => (form.name = e.target.value) }),
-    h("p.lab", {}, "כיתה"), seg("grade", Object.entries(GRADES).map(([k, v]) => [+k, v])),
-    h("p.lab", {}, "מאיפה מתחילים"), seg("track", Object.entries(TRACKS).map(([k, v]) => [k, v.t]), (k) => (form.list = TRACKS[k].list.slice())), h("p.note", {}, `${form.grade > 8 ? "השאלות מגיעות עד רמת ח׳ בערך. " : ""}${T.per} שאלות במשימה, הפסקה אחרי כל ${T.every} משימות. בערך ${estMin(form.list, T)} דקות.`),
+    h("p.lab", {}, "כיתה"), seg("grade", Object.entries(GRADES).map(([k, v]) => [+k, v]), (g) => { if (form.track === "grade") form.list = trackList("grade", g); }),
+    h("p.lab", {}, "מאיפה מתחילים"), seg("track", Object.keys(TRACKS).map((k) => [k, trackName(k, form.grade)]), (k) => (form.list = trackList(k, form.grade))), h("p.note", {}, `${form.grade > 8 ? "השאלות מגיעות עד רמת ח׳ בערך. " : ""}${T.per} שאלות במשימה, הפסקה אחרי כל ${T.every} משימות. בערך ${estMin(form.list, T)} דקות.`),
     h("details", { open: !!form.op, ontoggle: (e) => (form.op = e.target.open) }, h("summary", {}, "אילו משימות"), Object.entries(SUBJ).map(([s, n]) => [h("p.lab", {}, n), h("div.flags", {}, Object.keys(ST).filter((k) => ST[k].s === s).map((k) => btn(ST[k].t, () => tog(k), "chip", { "aria-pressed": String(form.list.includes(k)) })))])),
     btn("לפתוח משימות", () => go("host")), btn("ממכשיר אחד, בשיתוף מסך", () => go("solo"), "second"),
     hist.length ? h("section", {}, h("h2", {}, "דוחות קודמים"), h("p.note", {}, "שמורים רק בדפדפן הזה."), hist.map((x) => h("div.hist", {}, btn(`${x.names.g}, ${new Date(x.date).toLocaleDateString("he-IL")}`, () => { S = x; mode = "solo"; code = null; render(); }, "link")))) : null,
