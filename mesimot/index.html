@@ -194,9 +194,13 @@ const BY_GRADE = {
   7: { list: HIGH, d: 2, start: { vocab: 3, signed: 3, calc: 3, frac: 3, geo: 3, word: 3 } },
   8: { list: HIGH, d: 3, start: { signed: 4, calc: 4, frac: 4, geo: 4, word: 4, alg: 3 } }
 };
+/* המסלול מהבסיס: כולם פותחים בשאלה קלה. bar = עד איזה שלב קופצים שניים בבת אחת אחרי הצלחה, לפי הכיתה */
+const BASE = { 5: { bar: 1 }, 6: { bar: 3 }, 7: { bar: 4 }, 8: { bar: 5 } }, BASE_HIGH = ["listen", "calc", "vocab", "signed", "sent", "frac", "read"];
+const gk = (g) => Math.min(8, Math.max(5, +g || 7));
+const climb = (track, g, lvl) => (track === "base" && lvl + 2 <= BASE[gk(g)].bar ? 2 : 1);
 const byGrade = (g) => BY_GRADE[Math.min(8, Math.max(5, +g || 7))];
-const trackList = (track, g) => (track === "grade" ? byGrade(g).list : TRACKS.base.list).slice();
-const trackName = (track, g) => (track === "grade" ? `לפי כיתה ${GRADES[g]}` : TRACKS.base.t);
+const trackList = (track, g) => (track === "grade" ? byGrade(g).list : gk(g) > 6 ? BASE_HIGH : TRACKS.base.list).slice();
+const trackName = (track, g) => (track === "grade" ? `לפי כיתה ${GRADES[g]}` : `מהבסיס, ועולים לכיתה ${GRADES[Math.min(8, g)]}`);
 /* מה שנבנה תוך כדי המשימות */
 const COL = { R: "#E8694F", W: "#F7F9FA", B: "#0F6FC4", D: "#7A5230", G: "#0B8043", Y: "#FFC91F", O: "#F08A24", N: "#B98352", K: "#12212B", S: "#9FAEB7" };
 const BUILDS = {
@@ -303,12 +307,13 @@ const startL = (s, k) => { const T = s.track === "grade" ? byGrade(s.grade) : TR
 /* אחרי תשובה נכונה עולים שלב, אחרי טעות יורדים. לא מסיימים משימה על כישלון */
 function nextItem(s, k) {
   const L = mItems(s, k), D = ST[k]; if (D.fixed) return L.length < D.L[0].I.length ? { lvl: 1, n: L.length } : null;
-  let lvl = startL(s, k), last = null, top = 0;
-  for (const x of L) { const p = pts(x.st, x.r); last = p; if (p === 1) { if (x.st.lvl === maxL(k)) top++; lvl = Math.min(maxL(k), x.st.lvl + 1); } else if (p === .5) lvl = x.st.lvl; else if (p == null) lvl = x.st.lvl; else lvl = Math.max(1, x.st.lvl - 1); }
+  let lvl = startL(s, k), last = null, top = 0, slip = false;
+  for (const x of L) { const p = pts(x.st, x.r); last = p; if (p != null && p < 1) slip = true; if (p === 1) { if (x.st.lvl === maxL(k)) top++; lvl = Math.min(maxL(k), x.st.lvl + (slip ? 1 : climb(s.track, s.grade, x.st.lvl))); } else if (p === .5) lvl = x.st.lvl; else if (p == null) lvl = x.st.lvl; else lvl = Math.max(1, x.st.lvl - 1); }
   if (top >= 2) return null;
   if (L.length >= s.per && !(L.length === s.per && s.track === "base" && last === 0)) return null;
   const free = (l) => D.L[l - 1].I.map((_, n) => n).filter((n) => !L.some((x) => x.st.lvl === l && x.st.n === n));
-  const near = D.L.map((_, j) => j + 1).filter((l) => free(l).length).sort((a, b) => Math.abs(a - lvl) - Math.abs(b - lvl) || a - b)[0]; if (!near) return null;
+  /* נגמרו השאלות בשלב: אחרי טעות יורדים ולא קופצים לקשה יותר, ואחרי הצלחה עוצרים */
+  const near = last === 1 ? (free(lvl).length ? lvl : 0) : D.L.map((_, j) => lvl - j).find((l) => l >= 1 && free(l).length); if (!near) return null;
   const f = free(near), fresh = f.filter((n) => !s.used.includes(k + near + n)), P = fresh.length ? fresh : f; return { lvl: near, n: P[Math.floor(Math.random() * P.length)] };
 }
 const doneM = (s) => s.plan.filter((x) => x.k === "end").map((x) => x.s);
@@ -724,8 +729,8 @@ function vHome() {
   return h("main.home", {}, h("h1.title", {}, "משימות"), h("p.lead", {}, "משימות קצרות באנגלית ובמתמטיקה. בסוף: הרמה בכל נושא, וכמה זמן כדאי לעבוד."),
     active && active.S && active.S.screen !== "report" && h("div.resume", {}, h("p", {}, `המשימות של ${active.S.names.g} עוד פתוחות.`), btn("להמשיך", () => resume(active), "second")),
     h("label", { for: "nm" }, "שם פרטי של הילד"), h("input#nm", { value: form.name, maxlength: 14, autocomplete: "off", oninput: (e) => (form.name = e.target.value) }),
-    h("p.lab", {}, "כיתה"), seg("grade", Object.entries(GRADES).map(([k, v]) => [+k, v]), (g) => { if (form.track === "grade") form.list = trackList("grade", g); }),
-    h("p.lab", {}, "מאיפה מתחילים"), seg("track", Object.keys(TRACKS).map((k) => [k, trackName(k, form.grade)]), (k) => (form.list = trackList(k, form.grade))), h("p.note", {}, `${form.grade > 8 ? "השאלות מגיעות עד רמת ח׳ בערך. " : ""}${T.per} שאלות במשימה, הפסקה אחרי כל ${T.every} משימות. בערך ${estMin(form.list, T)} דקות.`),
+    h("p.lab", {}, "כיתה"), seg("grade", Object.entries(GRADES).map(([k, v]) => [+k, v]), (g) => (form.list = trackList(form.track, g))),
+    h("p.lab", {}, "מאיפה מתחילים"), seg("track", Object.keys(TRACKS).map((k) => [k, trackName(k, form.grade)]), (k) => (form.list = trackList(k, form.grade))), h("p.note", {}, `${form.track === "base" ? "פותחים בשאלה קלה, ועולים מהר כשמצליחים. " : "פותחים קרוב לרמת הכיתה. "}${form.grade > 8 ? "השאלות מגיעות עד רמת ח׳ בערך. " : ""}${T.per} שאלות במשימה, הפסקה אחרי כל ${T.every} משימות. בערך ${estMin(form.list, T)} דקות.`),
     h("details", { open: !!form.op, ontoggle: (e) => (form.op = e.target.open) }, h("summary", {}, "אילו משימות"), Object.entries(SUBJ).map(([s, n]) => [h("p.lab", {}, n), h("div.flags", {}, Object.keys(ST).filter((k) => ST[k].s === s).map((k) => btn(ST[k].t, () => tog(k), "chip", { "aria-pressed": String(form.list.includes(k)) })))])),
     btn("לפתוח משימות", () => go("host")), btn("ממכשיר אחד, בשיתוף מסך", () => go("solo"), "second"),
     hist.length ? h("section", {}, h("h2", {}, "דוחות קודמים"), h("p.note", {}, "שמורים רק בדפדפן הזה."), hist.map((x) => h("div.hist", {}, btn(`${x.names.g}, ${new Date(x.date).toLocaleDateString("he-IL")}`, () => { S = x; mode = "solo"; code = null; render(); }, "link")))) : null,
