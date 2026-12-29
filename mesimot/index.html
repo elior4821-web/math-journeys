@@ -73,6 +73,7 @@ table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:start;
 .reco{background:var(--ink);color:#fff;border-radius:18px;padding:24px;display:grid;gap:10px}.reco .nums{display:flex;flex-wrap:wrap;gap:12px 44px}.reco b{font-size:44px;line-height:1.1;font-weight:800;display:block}.reco p{max-width:62ch}.reco .soft{color:#C9D6DD;font-size:16px}
 .tl{width:100%;display:block}.endq{grid-template-columns:repeat(3,1fr)!important}@media print{.reco{background:#fff;color:#000;border:2px solid #000}.reco .soft{color:#333}.steps i,.key0 i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 .off{background:#FFF0C2;border-radius:12px;padding:10px 14px;font-size:16px}
+.steps .aim{outline:2.5px solid var(--ink);outline-offset:1px}.key0 .aimk{outline:2.5px solid var(--ink);background:#fff}
 </style>
 </head>
 <body>
@@ -182,25 +183,6 @@ const ST = {
     { n: "חוק הפילוג", g: "ז, בהמשך השנה", I: [mc("איזה ביטוי שווה לזה?", ["3x + 12", "3x + 4", "x + 12", "7x"], { x: "3(x + 4)" }), mc("איזה ביטוי שווה לזה?", ["10 − 2a", "10 − a", "10 + 2a", "8a"], { x: "2(5 − a)" })] },
     { n: "משוואות", g: "ז, בהמשך השנה", I: [nu("מה ערכו של x?", "4x − 7 = 21", 7), nu("מה ערכו של x?", "3x + 5 = x + 17", 6), nu("מה ערכו של x?", "2(x − 3) = 10", 8)] } ] }
 };
-const TRACKS = {
-  base: { t: "מהבסיס, בצעדים קטנים", per: 4, every: 2, list: ["listen", "calc", "vocab", "frac", "sent", "geo", "read"], start: {}, d: 1 },
-  grade: { t: "לפי הכיתה", per: 5, every: 3 }
-};
-/* המסלול לפי כיתה: מתחילים בערך שנה מתחת לכיתה, ועולים משם. d = שלב הפתיחה באנגלית */
-const LOW = ["vocab", "calc", "read", "frac", "gram", "word", "listen", "geo"], HIGH = ["vocab", "signed", "read", "gram", "alg", "listen", "word", "talk"];
-const BY_GRADE = {
-  5: { list: LOW, d: 2, start: { listen: 1, sent: 1, gram: 1, signed: 1, alg: 1 } },
-  6: { list: LOW, d: 2, start: { calc: 3, frac: 3, geo: 3, word: 3, signed: 1, alg: 1 } },
-  7: { list: HIGH, d: 2, start: { vocab: 3, signed: 3, calc: 3, frac: 3, geo: 3, word: 3 } },
-  8: { list: HIGH, d: 3, start: { signed: 4, calc: 4, frac: 4, geo: 4, word: 4, alg: 3 } }
-};
-/* המסלול מהבסיס: כולם פותחים בשאלה קלה. bar = עד איזה שלב קופצים שניים בבת אחת אחרי הצלחה, לפי הכיתה */
-const BASE = { 5: { bar: 1 }, 6: { bar: 3 }, 7: { bar: 4 }, 8: { bar: 5 } }, BASE_HIGH = ["listen", "calc", "vocab", "signed", "sent", "frac", "read"];
-const gk = (g) => Math.min(8, Math.max(5, +g || 7));
-const climb = (track, g, lvl) => (track === "base" && lvl + 2 <= BASE[gk(g)].bar ? 2 : 1);
-const byGrade = (g) => BY_GRADE[Math.min(8, Math.max(5, +g || 7))];
-const trackList = (track, g) => (track === "grade" ? byGrade(g).list : gk(g) > 6 ? BASE_HIGH : TRACKS.base.list).slice();
-const trackName = (track, g) => (track === "grade" ? `לפי כיתה ${GRADES[g]}` : `מהבסיס, ועולים לכיתה ${GRADES[Math.min(8, g)]}`);
 /* מה שנבנה תוך כדי המשימות */
 const COL = { R: "#E8694F", W: "#F7F9FA", B: "#0F6FC4", D: "#7A5230", G: "#0B8043", Y: "#FFC91F", O: "#F08A24", N: "#B98352", K: "#12212B", S: "#9FAEB7" };
 const BUILDS = {
@@ -209,6 +191,82 @@ const BUILDS = {
   dog: { t: "כלב", p: ["..N......N..", "..NN....NN..", "..NNNNNNNN..", "..NKNNNNKN..", "..NNNKKNNN..", "...NNNNNN...", "..NNWWWWNN..", "..NNWWWWNNN.", "..NN.NN.NN..", "GGGGGGGGGGGG"] },
   castle: { t: "טירה", p: ["S.S......S.S", "SSS......SSS", "SBS..R...SBS", "SSS..R...SSS", "SSSSSSSSSSSS", "SSSSSSSSSSSS", "SSSSSDDSSSSS", "SSSSSDDSSSSS", "SSSSSDDSSSSS", "GGGGGGGGGGGG"] }
 };
+
+/* ===== שכבה שנייה: נושאים ושלבים נוספים. רק מוסיפים בסוף, כדי שדוחות ישנים ייפתחו נכון ===== */
+const more = (k, L) => ST[k].L.push(...L);
+more("vocab", [
+  { n: "מילים לכיתה ט׳", g: "ט", I: [he("avoid", ["להימנע", "להזמין", "לאבד", "להתנגד"]), he("environment", ["סביבה", "הזדמנות", "אירוע", "בידור"]), he("reliable", ["אמין", "יקר", "גמיש", "זמין"])] },
+  { n: "מילים לכיתה י׳", g: "י", I: [he("despite", ["למרות", "בזכות", "במקום", "בהתאם ל"]), he("consequence", ["תוצאה", "סדרה", "ביטחון", "החלטה"]), he("reluctant", ["מסתייג", "נלהב", "רגוע", "עצמאי"])] }]);
+more("sent", [{ n: "Present perfect וסביל", g: "ט", I: [od("מעולם לא ראיתי את הסרט הזה", "I have never seen this movie"), od("הוא שאל אם אני עייף", "He asked if I was tired"), od("הספר נכתב לפני מאה שנה", "The book was written a hundred years ago")] }]);
+more("gram", [
+  { n: "Present perfect וסביל", g: "ט", I: [gap("She ___ never been to Paris.", ["has", "have", "is", "was"]), gap("I have lived here ___ 2020.", ["since", "for", "from", "ago"]), gap("This bridge ___ in 1995.", ["was built", "built", "is building", "has built"])] },
+  { n: "תנאי ודיבור עקיף", g: "י", I: [gap("If I ___ more time, I would learn Spanish.", ["had", "have", "will have", "would have"]), gap("He asked me where I ___.", ["lived", "do live", "did lived", "living"]), gap("When we arrived, the film ___ already started.", ["had", "has", "was", "did"])] }]);
+more("read", [
+  { n: "טקסט דעה", g: "ט", I: [
+    rd("Some schools now ask students to leave their phones in a box at the beginning of the day. Teachers say that lessons are quieter and that students talk to each other more during breaks. Many students disagree. They argue that phones help them check information and stay in touch with their parents. One school found a middle way: phones are allowed, but only when the teacher asks students to use them. After six months, both sides said they were satisfied.", "מה הפתרון שמצא אחד מבתי הספר?", ["משתמשים בטלפון רק כשהמורה מבקש", "אוספים את הטלפונים בתחילת היום", "מותר להשתמש רק בהפסקות", "ההורים מחליטים מתי מותר"]),
+    rd("Lena started running because her doctor told her to, and she hated it. After five minutes she could not breathe. Her brother suggested a different plan: walk for two minutes, run for one, and repeat. It sounded too easy, but she tried. Three months later she ran five kilometres without stopping. \"I didn't become stronger in one day,\" she says. \"I just stopped trying to do everything at once.\"", "מה לנה למדה מהניסיון?", ["עדיף להתקדם בצעדים קטנים", "ריצה מתאימה רק לאנשים חזקים", "לא כדאי להקשיב לרופאים", "חייבים להתאמן כל יום"])] },
+  { n: "טקסט מורכב", g: "י", I: [
+    rd("For years, scientists believed that people remember facts best when they study in one quiet place. Recent experiments suggest the opposite. Students who changed rooms between study sessions remembered more words than those who stayed at the same desk. One explanation is that the brain connects information to its surroundings. If the surroundings change, the brain creates several connections instead of one, and later it has more ways to reach the same memory. This does not mean that noise is helpful, only that a little variety may be.", "לפי ההסבר בקטע, למה שינוי מקום עוזר לזכור?", ["נוצרים כמה קשרים לאותו מידע", "הרעש מעורר את המוח", "החדר החדש שקט יותר", "לומדים פחות זמן בכל מקום"]),
+    rd("The town council was proud of its new bicycle lanes, yet a year later hardly anyone was using them. Instead of blaming the residents, the mayor asked them to draw their daily routes on a map. The result was embarrassing: the lanes connected parks and monuments, while people needed to reach schools, shops and the train station. The council admitted that it had planned for visitors rather than for the people who lived there.", "מה הייתה הטעות של המועצה?", ["תכננה בלי לבדוק לאן התושבים צריכים להגיע", "בנתה מעט מדי שבילים", "לא סיפרה לתושבים על השבילים", "בנתה את השבילים רחוק מהפארקים"])] }]);
+more("word", [
+  { n: "מהירות ואחוזים ברצף", g: "ט", I: [nu("שתי מכוניות יוצאות זו לקראת זו ממרחק של 300 ק״מ. אחת נוסעת 70 קמ״ש והשנייה 80 קמ״ש. אחרי כמה שעות ייפגשו?", null, 2), nu("מחיר של 100 שקלים ירד ב-20%, ואחר כך עלה ב-20%. מה המחיר בסוף, בשקלים?", null, 96)] },
+  { n: "בעיות עם משוואה ריבועית", g: "י", I: [nu("המכפלה של שני מספרים חיוביים עוקבים היא 56. מה המספר הקטן מביניהם?", null, 7), nu("השטח של מלבן הוא 40 סמ״ר, והאורך גדול ב-3 ס״מ מהרוחב. מה הרוחב, בס״מ?", null, 5)] }]);
+more("geo", [
+  { n: "פיתגורס", g: "ח", I: [nu("מה האורך של הצלע שמסומנת בסימן שאלה, בס״מ?", null, 10, { pic: { rt: ["6", "8", "?"] } }), nu("מה האורך של הצלע שמסומנת בסימן שאלה, בס״מ?", null, 12, { pic: { rt: ["5", "?", "13"] } }), nu("מה האורך של הצלע שמסומנת בסימן שאלה, בס״מ?", null, 15, { pic: { rt: ["9", "12", "?"] } })] },
+  { n: "דמיון משולשים", g: "ט", I: [nu("שני משולשים דומים. הצלעות של הקטן הן 3, 4 ו-5 ס״מ. הצלע הקצרה בגדול היא 9 ס״מ. מה אורך הצלע הארוכה בגדול, בס״מ?", null, 15), nu("שני משולשים דומים. כל צלע בגדול ארוכה פי 2 מהצלע המתאימה בקטן. השטח של הקטן הוא 5 סמ״ר. מה השטח של הגדול, בסמ״ר?", null, 20)] },
+  { n: "טריגונומטריה", g: "י", I: [nu("במשולש ישר זווית, הניצב שמול זווית של 30 מעלות הוא 7 ס״מ. מה אורך היתר, בס״מ?", null, 14), mc("במשולש ישר זווית, מה הסינוס של זווית חדה?", ["הניצב שמול הזווית חלקי היתר", "הניצב שליד הזווית חלקי היתר", "הניצב שמול חלקי הניצב שליד", "היתר חלקי הניצב שמול"])] }]);
+more("alg", [
+  { n: "משוואות עם סוגריים", g: "ח", I: [nu("מה ערכו של x?", "3(x + 2) = 2x + 10", 4), nu("מה ערכו של x?", "5x − 2(x − 1) = 14", 4), nu("מה ערכו של x?", "4(x − 1) = 2x + 6", 5)] },
+  { n: "מערכת משוואות", g: "ח", I: [nu("מה ערכו של x?", "x + y = 10 ,  x − y = 4", 7), nu("מה ערכו של x?", "2x + y = 11 ,  y = 3", 4), nu("מה ערכו של x?", "y = 2x ,  x + y = 15", 5)] },
+  { n: "כפל מקוצר ופירוק", g: "ט", I: [mc("איזה ביטוי שווה לזה?", ["x² + 6x + 9", "x² + 9", "x² + 3x + 9", "2x + 6"], { x: "(x + 3)²" }), mc("איזה ביטוי שווה לזה?", ["(x − 4)(x + 4)", "(x − 4)²", "(x − 8)(x + 8)", "x(x − 16)"], { x: "x² − 16" }), mc("איזה ביטוי שווה לזה?", ["(x + 2)(x + 3)", "(x + 1)(x + 6)", "(x + 1)(x + 5)", "x(x + 11)"], { x: "x² + 5x + 6" })] },
+  { n: "משוואה ריבועית", g: "ט", I: [nu("מה הפתרון החיובי?", "x² = 49", 7), nu("מה הפתרון ששונה מאפס?", "x² − 5x = 0", 5), nu("מה הפתרון החיובי?", "x² − x − 6 = 0", 3)] },
+  { n: "אי-שוויונות וחוקי חזקות", g: "י", I: [mc("מה הפתרון?", ["−3 < x < 3", "x < 3", "x > 3", "x < −3"], { x: "x² < 9" }), nu("מה הפתרון החיובי?", "2x² − 8 = 0", 2), mc("איזה ביטוי שווה לזה?", ["2⁷", "2¹²", "4⁷", "4¹²"], { x: "2³ · 2⁴" })] }]);
+Object.assign(ST, {
+  dec: { s: "ma", t: "עשרוניים ואחוזים", d: "נקודה עשרונית, אחוזים והנחות", dot: true, L: [
+    { n: "קריאה והשוואה", g: "ה", I: [mc("איזה מספר הכי גדול?", ["0.7", "0.65", "0.09", "0.6"]), mc("איזה מספר הכי גדול?", ["1.5", "1.45", "1.05", "1.405"]), mc("איזה מספר שווה לחצי?", ["0.5", "0.2", "1.2", "0.05"])] },
+    { n: "חיבור וחיסור", g: "ה", I: [nu("כמה זה?", "0.4 + 0.3", .7), nu("כמה זה?", "1.2 + 0.9", 2.1), nu("כמה זה?", "3.5 − 1.2", 2.3)] },
+    { n: "כפל וחילוק ב-10 וב-100", g: "ו", I: [nu("כמה זה?", "3.7 × 10", 37), nu("כמה זה?", "45 : 10", 4.5), nu("כמה זה?", "0.25 × 100", 25)] },
+    { n: "אחוז מכמות", g: "ו", I: [nu("כמה זה 10% מ-90?", null, 9), nu("כמה זה 50% מ-64?", null, 32), nu("כמה זה 25% מ-40?", null, 10)] },
+    { n: "שבר, עשרוני ואחוז", g: "ו", I: [mc("איזה אחוז שווה לשלושה רבעים?", ["75%", "34%", "43%", "70%"]), mc("איזה מספר שווה לשתי חמישיות?", ["0.4", "2.5", "0.25", "0.2"]), mc("איזה שבר שווה ל-0.3?", ["3/10", "1/3", "3/100", "30/10"])] },
+    { n: "הנחה והתייקרות", g: "ז", I: [nu("משחק עלה 80 שקלים, ויש הנחה של 25%. כמה הוא עולה עכשיו?", null, 60), nu("מחיר של 50 שקלים עלה ב-10%. מה המחיר החדש?", null, 55), nu("מתוך 25 שאלות, 20 נכונות. כמה אחוזים מהשאלות נכונות?", null, 80)] } ] },
+  vol: { s: "ma", t: "שטחים ונפחים", d: "משולש, תיבה ומעגל", dot: true, L: [
+    { n: "שטח משולש", g: "ה", I: [nu("הבסיס של משולש הוא 8 ס״מ והגובה 5 ס״מ. מה השטח, בסמ״ר?", null, 20), nu("הבסיס של משולש הוא 6 ס״מ והגובה 4 ס״מ. מה השטח, בסמ״ר?", null, 12)] },
+    { n: "נפח תיבה", g: "ו", I: [nu("תיבה שאורכה 5 ס״מ, רוחבה 3 ס״מ וגובהה 2 ס״מ. מה הנפח, בסמ״ק?", null, 30), nu("מה הנפח של קובייה שהצלע שלה 3 ס״מ, בסמ״ק?", null, 27)] },
+    { n: "מעגל", g: "ו", I: [nu("הרדיוס של מעגל הוא 4 ס״מ. מה הקוטר, בס״מ?", null, 8), nu("הקוטר של מעגל הוא 10 ס״מ. מה ההיקף, בס״מ, אם פאי הוא 3.14?", null, 31.4)] },
+    { n: "שטח עיגול", g: "ז", I: [nu("הרדיוס של עיגול הוא 10 ס״מ. מה השטח, בסמ״ר, אם פאי הוא 3.14?", null, 314), nu("הרדיוס של עיגול הוא 2 ס״מ. מה השטח, בסמ״ר, אם פאי הוא 3.14?", null, 12.56)] },
+    { n: "שטח פנים", g: "ח", I: [nu("מה שטח הפנים של קובייה שהצלע שלה 2 ס״מ, בסמ״ר?", null, 24), nu("מה שטח הפנים של תיבה שמידותיה 1, 2 ו-3 ס״מ, בסמ״ר?", null, 22)] } ] },
+  func: { s: "ma", t: "פונקציות וגרפים", d: "ישר, פרבולה ונקודות", neg: true, L: [
+    { n: "הצבה בפונקציה", g: "ח", I: [nu("מה ערך הפונקציה כאשר x = 3?", "f(x) = 2x + 1", 7), nu("מה ערך הפונקציה כאשר x = 4?", "f(x) = 5x − 6", 14), nu("מה ערך הפונקציה כאשר x = 0?", "f(x) = 3x − 5", -5)] },
+    { n: "שיפוע", g: "ח", I: [mc("מה השיפוע של הישר?", ["3", "−2", "1", "2"], { x: "y = 3x − 2" }), mc("מה השיפוע של הישר?", ["−1", "5", "1", "−5"], { x: "y = −x + 5" }), nu("מה השיפוע של הישר?", null, 2, { pic: { line: [2, 1] } })] },
+    { n: "חיתוך עם הצירים", g: "ח", I: [nu("מה ערך ה-y בנקודת החיתוך עם ציר y?", "y = 4x − 7", -7), nu("מה ערך ה-x בנקודת החיתוך עם ציר x?", "y = 2x − 8", 4), nu("מה ערך ה-y בנקודת החיתוך עם ציר y?", null, 3, { pic: { line: [-1, 3] } })] },
+    { n: "קדקוד פרבולה", g: "ט", I: [nu("מה ערך ה-x של הקדקוד?", "y = (x − 3)² + 2", 3), nu("מה ערך ה-x של הקדקוד?", "y = x² − 4x + 1", 2), mc("לאן הפרבולה פתוחה?", ["כלפי מטה", "כלפי מעלה", "ימינה", "שמאלה"], { x: "y = −x² + 4" })] },
+    { n: "נקודות אפס", g: "ט", I: [nu("מה נקודת האפס החיובית?", "y = x² − 25", 5), nu("מה נקודת האפס החיובית?", "y = (x − 6)(x + 1)", 6), nu("מה נקודת האפס החיובית?", "y = x² − 2x − 3", 3)] },
+    { n: "גאומטריה אנליטית", g: "י", I: [nu("מה ערך ה-x של אמצע הקטע?", "A(2, 1)    B(8, 5)", 5), nu("מה המרחק בין הנקודות?", "A(0, 0)    B(3, 4)", 5), nu("מה השיפוע של הישר שעובר בשתי הנקודות?", "A(1, 2)    B(3, 8)", 3)] } ] },
+  data: { s: "ma", t: "ממוצע וסיכויים", d: "ממוצע, חציון והסתברות", dot: true, L: [
+    { n: "ממוצע", g: "ו", I: [nu("מה הממוצע?", "4 , 6 , 8", 6), nu("מה הממוצע?", "90 , 70 , 80", 80), nu("מה הממוצע?", "5 , 5 , 8 , 2", 5)] },
+    { n: "חציון ושכיח", g: "ח", I: [nu("מה החציון?", "3 , 9 , 5 , 7 , 4", 5), nu("מה השכיח?", "2 , 4 , 4 , 6 , 9", 4)] },
+    { n: "הסתברות", g: "ח", I: [mc("מטילים קובייה. מה הסיכוי לקבל מספר זוגי?", ["1/2", "1/6", "1/3", "2/3"]), mc("בשקית 3 כדורים אדומים ו-7 כחולים. מה הסיכוי להוציא אדום?", ["3/10", "3/7", "7/10", "1/3"])] },
+    { n: "הסתברות בשני שלבים", g: "ט", I: [mc("מטילים מטבע פעמיים. מה הסיכוי לקבל פעמיים עץ?", ["1/4", "1/2", "1/3", "3/4"]), mc("מטילים קובייה פעמיים. מה הסיכוי לקבל פעמיים 6?", ["1/36", "1/12", "1/6", "2/6"])] },
+    { n: "למצוא נתון חסר", g: "י", I: [nu("הממוצע של 4 מבחנים הוא 80. בשלושה מהם הציונים הם 70, 85 ו-75. מה הציון הרביעי?", null, 90), nu("הסיכוי לגשם בכל יום הוא 0.3, בלי קשר לימים אחרים. מה הסיכוי שלא ירד גשם יומיים ברצף?", null, .49)] } ] }
+});
+/* באיזו כיתה כל שלב נלמד, בערך. מכאן נקבעים שלב הפתיחה, התקרה ומה נחשב פער */
+const YEAR = {
+  listen: [3, 4, 5, 6, 7, 8], vocab: [3, 4, 5, 6, 7, 8, 9, 10], sent: [4, 5, 6, 6, 7, 8, 9], gram: [4, 5, 6, 7, 7, 8, 9, 10], read: [4, 5, 5, 6, 7, 8, 9, 10], talk: [7],
+  calc: [2, 3, 4, 5, 6], frac: [4, 4, 5, 5, 6, 7], dec: [5, 5, 6, 6, 6, 7], geo: [2, 4, 4, 7, 7, 7, 8, 9, 10], vol: [5, 6, 6, 7, 8], word: [3, 4, 5, 6, 7, 8, 9, 10],
+  signed: [7, 7, 7, 7, 7.5, 8], alg: [7, 7, 7, 7.5, 7.5, 8, 8, 8, 9, 9, 10], func: [8, 8, 8, 9, 9, 10], data: [6, 8, 8, 9, 10]
+};
+/* הקבצה ב׳ ו-3 יחידות: במתמטיקה מכוונים לשנה אחת פחות. רלוונטי רק ל-ט׳ ו-י׳ */
+const GROUPS = { b: "הקבצה ב׳ / 3 יח״ל", a: "הקבצה א׳ / 4–5 יח״ל" };
+const yearOf = (s, k) => { const g = +s.grade || 7; return g > 8 && s.group === "b" && ST[k].s === "ma" ? g - 1 : g; };
+const upTo = (k, y) => { let n = 1; YEAR[k].forEach((v, i) => { if (v <= y) n = i + 1; }); return n; };
+const aimOf = (s, k) => upTo(k, yearOf(s, k));
+const capOf = (s, k) => Math.min(YEAR[k].length, Math.max(upTo(k, yearOf(s, k) + 1), aimOf(s, k) + 1));
+/* הנושאים של כל כיתה, מהחשוב לפחות */
+const EN = (g) => (g >= 9 ? ["vocab", "read", "gram", "talk", "sent"] : g >= 7 ? ["vocab", "read", "gram", "talk", "sent", "listen"] : ["vocab", "read", "gram", "sent", "listen"]);
+const MA = { 5: ["calc", "frac", "word", "dec", "geo", "vol"], 6: ["calc", "frac", "word", "dec", "vol", "geo", "data"], 7: ["signed", "alg", "word", "frac", "geo", "dec", "vol"], 8: ["alg", "func", "geo", "word", "signed", "data", "vol"], a: ["alg", "func", "geo", "word", "data"], b: ["alg", "func", "geo", "dec", "word", "data"] };
+const maList = (g, group) => (g > 8 ? MA[group === "b" ? "b" : "a"] : MA[g]);
+const mix = (e, m) => { const L = []; for (let i = 0; i < Math.max(e.length, m.length); i++) { if (e[i]) L.push(e[i]); if (m[i]) L.push(m[i]); } return L; };
+const PACE = { base: { t: "קצר", d: "3–6 שאלות במשימה, הפסקה אחרי כל 2 משימות.", per: 3, every: 2, avg: 4.2 }, grade: { t: "רגיל", d: "5–8 שאלות במשימה, הפסקה אחרי כל 3 משימות.", per: 5, every: 3, avg: 6 } };
 
 </script>
 <script>
@@ -287,10 +345,10 @@ const maxL = (k) => ST[k].L.length;
 const rec = (s, i = s.i) => (s.r[i] = s.r[i] || {});
 const usedBefore = (name) => new Set((disk.get("mesimot-history") || []).filter((x) => x.names.g === name).slice(0, 1).flatMap((x) => x.plan.filter((p, i) => p.k === "it" && x.r[i] && x.r[i].ms != null).map((p) => p.s + p.lvl + p.n)));
 function newState(o) {
-  const T = TRACKS[o.track];
-  return { id: Date.now().toString(36), date: Date.now(), grade: o.grade, track: o.track, list: o.list.slice(), used: [...usedBefore(o.name)], per: T.per, every: T.every, names: { h: "המורה", g: o.name }, screen: "lobby", plan: [{ k: "pick" }], i: 0, r: {}, build: null, t0: null, paused: null, begun: null, ended: null, foc: [], end: null, notes: "" };
+  const T = PACE[o.track];
+  return { id: Date.now().toString(36), date: Date.now(), v: 3, grade: o.grade, group: o.group, track: o.track, list: o.list.slice(), used: [...usedBefore(o.name)], per: T.per, every: T.every, names: { h: "המורה", g: o.name }, screen: "lobby", plan: [{ k: "pick" }], i: 0, r: {}, build: null, t0: null, paused: null, begun: null, ended: null, foc: [], end: null, notes: "" };
 }
-const parseNum = (t) => { const x = String(t == null ? "" : t).replace(/[\u2212\u2013\u2014]/g, "-").replace(/[\s\u200e\u200f\u2066-\u2069]/g, ""); return /^-?\d+(\.\d+)?$/.test(x) ? Number(x) : null; };
+const parseNum = (t) => { const x = String(t == null ? "" : t).replace(/[\u2212\u2013\u2014]/g, "-").replace(/[\s\u200e\u200f\u2066-\u2069]/g, "").replace(/,(?=\d{3}$)/, "").replace(",", "."); return /^-?\d+(\.\d+)?$/.test(x) ? Number(x) : null; };
 const joinW = (q, v) => v.map((i) => q.w[i]).join(" ");
 const graded = (q) => q && (q.t === "say" || q.t === "write");
 function pts(st, r) { /* 0..1, או null אם לא נענה או לא נבדק */
@@ -302,24 +360,30 @@ function pts(st, r) { /* 0..1, או null אם לא נענה או לא נבדק *
   return r.help ? p / 2 : p;
 }
 const mean = (a) => { a = a.filter((x) => x != null); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : null; };
-const mItems = (s, k) => s.plan.map((st, i) => ({ st, i, r: s.r[i] || {} })).filter((x) => x.st.k === "it" && x.st.s === k);
-const startL = (s, k) => { const T = s.track === "grade" ? byGrade(s.grade) : TRACKS.base; return Math.min(maxL(k), T.start[k] || T.d); };
-/* אחרי תשובה נכונה עולים שלב, אחרי טעות יורדים. לא מסיימים משימה על כישלון */
+const mItems = (s, k) => s.plan.map((st, i) => ({ st, i, r: s.r[i] || {} })).filter((x) => x.st.k === "it" && x.st.s === k && !x.st.warm);
+/* מתחילים ברמת הכיתה. נכון: שלב אחד למעלה, עד מעל הכיתה. טעות: שלב למטה, ושתי טעויות ברצף: שניים.
+   עוצרים כשנמצא הגבול (הצליח בשלב אחד ונכשל בזה שמעליו), ומשתדלים לא לסיים בטעות */
 function nextItem(s, k) {
   const L = mItems(s, k), D = ST[k]; if (D.fixed) return L.length < D.L[0].I.length ? { lvl: 1, n: L.length } : null;
-  let lvl = startL(s, k), last = null, top = 0, slip = false;
-  for (const x of L) { const p = pts(x.st, x.r); last = p; if (p != null && p < 1) slip = true; if (p === 1) { if (x.st.lvl === maxL(k)) top++; lvl = Math.min(maxL(k), x.st.lvl + (slip ? 1 : climb(s.track, s.grade, x.st.lvl))); } else if (p === .5) lvl = x.st.lvl; else if (p == null) lvl = x.st.lvl; else lvl = Math.max(1, x.st.lvl - 1); }
-  if (top >= 2) return null;
-  if (L.length >= s.per && !(L.length === s.per && s.track === "base" && last === 0)) return null;
-  const free = (l) => D.L[l - 1].I.map((_, n) => n).filter((n) => !L.some((x) => x.st.lvl === l && x.st.n === n));
+  const cap = Math.min(maxL(k), capOf(s, k)); let lvl = Math.min(cap, aimOf(s, k)), last = null, miss = 0; const win = {}, bad = {};
+  for (const x of L) { const p = pts(x.st, x.r), l = x.st.lvl; last = p; if (p === 1) { win[l] = (win[l] || 0) + 1; miss = 0; lvl = Math.min(cap, l + 1); } else if (p == null || p > 0) lvl = Math.min(cap, l); else { bad[l] = (bad[l] || 0) + 1; miss++; lvl = Math.max(1, l - (miss >= 2 ? 2 : 1)); } }
+  const n = L.length, floor = bad[1] >= 2 && !win[1], edge = Object.keys(win).some((l) => bad[+l + 1]), topped = win[cap] >= 2 || (win[cap] && n >= s.per);
+  if (topped || floor || n >= s.per + 3 || (n >= s.per && edge && last === 1)) return null;
+  const free = (l) => D.L[l - 1].I.map((_, i) => i).filter((i) => !L.some((x) => x.st.lvl === l && x.st.n === i) && !(s.warmed || []).includes(k + l + i));
   /* נגמרו השאלות בשלב: אחרי טעות יורדים ולא קופצים לקשה יותר, ואחרי הצלחה עוצרים */
   const near = last === 1 ? (free(lvl).length ? lvl : 0) : D.L.map((_, j) => lvl - j).find((l) => l >= 1 && free(l).length); if (!near) return null;
-  const f = free(near), fresh = f.filter((n) => !s.used.includes(k + near + n)), P = fresh.length ? fresh : f; return { lvl: near, n: P[Math.floor(Math.random() * P.length)] };
+  return { lvl: near, n: pickFresh(s, k, near, free(near)) };
+}
+function pickFresh(s, k, l, f) { const fresh = f.filter((n) => !s.used.includes(k + l + n)), P = fresh.length ? fresh : f; return P[Math.floor(Math.random() * P.length)]; }
+/* שאלת חימום: פעם אחת בכל מקצוע, שלושה שלבים מתחת, לא נספרת */
+function warmItem(s, k) {
+  const D = ST[k], l = Math.max(1, aimOf(s, k) - 3); if (s.v !== 3 || D.fixed || aimOf(s, k) < 3 || s.plan.some((x) => x.warm && ST[x.s].s === D.s) || mItems(s, k).length) return null;
+  const n = pickFresh(s, k, l, D.L[l - 1].I.map((_, i) => i)); (s.warmed = s.warmed || []).push(k + l + n); return { lvl: l, n, warm: true };
 }
 const doneM = (s) => s.plan.filter((x) => x.k === "end").map((x) => x.s);
 const leftM = (s) => { const d = s.plan.filter((x) => x.k === "it" || x.k === "end").map((x) => x.s); return s.list.filter((k) => !d.includes(k)); };
 function choices(s) { const L = leftM(s), a = L[0], b = L.find((k) => ST[k].s !== ST[a]?.s) || L[1]; return [a, b].filter(Boolean); }
-function pushItem(s, k) { const n = nextItem(s, k); if (!n) return false; const st = { k: "it", s: k, ...n }, q = item(st); st.ord = q.o ? ord(q.o) : q.w ? scramble(q) : null; s.plan.push(st); return true; }
+function pushItem(s, k) { const n = warmItem(s, k) || nextItem(s, k); if (!n) return false; const st = { k: "it", s: k, ...n }, q = item(st); st.ord = q.o ? ord(q.o) : q.w ? scramble(q) : null; s.plan.push(st); return true; }
 function scramble(q) { let o; do o = ord(q.w); while (joinW(q, o) === q.w.join(" ")); return o; }
 function follow(s) { /* מה הצעד הבא */
   const st = s.plan[s.i]; s.plan.length = s.i + 1;
@@ -373,7 +437,7 @@ const progress = (s) => { let done = 0; const per = (k) => (ST[k].fixed ? ST[k].
 function publicView(s) {
   const st = s.plan[s.i], r = s.r[s.i] || {}, run = s.screen === "run" && st, D = doneM(s).length;
   return { names: { g: s.names.g }, screen: s.screen, i: s.i, paused: !!s.paused, build: s.build, prog: progress(s), total: s.list.length, done: D, nowM: Math.min(s.list.length, D + 1), subj: [...new Set(s.list.map((k) => ST[k].s))], st: run ? st : null, opts: run && st.k === "pick" ? choices(s) : null, more: run && st.k === "end" ? leftM(s).length : null,
-    n: run && st.k === "it" ? mItems(s, st.s).filter((x) => x.i <= s.i).length : null, left: run && st.k === "break" ? Math.max(0, (r.until || 0) - (s.paused || Date.now())) : null, r: run ? { sel: r.sel, text: r.text, seq: r.seq } : {} };
+    n: run && st.k === "it" ? s.plan.filter((x, i) => x.k === "it" && x.s === st.s && i <= s.i).length : null, left: run && st.k === "break" ? Math.max(0, (r.until || 0) - (s.paused || Date.now())) : null, r: run ? { sel: r.sel, text: r.text, seq: r.seq } : {} };
 }
 /* נלחץ בזמן ניתוק: נשלח כשהחיבור חוזר. המורה מתעלם ממה שכבר לא רלוונטי */
 let queue = [];
@@ -488,6 +552,8 @@ function picture(p) {
   if (p.bar) { const [n, f] = p.bar, w = 300 / n; let s = ""; for (let i = 0; i < n; i++) s += `<rect x="${5 + i * w}" y="8" width="${w}" height="64" fill="${i < f ? "#0F6FC4" : "#fff"}" stroke="#12212B" stroke-width="3"/>`; return svg(310, 80, s, `פס שמחולק ל-${n} חלקים, ${f} צבועים`, "pic"); }
   if (p.poly) { const a = Array.from({ length: p.poly }, (_, i) => { const t = -Math.PI / 2 + i * 2 * Math.PI / p.poly; return `${(80 + 66 * Math.cos(t)).toFixed(1)},${(76 + 66 * Math.sin(t)).toFixed(1)}`; }); return svg(160, 150, `<polygon points="${a.join(" ")}" ${LN}/>`, "צורה עם כמה צלעות", "pic small"); }
   if (p.rect) { const [a, b] = p.rect, W = a ? a * 30 : 190, H = b ? b * 30 : 100; return svg(W + 90, H + 50, `<rect x="45" y="8" width="${W}" height="${H}" ${LN}/>${a ? T(45 + W / 2, H + 36, a) + T(24, H / 2 + 15, b) : ""}`, a ? `מלבן שאורך צלעותיו ${a} ו-${b}` : "צורה", "pic"); }
+  if (p.rt) { const [a, b, c] = p.rt; return svg(300, 190, `<polygon points="60,150 240,150 60,20" ${LN}/><path d="M60 134h16v16" fill="none" stroke="#12212B" stroke-width="2.5"/>${T(150, 178, b)}${T(38, 92, a)}${T(170, 76, c)}`, "משולש ישר זווית, " + [["ניצב", a], ["ניצב", b], ["יתר", c]].map(([n, v]) => `${n} ${v === "?" ? "לא ידוע" : v}`).join(", "), "pic"); }
+  if (p.line) { const [m, b] = p.line, X = (x) => 150 + x * 24, Y = (y) => 130 - y * 24; let g = ""; for (let i = -5; i <= 5; i++) g += `<path d="M${X(i)} ${Y(5)}V${Y(-5)}M${X(-5)} ${Y(i)}H${X(5)}" stroke="#DCE4E8" stroke-width="1"/>` + (i && i % 1 === 0 ? `<text x="${X(i)}" y="${Y(0) + 15}" font-size="11" text-anchor="middle" fill="#4C5F6A" direction="ltr">${i}</text><text x="${X(0) - 11}" y="${Y(i) + 4}" font-size="11" text-anchor="middle" fill="#4C5F6A" direction="ltr">${i}</text>` : ""); const E = [-5, 5].concat([-5, 5].map((y) => (y - b) / m)).filter((x) => x >= -5 && x <= 5 && m * x + b >= -5.01 && m * x + b <= 5.01).sort((a, z) => a - z); return svg(300, 260, g + `<path d="M${X(-5)} ${Y(0)}H${X(5)}M${X(0)} ${Y(-5)}V${Y(5)}" stroke="#12212B" stroke-width="2"/><path d="M${X(E[0])} ${Y(m * E[0] + b)}L${X(E[E.length - 1])} ${Y(m * E[E.length - 1] + b)}" stroke="#0F6FC4" stroke-width="4" stroke-linecap="round"/><text x="${X(5) + 10}" y="${Y(0) + 5}" font-size="15" fill="#12212B">x</text><text x="${X(0) + 8}" y="${Y(5) - 2}" font-size="15" fill="#12212B">y</text>`, "גרף של קו ישר במערכת צירים", "pic"); }
   if (p.adj) { const t = p.adj * Math.PI / 180, x = 150 + 105 * Math.cos(t), y = 125 - 105 * Math.sin(t), mid = (d) => [150 + 48 * Math.cos(d * Math.PI / 360), 125 - 48 * Math.sin(d * Math.PI / 360)], m1 = mid(p.adj), t2 = (p.adj + 180) / 2 * Math.PI / 180; return svg(300, 150, `<path d="M10 125H290M150 125L${x} ${y}" fill="none" stroke="#12212B" stroke-width="3" stroke-linecap="round"/><circle cx="150" cy="125" r="4" fill="#12212B"/>${T(m1[0], m1[1] + 2, p.adj + "°")}${T(150 + 56 * Math.cos(t2), 125 - 56 * Math.sin(t2) + 8, "?", 24)}`, `שתי זוויות על קו ישר. אחת ${p.adj} מעלות, והשנייה לא ידועה`, "pic"); }
   if (p.tri) { const [a, b] = p.tri.map((d) => Math.tan(d * Math.PI / 180)), W = 230, x = W * b / (a + b), y = x * a, H = 175; return svg(W + 40, y + 40, `<polygon points="20,${y + 15} ${W + 20},${y + 15} ${20 + x},15" ${LN}/>${T(58, y + 5, p.tri[0] + "°", 18)}${T(W - 18, y + 5, p.tri[1] + "°", 18)}${T(20 + x, 62, "?", 24)}`, `משולש עם זוויות של ${p.tri[0]} ו-${p.tri[1]} מעלות, והשלישית לא ידועה`, "pic"); }
 }
@@ -511,7 +577,7 @@ function answer(v, q) {
   if (q.t === "num") {
     if (look) return h("p.live", {}, L.text ? h("bdi", { dir: "ltr" }, L.text) : "עוד לא כתב", h("small", {}, " התשובה: ", h("bdi", { dir: "ltr" }, String(q.a).replace("-", "−"))));
     const set = (t) => { local.text = t; const n = $("#ans"); if (n && n.value !== t) n.value = t; const b = $("#sub"); if (b) b.disabled = parseNum(t) == null; later(() => ({ text: local.text })); };
-    return h("form.numf", { onsubmit: (e) => { e.preventDefault(); if (parseNum(local.text) != null) send("submit", { text: local.text }); } }, h("div.numr", { dir: "ltr" }, ST[st.s].neg && btn("+/−", () => { const t = local.text.trim().replace(/^[\u2212]/, "-"); set(t.startsWith("-") ? t.slice(1) : "-" + t); $("#ans").focus(); }, "chip", { "aria-label": "החלפת סימן" }), h("input#ans", { inputmode: ST[st.s].neg ? "text" : "numeric", autocomplete: "off", maxlength: 8, dir: "ltr", "aria-label": "התשובה, מספר", value: L.text, "data-k": v.i, oninput: (e) => set(e.target.value) })), h("button#sub.primary", { type: "submit", disabled: parseNum(L.text) == null }, "הבא"));
+    return h("form.numf", { onsubmit: (e) => { e.preventDefault(); if (parseNum(local.text) != null) send("submit", { text: local.text }); } }, h("div.numr", { dir: "ltr" }, ST[st.s].neg && btn("+/−", () => { const t = local.text.trim().replace(/^[\u2212]/, "-"); set(t.startsWith("-") ? t.slice(1) : "-" + t); $("#ans").focus(); }, "chip", { "aria-label": "החלפת סימן" }), h("input#ans", { inputmode: ST[st.s].neg ? "text" : ST[st.s].dot ? "decimal" : "numeric", autocomplete: "off", maxlength: 8, dir: "ltr", "aria-label": "התשובה, מספר", value: L.text, "data-k": v.i, oninput: (e) => set(e.target.value) })), h("button#sub.primary", { type: "submit", disabled: parseNum(L.text) == null }, "הבא"));
   }
   if (q.t === "order") {
     const seq = L.seq, put = (s2) => { local.seq = s2; later(() => ({ seq: local.seq })); render(); };
@@ -561,7 +627,7 @@ const grader = (i) => { const q = item(S.plan[i]), r = S.r[i] || {}; return h("d
 function vHost(v) {
   if (S.screen === "intro") return h("main.mid", {}, h("h1", {}, mode === "solo" ? `${S.names.g} עונה, ואתה לוחץ` : `${S.names.g} מחובר`), mode === "solo" ? h("div.gpick.bpick", {}, Object.entries(BUILDS).map(([k, b]) => h("button", { type: "button", "aria-pressed": String(S.build === k), onclick: () => act({ type: "build", v: k }) }, cubes(k, 1), h("b", {}, b.t)))) : h("p.lead", {}, S.build ? `הוא בחר לבנות: ${BUILDS[S.build].t}.` : "הוא בוחר עכשיו מה לבנות."), btn("להתחיל", () => act({ type: "begin" })));
   const st = S.plan[S.i], r = S.r[S.i] || {}, q = item(st), wait = S.plan.map((x, i) => i).filter((i) => i < S.i && graded(item(S.plan[i])) && pts(S.plan[i], S.r[i]) == null && !(S.r[i] || {}).skip);
-  const lvl = q && !ST[st.s].fixed ? `${ST[st.s].L[st.lvl - 1].n}, שלב ${st.lvl} מתוך ${maxL(st.s)}` : null;
+  const lvl = q && st.warm ? "שאלת חימום, לא נספרת" : q && !ST[st.s].fixed ? `${ST[st.s].L[st.lvl - 1].n}, שלב ${st.lvl}. רמת הכיתה: שלב ${aimOf(S, st.s)}` : null;
   const panel = h("aside", {}, h("h2", {}, "רק אצלך"),
     q && q.say && (mode === "solo" ? h("details", {}, h("summary", {}, "מה להקריא"), h("p.say", { dir: "ltr" }, q.say)) : h("div.saybox", {}, h("small", {}, "להקריא לו בקול, פעמיים"), h("p.say", { dir: "ltr" }, q.say))),
     lvl && h("p", {}, lvl), h("p.clocks", {}, "כאן: ", h("b", { "data-t0": S.paused ? null : S.t0, "data-add": r.ms || 0 }, mmss(nowMs(S))), " מההתחלה: ", h("b", { "data-t0": S.begun }, mmss(Date.now() - S.begun))),
@@ -588,18 +654,14 @@ const HOW = {
   geo: ["היקף, שטח וזוויות", "משרטטים על דף משובץ, מסמנים את מה שמודדים, ואז מחשבים."],
   word: ["בעיות מילוליות", "לפני שמחשבים אומרים במילים: מה יודעים, מה שואלים, מה הצעד הראשון."],
   signed: ["מספרים מכוונים", "עובדים על ציר מספרים. חיסור של שלילי מתרגלים בנפרד מכפל, כי שם הכללים מתערבבים."],
-  alg: ["ביטויים וחזקות", "מציבים מספרים בביטוי ובודקים, לפני שעוברים לכללים."]
+  dec: ["עשרוניים ואחוזים", "מתחילים מכסף: 0.5 שקל, 10% הנחה. קודם אומדן, ואחר כך חישוב."],
+  vol: ["שטחים ונפחים", "בונים תיבה מקוביות או מציירים שכבות, וסופרים לפני שמשתמשים בנוסחה."],
+  func: ["פונקציות וגרפים", "ממלאים טבלה קטנה של x ו-y, מסמנים נקודות ומחברים. רק אז מדברים על שיפוע."],
+  data: ["ממוצע והסתברות", "ממוצע: מחלקים מחדש שווה בשווה. הסתברות: כותבים את כל האפשרויות לפני שסופרים."],
+  alg: ["ביטויים ומשוואות", "מציבים מספרים בביטוי ובודקים, לפני שעוברים לכללים."]
 };
-const SOFT = { listen: "לחבר בין מה ששומעים למה שכתוב באנגלית", vocab: "אוצר מילים באנגלית", sent: "בניית משפטים באנגלית", gram: "דקדוק באנגלית, דרך משפטים", read: "קריאה והבנה באנגלית", talk: "דיבור וכתיבה באנגלית", calc: "חיזוק לוח הכפל", frac: "שברים", geo: "היקף, שטח וזוויות", word: "פתרון בעיות מילוליות", signed: "מספרים מכוונים", alg: "חזקות וביטויים אלגבריים" };
-/* עד איזה שלב מצפים כרגע, לפי הכיתה (אמצע השנה). מעבר לזה זה אתגר, לא פער */
-const AIM = {
-  5: { listen: 3, vocab: 3, sent: 2, gram: 2, read: 3, calc: 4, frac: 4, geo: 3, word: 3, signed: 1, alg: 1 },
-  6: { listen: 4, vocab: 4, sent: 4, gram: 3, read: 3, calc: 5, frac: 5, geo: 3, word: 4, signed: 1, alg: 1 },
-  7: { listen: 5, vocab: 5, sent: 5, gram: 5, read: 5, calc: 5, frac: 6, geo: 5, word: 5, signed: 5, alg: 2 },
-  8: { listen: 6, vocab: 6, sent: 6, gram: 6, read: 6, calc: 5, frac: 6, geo: 6, word: 6, signed: 6, alg: 6 }
-};
-const aimOf = (g, k) => AIM[Math.min(8, Math.max(5, +g || 7))][k];
-const NOUN = { listen: "הבנה של מה ששומעים באנגלית", vocab: "אוצר מילים באנגלית", sent: "בניית משפטים באנגלית", gram: "דקדוק באנגלית", read: "קריאה באנגלית", calc: "חשבון", frac: "שברים", geo: "צורות ומידות", word: "בעיות מילוליות", signed: "מספרים מכוונים", alg: "חזקות וביטויים" };
+const SOFT = { dec: "עשרוניים ואחוזים", vol: "שטחים ונפחים", func: "פונקציות וגרפים", data: "ממוצע והסתברות", listen: "לחבר בין מה ששומעים למה שכתוב באנגלית", vocab: "אוצר מילים באנגלית", sent: "בניית משפטים באנגלית", gram: "דקדוק באנגלית, דרך משפטים", read: "קריאה והבנה באנגלית", talk: "דיבור וכתיבה באנגלית", calc: "חיזוק לוח הכפל", frac: "שברים", geo: "היקף, שטח וזוויות", word: "פתרון בעיות מילוליות", signed: "מספרים מכוונים", alg: "ביטויים ומשוואות" };
+const NOUN = { dec: "עשרוניים ואחוזים", vol: "שטחים ונפחים", func: "פונקציות וגרפים", data: "ממוצע והסתברות", listen: "הבנה של מה ששומעים באנגלית", vocab: "אוצר מילים באנגלית", sent: "בניית משפטים באנגלית", gram: "דקדוק באנגלית", read: "קריאה באנגלית", calc: "חשבון", frac: "שברים", geo: "צורות ומידות", word: "בעיות מילוליות", signed: "מספרים מכוונים", alg: "ביטויים ומשוואות" };
 const median = (a) => { a = a.slice().sort((x, y) => x - y); return a.length ? (a[(a.length - 1) >> 1] + a[a.length >> 1]) / 2 : null; };
 function strand(s, k) {
   const X = mItems(s, k).filter((x) => x.r.ms != null), D = ST[k]; if (!X.length) return null;
@@ -607,7 +669,7 @@ function strand(s, k) {
   const L = D.L.map(() => [0, 0]); X.forEach((x) => { const p = pts(x.st, x.r); if (p == null) return; L[x.st.lvl - 1][0] += p; L[x.st.lvl - 1][1]++; });
   let top = 0; L.forEach(([p, n], j) => { if (n && p / n >= .5 && p >= 1) top = j + 1; });
   const seen = L.map(([, n], j) => (n ? j + 1 : 0)).filter(Boolean); if (!seen.length) return null;
-  return { k, X, L, top, max: L.length, low: Math.min(...seen), n: X.filter((x) => pts(x.st, x.r) != null).length };
+  const max = Math.min(L.length, Math.max(capOf(s, k), top, ...seen)); return { k, X, L: L.slice(0, max), top, max, aim: aimOf(s, k), low: Math.min(...seen), n: X.filter((x) => pts(x.st, x.r) != null).length };
 }
 /* ---------- ריכוז ואורך שיעור ---------- */
 function focusOf(s) {
@@ -642,11 +704,13 @@ function recoLines(F) {
   return L;
 }
 function compute(s) {
-  const X = Object.keys(ST).map((k) => strand(s, k)).filter(Boolean), lad = X.filter((x) => !x.fixed), F = focusOf(s), all = s.plan.map((st, i) => ({ st, r: s.r[i] || {}, q: item(st) })).filter((x) => x.q && x.r.ms != null);
-  const need = (x) => x.top / aimOf(s.grade, x.k), weak = lad.filter((x) => x.top < aimOf(s.grade, x.k) && x.n >= 2).sort((a, b) => need(a) - need(b)); let todo = weak.slice(0, 3);
+  const X = Object.keys(ST).map((k) => strand(s, k)).filter(Boolean), K = known(s.names.g, s, s), prior = Object.keys(K).filter((k) => !X.some((x) => x.k === k && (x.fixed || x.n >= 2))).map((k) => ({ ...K[k].x, date: K[k].date })), F = focusOf(s), all = s.plan.map((st, i) => ({ st, r: s.r[i] || {}, q: item(st) })).filter((x) => x.q && x.r.ms != null);
+  /* התמונה המצטברת: המפגש הזה, ומה שנמצא במפגשים קודמים ולא נבדק עכשיו */
+  const lad = [...X.filter((x) => !x.fixed && !prior.some((y) => y.k === x.k)), ...prior.filter((x) => !x.fixed)];
+  const need = (x) => x.top / aimOf(s, x.k), weak = lad.filter((x) => x.top < aimOf(s, x.k) && x.n >= 2).sort((a, b) => need(a) - need(b)); let todo = weak.slice(0, 3);
   for (const sb of new Set(lad.map((x) => ST[x.k].s))) if (todo.length === 3 && !todo.some((x) => ST[x.k].s === sb)) { const w = weak.find((x) => ST[x.k].s === sb); if (w) todo[2] = w; }
   const P = s.plan.map((st, i) => (st.k === "pick" ? s.r[i] : null)).filter((r) => r && r.v && !r.byT && r.of && r.of.length === 2 && ST[r.of[0]].s !== ST[r.of[1]].s);
-  return { X, lad, F, todo, weak, strong: lad.filter((x) => x.top >= aimOf(s.grade, x.k)), pend: X.flatMap((x) => x.pend || []), dk: all.filter((x) => x.r.dk).length, fast: all.filter((x) => pts(x.st, x.r) === 0 && !x.r.dk && x.r.ms < 3500).length, count: all.length, picks: P.length ? { n: P.length, en: P.filter((r) => ST[r.v].s === "en").length } : null };
+  return { X, prior, lad, F, todo, weak, strong: lad.filter((x) => x.top >= aimOf(s, x.k)), pend: X.flatMap((x) => x.pend || []), dk: all.filter((x) => x.r.dk).length, fast: all.filter((x) => pts(x.st, x.r) === 0 && !x.r.dk && x.r.ms < 3500).length, count: all.length, picks: P.length ? { n: P.length, en: P.filter((r) => ST[r.v].s === "en").length } : null };
 }
 const lvlText = (x) => { const L = ST[x.k].L; return x.top ? `הצליח עד ״${L[x.top - 1].n}״ (בערך כיתה ${L[x.top - 1].g})` : `עוד לא מבוסס גם ב״${L[x.low - 1].n}״ (בערך כיתה ${L[x.low - 1].g})`; };
 const nextText = (x) => (x.top < x.max ? `הצעד הבא: ${ST[x.k].L[x.top ? x.top : x.low - 1].n}` : "סיים את כל הסולם");
@@ -656,6 +720,7 @@ function finds(R) {
   const g = (k) => R.lad.find((x) => x.k === k), a = g("listen"), b = g("read"); if (a && b && a.top - b.top >= 2) L.push("באנגלית, מה ששמע היה חזק יותר ממה שקרא"); if (a && b && b.top - a.top >= 2) L.push("באנגלית, הקריאה הייתה חזקה יותר מהשמיעה");
   const c = g("calc") || g("signed"), w = g("word"); if (c && w && c.top - w.top >= 2) L.push("החישוב חזק יותר מהבעיות המילוליות: הקושי הוא בתרגום הסיפור לתרגיל"); return L;
 }
+const lastOf = (k) => { for (const s of sessionsOf(S.names.g)) if (s.id !== S.id && s.date < S.date) { const x = strand(s, k); if (x && !x.fixed) return x; } return null; };
 function previous() { return (disk.get("mesimot-history") || []).filter((x) => x.id !== S.id && x.names.g === S.names.g && x.date < S.date).sort((a, b) => b.date - a.date)[0]; }
 const ansText = (st, r) => { const q = item(st); return r.dk ? "לא יודע" : r.skip ? "דילגנו" : q.t === "mc" ? q.o[r.sel] ?? "" : q.t === "order" ? joinW(q, r.seq || []) : q.t === "say" ? (r.grade != null ? q.r[r.grade] : "דיבור") : r.text || ""; };
 const keyText = (q) => (q.t === "mc" ? q.o[0] : q.t === "num" ? String(q.a).replace("-", "−") : q.t === "order" ? q.w.join(" ") : "–");
@@ -664,12 +729,13 @@ const mark = (p) => (p == null ? "לבדיקה" : p === 1 ? "נכון" : p === 0
 function reportText(R) {
   const L = [`משימות: ${S.names.g}, כיתה ${GRADES[S.grade]}, ${new Date(S.date).toLocaleDateString("he-IL")}`], q = recoLines(R.F); if (q) L.push("", `אורך שיעור מומלץ: ${R.F.lesson} דקות. עבודה ברצף: ${R.F.free ? "לפחות " : ""}${mins(R.F.block)}`, ...q);
   for (const [s, n] of Object.entries(SUBJ)) { const X = R.X.filter((x) => ST[x.k].s === s); if (X.length) L.push("", n + ":", ...X.map((x) => `• ${ST[x.k].t}: ${x.fixed ? (x.p == null ? "לבדיקה" : pct(x.p) + "%") : `${lvlText(x)}. ${nextText(x)}`}`)); }
+  if (R.prior.length) L.push("", "ידוע ממפגשים קודמים:", ...R.prior.map((x) => `• ${ST[x.k].t}: ${x.fixed ? (x.p == null ? "לבדיקה" : pct(x.p) + "%") : `${lvlText(x)}. ${nextText(x)}`}`));
   if (R.todo.length) L.push("", "במה להתחיל:", ...R.todo.map((x, i) => `${i + 1}. ${HOW[x.k][0]}: ${HOW[x.k][1]}`)); const f = finds(R); if (f.length) L.push("", "מה עוד בולט:", ...f.map((x) => "• " + x));
   L.push("", "כל התשובות:"); S.plan.forEach((st, i) => { const it = item(st), r = S.r[i]; if (!it || !r || r.ms == null) return; L.push(`• ${askText(it)} | ${ansText(st, r)} | ${r.skip ? "–" : mark(pts(st, r))} | ${mmss(r.ms)}${r.help ? " | בעזרה" : ""}${r.note ? " | " + r.note : ""}`); }); if (S.notes) L.push("", "הערות:", S.notes); return L.join("\n");
 }
 function parentText(R) {
-  const n = S.names.g, good = R.lad.filter((x) => x.top >= 1).sort((a, b) => b.top / aimOf(S.grade, b.k) - a.top / aimOf(S.grade, a.k)).slice(0, 3).map((x) => `${NOUN[x.k]}: ${ST[x.k].L[x.top - 1].n}`), F = R.F;
-  return [`שלום, סיימנו מפגש עם משימות קצרות ב${[...new Set(R.X.map((x) => SUBJ[ST[x.k].s]))].join(" וב")} עם ${n}.`, good.length ? `\nמה כבר עובד טוב:\n${good.map((x) => "• " + x).join("\n")}` : null, R.todo.length ? `\nעל מה נעבוד בשיעורים הקרובים:\n${R.todo.map((x) => "• " + SOFT[x.k]).join("\n")}` : null, F.lesson ? `\nאורך השיעור שאני ממליץ עליו כרגע הוא ${F.lesson} דקות, ביחידות עבודה קצרות עם הפסקות קטנות ביניהן.` : null, `\nזו תמונת מצב ראשונה ממפגש אחד. אעדכן בהמשך איך מתקדמים.`].filter(Boolean).join("\n");
+  const n = S.names.g, good = R.lad.filter((x) => x.top >= 1).sort((a, b) => b.top / aimOf(S, b.k) - a.top / aimOf(S, a.k)).slice(0, 3).map((x) => `${NOUN[x.k]}: ${ST[x.k].L[x.top - 1].n}`), F = R.F;
+  return [`שלום, סיימנו מפגש עם משימות קצרות ב${[...new Set(R.X.map((x) => SUBJ[ST[x.k].s]))].join(" וב")} עם ${n}.`, good.length ? `\nמה כבר עובד טוב:\n${good.map((x) => "• " + x).join("\n")}` : null, R.todo.length ? `\nעל מה נעבוד בשיעורים הקרובים:\n${R.todo.map((x) => "• " + SOFT[x.k]).join("\n")}` : null, F.lesson ? `\nאורך השיעור שאני ממליץ עליו כרגע הוא ${F.lesson} דקות, ביחידות עבודה קצרות עם הפסקות קטנות ביניהן.` : null, previous() ? `\nהתמונה מבוססת על כמה מפגשים. אעדכן בהמשך איך מתקדמים.` : `\nזו תמונת מצב ראשונה ממפגש אחד. אעדכן בהמשך איך מתקדמים.`].filter(Boolean).join("\n");
 }
 /* תוכנית לחודש: שני נושאים בשיעור, מתקדמים שלב אחרי פעמיים, ובסוף מודדים שוב */
 let planN = 4;
@@ -685,7 +751,7 @@ function planText(R, n) {
 }
 function ladder(x, old) {
   if (x.fixed) return h("div.ladder", {}, h("div.bt", {}, h("b", {}, ST[x.k].t), h("span", {}, x.p == null ? "לבדיקה" : pct(x.p) + "%")), h("p.note", {}, x.X.map((y) => { const r = y.r, q = item(y.st); return `${q.t === "say" ? "דיבור" : "כתיבה"}: ${r.skip ? "דילגנו" : r.dk ? "לא ניסה" : r.grade == null ? "לבדיקה" : q.r[r.grade]}`; }).join(". ")));
-  return h("div.ladder", {}, h("div.bt", {}, h("b", {}, ST[x.k].t), h("span", {}, `שלב ${x.top} מתוך ${x.max}`, old && h("small", {}, `, בפעם הקודמת ${old.top}`))), h("div.steps", { "aria-hidden": "true" }, x.L.map(([p, n]) => h("i" + (!n ? "" : p / n >= .99 ? ".y" : p > 0 ? ".p" : ".n")))), h("p.note", {}, `${lvlText(x)}. ${nextText(x)}.`));
+  return h("div.ladder", {}, h("div.bt", {}, h("b", {}, ST[x.k].t), h("span", {}, x.top >= x.aim ? (x.top > x.aim ? "מעל רמת הכיתה" : "ברמת הכיתה") : x.aim - x.top === 1 ? "שלב אחד מתחת לכיתה" : `${x.aim - x.top} שלבים מתחת לכיתה`, old && h("small", {}, `. בפעם הקודמת: ${old.top ? `עד ״${ST[x.k].L[old.top - 1].n}״` : "עוד לא מבוסס"}`))), h("div.steps", { "aria-hidden": "true" }, x.L.map(([p, n], j) => h("i" + (!n ? "" : p / n >= .99 ? ".y" : p > 0 ? ".p" : ".n") + (j + 1 === x.aim ? ".aim" : "")))), h("p.note", {}, `${lvlText(x)}. ${nextText(x)}.`));
 }
 function timeline(F) {
   const tot = F.seg.reduce((n, x) => n + x.d, 0) || 1, W = 760, px = (d) => d / tot * W; let x = 0, off = 0, s = ""; const map = [];
@@ -704,33 +770,44 @@ function vReport() {
     h("section", {}, h("h2", {}, "כמה זמן כדאי לעבוד"), q ? h("div.reco", {}, h("div.nums", {}, h("div", {}, h("b", {}, F.lesson + " דק׳"), "אורך שיעור מומלץ"), h("div", {}, h("b", {}, ("") + F.block + " דק׳"), F.free ? "עבודה ברצף, לפחות" : "עבודה ברצף, ואז הפסקה")), q.map((t) => h("p", {}, t)), h("p.soft", {}, "הערכה ממפגש אחד. מפגש ראשון, יום עמוס או שעה מאוחרת יכולים לשנות אותה.")) : h("p", {}, `נמדדו רק ${mins(Math.round(F.min))} של עבודה. צריך לפחות 8 כדי להמליץ, ועד אז כדאי להישאר עם 45 דקות.`), h("div.noprint", {}, endq)),
     F.seg.length > 0 && h("section", {}, h("h2", {}, "הריכוז לאורך הזמן"), timeline(F), h("p.key0", {}, h("span", {}, h("i", { style: "background:#0F6FC4" }), "אנגלית"), h("span", {}, h("i", { style: "background:#FFC91F" }), "מתמטיקה"), h("span", {}, h("i", { style: "background:#DCE4E8" }), "הפסקה"), h("span", {}, "▼ סימנת ״הוסח״"), h("span", {}, "○ סימן מהאפליקציה"), h("span", {}, "קו מקווקו: ירידה")), h("p.note", {}, `סימנת ${F.marks} פעמים, והאפליקציה זיהתה ${F.app} סימנים: תשובה איטית מאוד יחסית לקצב שלו, ניחוש מהיר, או יציאה מהדף.${F.away > 15000 ? ` היה מחוץ לדף ${mmss(F.away)}. ייתכן שזה היה חלון הזום.` : ""}`)),
     R.pend.length > 0 && h("section.todo", {}, h("h2", {}, "נשאר לבדוק"), R.pend.map((i) => h("div.pend", {}, h("p", {}, item(S.plan[i]).t === "say" ? "איך הוא דיבר?" : "מה שכתב:"), item(S.plan[i]).t === "write" && h("p.live", { dir: "auto" }, S.r[i].text), grader(i)))),
-    Object.entries(SUBJ).map(([s, n]) => { const X = R.X.filter((x) => ST[x.k].s === s); return X.length ? h("section", {}, h("h2", {}, n), X.map((x) => ladder(x, O && O.lad.find((y) => y.k === x.k)))) : null; }),
-    R.lad.length > 0 && h("p.key0", {}, h("span", {}, h("i", { style: "background:#0B8043" }), "הצליח"), h("span", {}, h("i", { style: "background:#FFC91F" }), "חלקי"), h("span", {}, h("i", { style: "background:#E8A59A" }), "עוד לא"), h("span", {}, h("i", { style: "background:#DCE4E8" }), "לא נבדק")),
+    Object.entries(SUBJ).map(([s, n]) => { const X = R.X.filter((x) => ST[x.k].s === s); return X.length ? h("section", {}, h("h2", {}, n), X.map((x) => ladder(x, lastOf(x.k)))) : null; }),
+    R.lad.length > 0 && h("p.key0", {}, h("span", {}, h("i", { style: "background:#0B8043" }), "הצליח"), h("span", {}, h("i", { style: "background:#FFC91F" }), "חלקי"), h("span", {}, h("i", { style: "background:#E8A59A" }), "עוד לא"), h("span", {}, h("i", { style: "background:#DCE4E8" }), "לא נבדק"), h("span", {}, h("i.aimk"), "רמת הכיתה")),
+    (() => { const all = mix(EN(S.grade), maList(S.grade, S.group)), miss = all.filter((k) => !R.prior.some((x) => x.k === k) && !settled(S, R.X.find((x) => x.k === k))); return [R.prior.length ? h("section", {}, h("h2", {}, "מה כבר ידוע ממפגשים קודמים"), R.prior.map((x) => h("div", {}, ladder(x), h("p.note", {}, `נבדק ב-${new Date(x.date).toLocaleDateString("he-IL")}`)))) : null, miss.length ? h("section", {}, h("h2", {}, "מה עוד לא נבדק עד הסוף"), h("p", {}, miss.map((k) => ST[k].t).join(", ") + "."), h("p.note", {}, "בפעם הבאה, כשתכתוב את אותו שם, אלה הנושאים שייבחרו.")) : h("p.note", {}, "כל הנושאים של הכיתה נבדקו.")]; })(),
     R.todo.length > 0 && h("section", {}, h("h2", {}, "במה להתחיל"), h("ol.start", {}, R.todo.map((x) => h("li", {}, h("b", {}, HOW[x.k][0]), h("p", {}, nextText(x) + "."), h("p", {}, HOW[x.k][1]))))),
     (R.weak.length > 0 || R.strong.length > 0) && h("section.noprint", {}, h("h2", {}, "תוכנית עבודה לחודש"), h("p.note", {}, "נבנית מהתוצאות. אפשר לערוך לפני שמעתיקים."), h("div.seg", { style: "grid-template-columns:1fr 1fr" }, [4, 8].map((n) => h("button", { type: "button", "aria-pressed": String((S.planN || planN) === n), onclick: () => { S.planN = n; S.planT = null; saveR(); render(); } }, `${n} שיעורים`))), h("textarea#mp", { rows: 16, value: S.planT ?? planText(R, S.planN || planN), oninput: (e) => { S.planT = e.target.value; saveR(); } }), copyBtn("העתקת התוכנית", () => $("#mp").value, "plan", "primary")),
     f.length > 0 && h("section", {}, h("h2", {}, "מה עוד בולט"), h("ul", {}, f.map((x) => h("li", {}, x)))),
-    h("section", {}, h("h2", {}, "כל התשובות"), h("div.scroll", {}, h("table.ans", {}, h("thead", {}, h("tr", {}, ["שאלה", "התשובה", "הנכונה", "", "זמן"].map((t) => h("th", {}, t)))), h("tbody", {}, S.plan.map((st, i) => { const it = item(st), r = S.r[i]; if (!it || !r || r.ms == null) return null; const p = r.skip ? null : pts(st, r), m = S.foc.filter((x) => x.i === i).length; return h("tr", {}, h("td", {}, it.q, it.say && h("small", {}, "הוקרא: ", h("bdi", { dir: "ltr" }, it.say)), it.x && h("small", {}, expr(it.x)), it.text && h("small", { dir: "ltr" }, it.text), h("small", {}, `${ST[st.s].t}${ST[st.s].fixed ? "" : ", שלב " + st.lvl}`), r.note && h("small", {}, "הערה: " + r.note)), h("td", {}, h("bdi", { dir: "auto" }, lat(ansText(st, r))), (r.help || r.read) && h("small", {}, [r.read && "הוקראה", r.help && "בעזרה"].filter(Boolean).join(", ")), r.changes > 0 && h("small", {}, `שונתה ${r.changes} פעמים`), m > 0 && h("small", {}, "הוסח")), h("td", {}, lat(keyText(it))), h("td" + (p === 1 ? ".ok" : p === 0 ? ".no" : ""), {}, r.skip ? "–" : mark(p)), h("td", {}, mmss(r.ms))); }))))),
+    h("section", {}, h("h2", {}, "כל התשובות"), h("div.scroll", {}, h("table.ans", {}, h("thead", {}, h("tr", {}, ["שאלה", "התשובה", "הנכונה", "", "זמן"].map((t) => h("th", {}, t)))), h("tbody", {}, S.plan.map((st, i) => { const it = item(st), r = S.r[i]; if (!it || !r || r.ms == null) return null; const p = r.skip ? null : pts(st, r), m = S.foc.filter((x) => x.i === i).length; return h("tr", {}, h("td", {}, it.q, it.say && h("small", {}, "הוקרא: ", h("bdi", { dir: "ltr" }, it.say)), it.x && h("small", {}, expr(it.x)), it.text && h("small", { dir: "ltr" }, it.text), h("small", {}, `${ST[st.s].t}${st.warm ? ", חימום" : ST[st.s].fixed ? "" : ", שלב " + st.lvl}`), r.note && h("small", {}, "הערה: " + r.note)), h("td", {}, h("bdi", { dir: "auto" }, lat(ansText(st, r))), (r.help || r.read) && h("small", {}, [r.read && "הוקראה", r.help && "בעזרה"].filter(Boolean).join(", ")), r.changes > 0 && h("small", {}, `שונתה ${r.changes} פעמים`), m > 0 && h("small", {}, "הוסח")), h("td", {}, lat(keyText(it))), h("td" + (p === 1 ? ".ok" : p === 0 ? ".no" : ""), {}, r.skip ? "–" : mark(p)), h("td", {}, mmss(r.ms))); }))))),
     h("section.noprint", {}, h("label", { for: "rn" }, "הערות שלי לדוח"), h("textarea#rn", { rows: 3, value: S.notes, oninput: (e) => { S.notes = e.target.value; saveR(); } })), S.notes && h("section.onlyprint", {}, h("h2", {}, "הערות"), h("p", {}, S.notes)),
     h("section.noprint", {}, h("h2", {}, "הודעה להורים"), h("p.note", {}, "בלי ציונים ובלי סימוני ההסחה. אפשר לערוך לפני ששולחים."), h("textarea#pt", { rows: 13, value: S.parent ?? parentText(R), oninput: (e) => { S.parent = e.target.value; saveR(); } }), copyBtn("העתקת ההודעה", () => $("#pt").value, "par", "primary")),
-    h("section", {}, h("h2", {}, "איך זה מחושב"), h("p.note", {}, "השאלות מתאימות את עצמן: אחרי תשובה נכונה הן קשות יותר ואחרי טעות קלות יותר. לכן אין ציון כולל, אלא השלב שאליו הגיע בכל נושא. בכל שלב יש שאלה או שתיים, אז זה כיוון לעבודה ולא קביעה. הכיתה שליד כל שלב היא הערכה. במתמטיקה לכיתה ז׳ היא לפי פריסת ההוראה של משרד החינוך לתשפ״ז. ירידה בריכוז נספרת כשיש שני סימוני ״הוסח״ בתוך שלוש דקות, או סימנים שקולים מהאפליקציה. זה כלי עזר למורה, לא אבחון.")),
+    h("section", {}, h("h2", {}, "איך זה מחושב"), h("p.note", {}, "בכל נושא מתחילים ברמת הכיתה. אחרי תשובה נכונה עולים, ואחרי טעות יורדים, עד שמוצאים את השלב שבו הוא מצליח ואת זה שעדיין לא. לכן אין ציון כולל. בכל שלב יש שאלה או שתיים, אז זה כיוון לעבודה ולא קביעה. הכיתה שליד כל שלב היא הערכה. במתמטיקה לכיתה ז׳ היא לפי פריסת ההוראה של משרד החינוך לתשפ״ז. ירידה בריכוז נספרת כשיש שני סימוני ״הוסח״ בתוך שלוש דקות, או סימנים שקולים מהאפליקציה. זה כלי עזר למורה, לא אבחון.")),
     h("div.nav.noprint", {}, copyBtn("העתקת הדוח המלא", () => reportText(compute(S)), "rep"), btn("הדפסה או שמירה כ-PDF", () => print(), "second"), live && btn("חזרה למשימות", () => act({ type: "back" }), "link"), btn("לדף הפתיחה", reset, "link"), btn(sure ? "בטוח? הדוח יימחק מהדפדפן" : "מחיקת הדוח", () => ask2(() => { disk.set("mesimot-history", (disk.get("mesimot-history") || []).filter((x) => x.id !== S.id)); reset(); }), "link")));
 }
 function saveR() { archive(); if ((disk.get("mesimot-active") || {}).S?.id === S.id) disk.set("mesimot-active", { mode, code, S }); }
 
 
 /* ---------- פתיחה וחיבור ---------- */
-const pre = disk.get("mesimot-prefill") || {}, preG = GRADES[pre.grade] ? pre.grade : 8, preT = preG === 7 || preG > 8 ? "grade" : "base"; disk.del("mesimot-prefill"); let form = { name: clean(pre.name, 14), grade: preG, track: preT, list: trackList(preT, preG), join: "" };
-const estMin = (list, T) => Math.round(list.reduce((t, k) => t + (ST[k].fixed ? 4 : k === "read" ? T.per * .8 : T.per * .55) + .5, 0) + 2 * Math.max(0, Math.ceil(list.length / T.every) - 1));
+/* מה כבר נבדק אצל הילד: לכל נושא, התוצאה האחרונה שבה נמצא הגבול */
+const sessionsOf = (name) => (disk.get("mesimot-history") || []).filter((x) => x.names.g === name).sort((a, b) => b.date - a.date);
+const settled = (s, x) => x && (x.fixed ? x.X.some((y) => !y.r.skip && !y.r.dk) : x.n >= 2 && (x.top >= aimOf(s, x.k) || x.L.some(([p, n], j) => n && p < n && j + 1 > x.top)));
+function known(name, now, cur) { const o = {}; for (const s of sessionsOf(name)) { if (cur && (s.id === cur.id || s.date >= cur.date)) continue; for (const k of Object.keys(ST)) if (!o[k]) { const x = strand(s, k); if (settled(now || s, x)) o[k] = { x, date: s.date }; } } return o; }
+const fullList = (f) => { const e = EN(f.grade), m = maList(f.grade, f.group); return f.subj === "en" ? e.slice() : f.subj === "ma" ? m.slice() : mix(e, m); };
+function autoList() { const K = known(clean(form.name, 14), form), L = fullList(form), left = L.filter((k) => !K[k]); form.done = L.filter((k) => K[k]); const src = left.length ? left : L; let n = 1; while (n < src.length && estMin(src.slice(0, n + 1), PACE[form.track]) <= 30) n++; form.list = src.slice(0, n); form.rest = src.slice(n); }
+const pre = disk.get("mesimot-prefill") || {}; disk.del("mesimot-prefill"); let form = { name: clean(pre.name, 14), grade: GRADES[pre.grade] ? pre.grade : 7, group: "b", subj: "all", track: "base", list: [], done: [], join: "" }; setTimeout(() => { autoList(); if (!mode && !S) render(); });
+const estMin = (list, T) => Math.round(list.reduce((t, k) => t + (ST[k].fixed ? 4 : T.avg * (k === "read" ? .75 : .5)) + .4, 0) + 2 * Math.max(0, Math.ceil(list.length / T.every) - 1));
 function vHome() {
   const go = (m) => { form.name = clean(form.name, 14); if (!form.name) { $("#nm").focus(); return; } if (!form.list.length) return; const old = disk.get("mesimot-active"); if (old && old.S && old.S.screen === "run" && old.S.plan.some((x, i) => x.k === "it" && old.S.r[i] && old.S.r[i].ms != null)) { S = old.S; S.screen = "report"; S.ended = S.t0 || Date.now(); S.paused = null; archive(); } S = newState(form); mode = m; if (m === "solo") { code = null; S.screen = "intro"; commit(); } else { code = newCode(); net.host(false); commit(); } };
-  const active = disk.get("mesimot-active"), hist = disk.get("mesimot-history") || [], T = TRACKS[form.track];
+  const active = disk.get("mesimot-active"), hist = disk.get("mesimot-history") || [], T = PACE[form.track], names = [...new Set(hist.map((x) => x.names.g))].slice(0, 8);
   const seg = (key, L, fn) => h("div.seg", { style: `grid-template-columns:repeat(${L.length},1fr)` }, L.map(([k, t]) => h("button", { type: "button", "aria-pressed": String(form[key] === k), onclick: () => { form[key] = k; if (fn) fn(k); render(); } }, t)));
-  const tog = (k) => { const has = form.list.includes(k); form.list = has ? form.list.filter((x) => x !== k) : [...form.list, k]; const TL = trackList(form.track, form.grade), O = [...TL, ...Object.keys(ST).filter((x) => !TL.includes(x))]; form.list.sort((a, b) => O.indexOf(a) - O.indexOf(b)); render(); };
-  return h("main.home", {}, h("h1.title", {}, "משימות"), h("p.lead", {}, "משימות קצרות באנגלית ובמתמטיקה. בסוף: הרמה בכל נושא, וכמה זמן כדאי לעבוד."),
+  const tog = (k) => { const has = form.list.includes(k); form.list = has ? form.list.filter((x) => x !== k) : [...form.list, k]; const TL = fullList({ ...form, subj: "all" }), O = [...TL, ...Object.keys(ST).filter((x) => !TL.includes(x))]; form.list.sort((a, b) => O.indexOf(a) - O.indexOf(b)); render(); };
+  return h("main.home", {}, h("h1.title", {}, "משימות"), h("p.lead", {}, "מתחילים בשאלת חימום, ואז ברמת הכיתה. משם יורדים או עולים לפי הילד."),
     active && active.S && active.S.screen !== "report" && h("div.resume", {}, h("p", {}, `המשימות של ${active.S.names.g} עוד פתוחות.`), btn("להמשיך", () => resume(active), "second")),
-    h("label", { for: "nm" }, "שם פרטי של הילד"), h("input#nm", { value: form.name, maxlength: 14, autocomplete: "off", oninput: (e) => (form.name = e.target.value) }),
-    h("p.lab", {}, "כיתה"), seg("grade", Object.entries(GRADES).map(([k, v]) => [+k, v]), (g) => (form.list = trackList(form.track, g))),
-    h("p.lab", {}, "מאיפה מתחילים"), seg("track", Object.keys(TRACKS).map((k) => [k, trackName(k, form.grade)]), (k) => (form.list = trackList(k, form.grade))), h("p.note", {}, `${form.track === "base" ? "פותחים בשאלה קלה, ועולים מהר כשמצליחים. " : "פותחים קרוב לרמת הכיתה. "}${form.grade > 8 ? "השאלות מגיעות עד רמת ח׳ בערך. " : ""}${T.per} שאלות במשימה, הפסקה אחרי כל ${T.every} משימות. בערך ${estMin(form.list, T)} דקות.`),
+    h("label", { for: "nm" }, "שם פרטי של הילד"), h("input#nm", { value: form.name, maxlength: 14, autocomplete: "off", oninput: (e) => { form.name = e.target.value; const n = clean(form.name, 14); if (names.includes(n) || form.done.length) { autoList(); render(); } } }),
+    names.length ? h("div.flags", {}, names.map((n) => btn(n, () => { const x = sessionsOf(n)[0]; form.name = n; form.grade = x.grade; form.group = x.group || form.group; autoList(); render(); }, "chip", { "aria-pressed": String(form.name === n) }))) : null,
+    h("p.lab", {}, "כיתה"), seg("grade", Object.entries(GRADES).map(([k, v]) => [+k, v]), autoList), form.grade > 8 && [h("p.lab", {}, "קבוצה במתמטיקה"), seg("group", Object.entries(GROUPS), autoList)],
+    h("p.lab", {}, "מה בודקים"), seg("subj", [["all", "שני המקצועות"], ["ma", "רק מתמטיקה"], ["en", "רק אנגלית"]], autoList),
+    h("p.lab", {}, "קצב"), seg("track", Object.entries(PACE).map(([k, v]) => [k, v.t]), autoList), h("p.note", {}, `${T.d} ${form.list.length} משימות, בערך ${estMin(form.list, T)} דקות.`),
+    (form.rest || []).filter((k) => !form.list.includes(k)).length ? h("p.note", {}, `כדי להישאר בחצי שעה, נשאר לפעם הבאה: ${form.rest.filter((k) => !form.list.includes(k)).map((k) => ST[k].t).join(", ")}.`) : null,
+    form.done.length ? h("p.off", {}, `כבר נבדק אצל ${form.name}: ${form.done.map((k) => ST[k].t).join(", ")}. נבחרו רק הנושאים שנשארו.`) : null,
     h("details", { open: !!form.op, ontoggle: (e) => (form.op = e.target.open) }, h("summary", {}, "אילו משימות"), Object.entries(SUBJ).map(([s, n]) => [h("p.lab", {}, n), h("div.flags", {}, Object.keys(ST).filter((k) => ST[k].s === s).map((k) => btn(ST[k].t, () => tog(k), "chip", { "aria-pressed": String(form.list.includes(k)) })))])),
     btn("לפתוח משימות", () => go("host")), btn("ממכשיר אחד, בשיתוף מסך", () => go("solo"), "second"),
     hist.length ? h("section", {}, h("h2", {}, "דוחות קודמים"), h("p.note", {}, "שמורים רק בדפדפן הזה."), hist.map((x) => h("div.hist", {}, btn(`${x.names.g}, ${new Date(x.date).toLocaleDateString("he-IL")}`, () => { S = x; mode = "solo"; code = null; render(); }, "link")))) : null,
