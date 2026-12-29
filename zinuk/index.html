@@ -199,6 +199,7 @@ bdi{unicode-bidi:isolate}
 .ex0{background:#fff;border-radius:18px;padding:26px 24px;gap:18px}.exs{display:grid;grid-template-columns:1fr 1fr;gap:14px}.exs>div{display:grid;justify-items:center;gap:2px;padding:14px;border-radius:14px;background:var(--paper)}.exs b{font-size:48px;line-height:1.15}.exs span{font-size:24px;color:var(--mute)}.dots{width:auto;max-width:100%;max-height:250px}
 
 .big.sen{font-size:30px;line-height:1.5}.roots>li.la,.pickb.la{border-color:#7B3FA0}.judge .lab{margin:4px 0 0}
+.requr{background:#fff;border-radius:16px;padding:16px;display:grid;justify-items:center;gap:10px;max-width:360px;margin:0 auto 16px;text-align:center}.requr .qr{width:210px}
 </style>
 </head>
 <body>
@@ -874,7 +875,7 @@ let queue = [];
 const netFlush = () => { const q = queue; queue = []; q.forEach((a) => net.send({ t: "act", a })); };
 function dispatch(role, a) {
   if (role === "h" && a.type === "setup") { S = newState(a.o); commit(); return; }
-  if (role === "h" && a.type === "lobby") { S = lobby(); disk.del("zinuk-active"); commit(); return; }
+  if (role === "h" && a.type === "lobby") { S = lobby(); delActive(); commit(); return; }
   const q = reduce(S, role, a); if (q === "quiet") { save(); if (role === "g") net.send({ t: "rec", i: S.i, r: S.r[S.i], id: S.id }); return; } commit();
 }
 const act = (a) => dispatch("g", a);                         /* הילד, במחשב */
@@ -884,7 +885,10 @@ function tact(a) {                                          /* המורה, מה�
   if (mode !== "remote") return;
   if (link === "on" && net.conn && net.conn.open) net.send({ t: "act", a }); else { queue.push(a); render(); }
 }
-function save() { if (mode !== "desk" || !S || S.screen === "lobby") return; if (S.screen === "report") archive(); disk.set("zinuk-active", { code, S, at: Date.now() }); }
+/* שתי לשוניות פתוחות: לשונית של שיעור ישן לא שומרת מעל שיעור חדש שעוד פתוח */
+function ownsActive() { const a = disk.get("zinuk-active"); return !a || a.code === code || !a.S || a.S.screen !== "run" || !S || !S.date || a.S.date <= S.date; }
+const delActive = () => { const a = disk.get("zinuk-active"); if (!a || a.code === code) disk.del("zinuk-active"); };
+function save() { if (mode !== "desk" || !S || S.screen === "lobby") return; if (S.screen === "report") archive(); if (ownsActive()) disk.set("zinuk-active", { code, S, at: Date.now() }); }
 function commit() { save(); net.send({ t: "state", s: S }); render(); }
 function archive() { if (!S || !S.id) return; const L = (disk.get("zinuk-history") || []).filter((x) => x.id !== S.id); L.unshift(clone(S)); let k = 40; while (k > 1 && !disk.set("zinuk-history", L.slice(0, k))) k = Math.floor(k / 2); }
 
@@ -1364,10 +1368,15 @@ function vHome() {
   const desk = h("section", {}, h("h2", {}, "זה המחשב שהילד עובד עליו"), btn("לפתוח שיעור", () => openDesk(null)));
   return h("main.home", {}, h("h1.title", {}, "זינוק"), h("p.lead", {}, "מתחילים ממה שאמורים לדעת בכיתה, ויורדים עד שמוצאים מאיפה כדאי לצאת לדרך."), !phone && act0 && act0.S && act0.S.screen === "run" && h("div.resume", {}, h("p", {}, `השיעור של ${act0.S.name} עוד פתוח.`), btn("להמשיך", () => openDesk(act0), "second")), phone ? [scan, desk] : [desk, scan], hist());
 }
+/* חיבור מחדש של הפלאפון באמצע שיעור */
+let showQR = false;
+function qrBox() { const qr = qrcode(0, "M"); qr.addData(joinUrl()); qr.make(); return h("div.qr", { role: "img", "aria-label": "קוד לסריקה", svg: qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }) }); }
+const codeLine = () => h("p.code", {}, "קוד: ", h("b", { dir: "ltr" }, code.slice(0, 4) + " " + code.slice(4)));
+const qrBtn = (c) => btn(showQR ? "להסתיר את הקוד" : "לחבר את הפלאפון מחדש", () => { showQR = !showQR; render(); }, c);
+const qrPanel = () => showQR && h("section.requr", {}, h("p", {}, "סורקים עם הפלאפון, וממשיכים מאותה שאלה."), qrBox(), codeLine());
 function vLobbyDesk() {
-  const qr = qrcode(0, "M"); qr.addData(joinUrl()); qr.make();
   if (form.solo) return h("main", {}, h("h1", {}, "שיעור בלי פלאפון"), vSetup(true));
-  return h("main.mid", {}, link === "on" ? [h("h1", {}, "הפלאפון מחובר"), h("p.lead", {}, "המורה מתחיל בעוד רגע.")] : [h("h1", {}, "סורקים עם הפלאפון של המורה"), h("div.qr", { role: "img", "aria-label": "קוד לסריקה", svg: qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }) }), h("p.code", {}, "קוד: ", h("b", { dir: "ltr" }, code.slice(0, 4) + " " + code.slice(4))), h("p.wait", { role: "status" }, link === "failed" ? "אין כרגע חיבור לאינטרנט. ממשיכים לנסות…" : net.ready ? "מחכים לפלאפון…" : "מכינים את החיבור…")], btn("להמשיך בלי פלאפון", () => { form.solo = true; render(); }, "link"), btn("חזרה", reset, "link"));
+  return h("main.mid", {}, link === "on" ? [h("h1", {}, "הפלאפון מחובר"), h("p.lead", {}, "המורה מתחיל בעוד רגע.")] : [h("h1", {}, "סורקים עם הפלאפון של המורה"), qrBox(), codeLine(), h("p.wait", { role: "status" }, link === "failed" ? "אין כרגע חיבור לאינטרנט. ממשיכים לנסות…" : net.ready ? "מחכים לפלאפון…" : "מכינים את החיבור…")], btn("להמשיך בלי פלאפון", () => { form.solo = true; render(); }, "link"), btn("חזרה", reset, "link"));
 }
 const prevOf = (name) => { const n = clean(name, 14); return n ? (disk.get("zinuk-history") || []).find((x) => x.name === n && x.cur) : null; };
 function prevBox() { const p = prevOf(form.name); if (!p) return null; const L = ["ma", "en", "la"].filter((j) => p.cur[j]).map((j) => `${SUBJ[j]}: ${N[p.cur[j]].t}`); return h("section.lvl", {}, h("p", {}, h("b", {}, `השיעור הקודם: ${new Date(p.date).toLocaleDateString("he-IL")}. `), L.length ? `עצרתם ב${L.join(", ")}.` : "לא נשארה רמה נעולה.", leftOf(p).length > 0 && ` נשאר: ${leftOf(p).map((k) => TP[k].t).join(", ")}.`), h("div.flags", {}, [[true, "להמשיך משם"], [false, "להתחיל מחדש"]].map(([v, t]) => btn(t, () => { form.cont = v; render(); }, "chip", { "aria-pressed": String((form.cont !== false) === v) })))); }
@@ -1386,7 +1395,7 @@ function vRemote() {
   if (S.screen === "lobby") return h("main", {}, h("h1", {}, "מי לומד עכשיו?"), vSetup(false), hist());
   return S.screen === "report" ? vReport() : vTeach();
 }
-function reset() { net.stop(); if (mode === "desk") disk.del("zinuk-active"); store.del("zinuk-tab"); S = null; mode = null; link = "off"; sheet = null; sure = ""; form.solo = false; if (location.hash) history.replaceState(null, "", location.pathname + location.search); render(); }
+function reset() { net.stop(); if (mode === "desk") delActive(); store.del("zinuk-tab"); S = null; mode = null; link = "off"; sheet = null; sure = ""; form.solo = false; if (location.hash) history.replaceState(null, "", location.pathname + location.search); render(); }
 
 
 let ac = null;
@@ -1634,10 +1643,12 @@ function render() {
   if (!mode) v = vHome(); else if (mode === "file") { v = vReport(); cls = "rep"; } else if (mode === "remote") { v = vRemote(); cls = S && S.screen === "report" ? "rep" : "phone"; }
   else if (S.screen === "lobby") v = vLobbyDesk(); else { v = vKid(); cls = "desk"; }
   const solo = mode === "desk" && S && (S.screen === "run" || S.screen === "report") && S.solo;
-  const off = mode === "desk" && S && S.screen === "run" && !S.solo && link !== "on" ? h("p.offl", { role: "status" }, "הפלאפון של המורה לא מחובר. אפשר להמשיך לענות. ", btn("להמשיך בלי פלאפון", () => tact({ type: "solo", v: true }), "link")) : null;
+  const off = mode === "desk" && S && S.screen === "run" && !S.solo && link !== "on" ? h("p.offl", { role: "status" }, "הפלאפון של המורה לא מחובר. אפשר להמשיך לענות. ", qrBtn("link"), " ", btn("להמשיך בלי פלאפון", () => tact({ type: "solo", v: true }), "link")) : null;
+  if (link === "on") showQR = false;
+  const qrp = mode === "desk" && S && S.screen === "run" && link !== "on" ? [S.solo && qrBtn("link"), qrPanel()] : [];
   const dr = solo ? (S.screen === "report" ? h("div.drawer", {}, btn(drawer ? "להסתיר" : "למורה: הדוח", () => { drawer = !drawer; render(); }, "chip"), drawer && vReport()) : h("div.drawer", {}, btn(drawer ? "להסתיר" : "למורה", () => { drawer = !drawer; render(); }, "chip"), (drawer || needsT()) && vTeach())) : null;
   app.className = cls; const arcLive = arc.i != null && S && S.i === arc.i;
-  app.replaceChildren(...[off, v, dr].filter(Boolean));
+  app.replaceChildren(...[off, ...qrp, v, dr].filter(Boolean));
   if (keep) { const n = document.getElementById(keep.id); if (n && n.dataset.k === keep.k) { n.focus({ preventScroll: true }); try { n.setSelectionRange(keep.s, keep.e); } catch {} } }
   if (arc.i != null && !(arc.root && arc.root.isConnected) && !(S && S.paused && arcLive)) arcStop();
   const key = S && S.plan ? S.screen + S.i + (S.plan[S.i].k === "meet" ? Meet.key(S.meet) : "") + (mode === "remote" ? !!S.r[S.i]?.done : "") : "home" + (S ? S.screen : ""); if (key !== lastKey) { lastKey = key; if (mode === "remote" && sheet !== "note" && sheet !== "foc") { if (sheet) { sheet = null; render(); } } scrollTo(0, 0); const a = $("#ans"); if (a && matchMedia("(pointer:fine)").matches) a.focus({ preventScroll: true }); }
