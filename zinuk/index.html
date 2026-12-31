@@ -200,7 +200,7 @@ bdi{unicode-bidi:isolate}
 
 .big.sen{font-size:30px;line-height:1.5}.roots>li.la,.pickb.la{border-color:#7B3FA0}.judge .lab{margin:4px 0 0}
 .requr{background:#fff;border-radius:16px;padding:16px;display:grid;justify-items:center;gap:10px;max-width:360px;margin:0 auto 16px;text-align:center}.requr .qr{width:210px}
-.meet .vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.meet .vsb{min-height:170px;border:0;border-radius:22px;padding:18px 12px;font:inherit;font-size:24px;font-weight:700;line-height:1.2;color:#12212B;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;cursor:pointer}.meet .v0{background:#0F6FC4;color:#fff}.meet .v1{background:#FFC91F}.meet .vsb[aria-pressed=true]{box-shadow:0 0 0 4px #fff,0 0 0 8px #12212B}.meet .vsb.match{background:#0B8043;color:#fff}.fuse{height:8px;border-radius:4px;background:#DCE4E8;overflow:hidden}.fuse i{display:block;height:100%;background:#12212B;transform-origin:right;animation:fuse linear forwards}@keyframes fuse{from{transform:scaleX(var(--from))}to{transform:scaleX(0)}}.meet .shared{margin:0;padding-inline-start:22px;display:grid;gap:4px}.g-ic svg{width:104px;height:60px}</style>
+.meet .vs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.meet .vsb{min-height:170px;border:0;border-radius:22px;padding:18px 12px;font:inherit;font-size:24px;font-weight:700;line-height:1.2;color:#12212B;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;cursor:pointer}.meet .v0{background:#0F6FC4;color:#fff}.meet .v1{background:#FFC91F}.meet .vsb[aria-pressed=true]{box-shadow:0 0 0 4px #fff,0 0 0 8px #12212B}.meet .vsb.match{background:#0B8043;color:#fff}.fuse{height:8px;border-radius:4px;background:#DCE4E8;overflow:hidden}.fuse i{display:block;height:100%;background:#12212B;transform-origin:right;animation:fuse linear forwards}@keyframes fuse{from{transform:scaleX(var(--from))}to{transform:scaleX(0)}}.meet .shared{margin:0;padding-inline-start:22px;display:grid;gap:4px}.g-ic svg{width:104px;height:60px}.farl{display:grid;gap:10px;width:100%}.link0{background:#fff;border:2px solid #CBD6DC;border-radius:12px;padding:12px;font-size:15px;word-break:break-all;user-select:all;text-align:center}</style>
 </head>
 <body>
 <div id="app"></div>
@@ -806,6 +806,7 @@ const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clone = (x) => JSON.parse(JSON.stringify(x));
 
 /* ---------- המצב. רץ אצל המחשב של הילד, והפלאפון של המורה מקבל אותו ומפעיל אותו ---------- */
+let far = false;          /* שיעור בזום: המחשב הזה הוא של הילד, והוא נכנס דרך הקישור שהמורה שלח */
 let mode = null;          /* desk = המחשב של הילד | remote = הפלאפון של המורה | file = צפייה בדוח שמור */
 let S = null, link = "off", code = null;
 const CAP = 14, STAY = 7, EVERY = 2;
@@ -817,7 +818,7 @@ const ord = (o) => shuffle(o.map((_, i) => i));
 function newState(o) {
   const g = GRADES[o.grade] ? o.grade : 5, name = clean(o.name, 14) || "הילד";
   const old = (disk.get("zinuk-history") || []).find((x) => x.name === name), from = o.from || {};
-  return { id: Date.now().toString(36), date: Date.now(), grade: g, name, len: o.len || 50, list: (o.list || DEF[g]).filter((k) => TP[k]), screen: "run", plan: o.meet === false ? [{ k: "build" }] : [{ k: "meet" }], i: 0, r: {}, m: 0, ov: {}, base: from.base || {}, prev: from.prev || {}, tier: from.tier || {}, cur: from.cur || {}, miss0: from.miss || {}, re: {}, an: {}, hold: {}, log: [], from: from.date || null, set: { ...from.set }, build: null, t0: Date.now(), paused: null, begun: Date.now(), ended: null, foc: [], nl: [], end: null, solo: !!o.solo, used: old ? old.plan.filter((x) => x.k === "it").map((x) => qKey(x.q)) : [], meet: Meet.fresh(name, o.solo, g >= 7) };
+  return { id: Date.now().toString(36), date: Date.now(), grade: g, name, len: o.len || 50, list: (o.list || DEF[g]).filter((k) => TP[k]), screen: "run", plan: o.meet === false ? [{ k: "build" }] : [{ k: "meet" }], i: 0, r: {}, m: 0, ov: {}, base: from.base || {}, prev: from.prev || {}, tier: from.tier || {}, cur: from.cur || {}, miss0: from.miss || {}, re: {}, an: {}, hold: {}, log: [], from: from.date || null, set: { ...from.set }, build: null, t0: Date.now(), paused: null, begun: Date.now(), ended: null, foc: [], nl: [], end: null, solo: !!o.solo, used: o.used && o.used.length ? o.used : old ? old.plan.filter((x) => x.k === "it").map((x) => qKey(x.q)) : [], meet: Meet.fresh(name, o.solo, g >= 7) };
 }
 const qKey = (q) => [q.q, q.x || "", q.text || "", q.say || ""].join("|");
 const parseNum = (t) => { let x = String(t == null ? "" : t).replace(/[\s\u200e\u200f\u2066-\u2069]/g, ""); x = /^\d{1,3}(,\d{3})+$/.test(x) ? x.replace(/,/g, "") : x.replace(",", "."); x = x.replace(/^[−–]/, "-"); return /^-?(\d+(\.\d+)?|\.\d+)$/.test(x) ? Number(x) : null; };
@@ -1051,7 +1052,7 @@ function tact(a) {                                          /* המורה, מה�
 /* שתי לשוניות פתוחות: לשונית של שיעור ישן לא שומרת מעל שיעור חדש שעוד פתוח */
 function ownsActive() { const a = disk.get("zinuk-active"); return !a || a.code === code || !a.S || a.S.screen !== "run" || !S || !S.date || a.S.date <= S.date; }
 const delActive = () => { const a = disk.get("zinuk-active"); if (!a || a.code === code) disk.del("zinuk-active"); };
-function save() { if (mode !== "desk" || !S || S.screen === "lobby") return; if (S.screen === "report") archive(); if (ownsActive()) disk.set("zinuk-active", { code, S, at: Date.now() }); }
+function save() { if (mode !== "desk" || !S || S.screen === "lobby") return; if (S.screen === "report" && !far) archive(); if (ownsActive()) disk.set("zinuk-active", { code, S, at: Date.now() }); }
 function commit() { save(); net.send({ t: "state", s: S }); render(); }
 function archive() { if (!S || !S.id) return; const L = (disk.get("zinuk-history") || []).filter((x) => x.id !== S.id); L.unshift(clone(S)); let k = 40; while (k > 1 && !disk.set("zinuk-history", L.slice(0, k))) k = Math.floor(k / 2); }
 
@@ -1322,7 +1323,7 @@ function vKid() {
   const st = S.plan[S.i], r = S.r[S.i] || {};
   if (S.paused) return h("main.mid", {}, h("h1", {}, "עצרנו רגע"), h("p.lead", {}, "ממשיכים כשמוכנים."));
   if (st.k === "meet") return Meet.view(S, "guest");
-  if (st.k === "build") return h("main.mid", {}, h("h1", {}, "מה בונים היום?"), h("div.gpick.bpick", {}, Object.entries(BUILDS).map(([k, b]) => h("button", { type: "button", onclick: () => send("build", { v: k }) }, cubes(k, 1), h("b", {}, b.t)))), h("p.lead", {}, "כל שאלה מוסיפה קוביות, גם כשלא יודעים. אין ציון."), h("p.note", {}, "המורה רואה בפלאפון את התשובות, את הזמן ואת ההערות שלו, כדי לבנות שיעורים שמתאימים לך."));
+  if (st.k === "build") return h("main.mid", {}, h("h1", {}, "מה בונים היום?"), h("div.gpick.bpick", {}, Object.entries(BUILDS).map(([k, b]) => h("button", { type: "button", onclick: () => send("build", { v: k }) }, cubes(k, 1), h("b", {}, b.t)))), h("p.lead", {}, "כל שאלה מוסיפה קוביות, גם כשלא יודעים. אין ציון."), h("p.note", {}, "המורה רואה אצלו את התשובות, את הזמן ואת ההערות שלו, כדי לבנות שיעורים שמתאימים לך."));
   if (st.k === "break") return arcSync({ i: S.i, left: Math.max(0, (r.until || 0) - Date.now()) });
   if (st.k === "pick") { const O = choicesOf(S); return h("main.mid", {}, h("h1", {}, O.length > 1 ? (doneT(S).length ? "מה עושים עכשיו?" : "במה מתחילים?") : "המשימה הבאה"), h("div.picks", {}, O.map((k) => h("button.pickb." + TP[k].s, { type: "button", onclick: () => send("pick", { v: k }) }, h("small", {}, SUBJ[TP[k].s]), h("b", {}, kidT(S, k).t), h("span", {}, kidT(S, k).d))))); }
   if (st.k === "choose") return h("main.mid", {}, cubes(S.build, progress(S), true), h("h1", {}, "יפה מאוד"), h("p.lead", {}, "המורה בוחר מה עושים עכשיו."));
@@ -1542,13 +1543,21 @@ let copied = "", form = { name: "", grade: 5, list: null, len: 50, join: "", mee
 function copyBtn(label, text, key, cls = "second") { return btn(copied === key ? "הועתק" : label, async () => { try { await navigator.clipboard.writeText(text()); } catch { const t = h("textarea", { value: text() }); document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); } copied = key; render(); setTimeout(() => { copied = ""; render(); }, 1800); }, cls); }
 const hist = () => { const L = disk.get("zinuk-history") || []; return L.length ? h("section", {}, h("h2", {}, "דוחות קודמים"), h("p.note", {}, "שמורים רק במכשיר הזה."), L.map((x) => h("div", {}, btn(`${x.name}, כיתה ${GRADES[x.grade]}, ${new Date(x.date).toLocaleDateString("he-IL")}`, () => { S = fixOld(clone(x)); if (S.screen !== "report") { S.screen = "report"; S.ended = S.ended || S.t0; } mode = "file"; render(); }, "link")))) : null; };
 function openDesk(old) { mode = "desk"; code = old ? old.code : newCode(); S = old ? fixOld(old.S) : lobby(); if (S.screen === "run" && !S.paused && Date.now() - (old.at || 0) > 60000) S.paused = Math.max(S.t0, old.at || S.t0); store.set("zinuk-tab", code); wake(); net.host(); render(); }
-function openRemote(c) { code = c; mode = "remote"; const o = disk.get("zinuk-remote"); net.token = o && o.code === c ? o.token : newCode() + newCode(); disk.set("zinuk-remote", { code: c, token: net.token }); net.tries = 0; S = null; wake(); net.join(); render(); }
+function openRemote(c) { code = c; mode = "remote"; const o = disk.get("zinuk-remote"); net.token = o && o.code === c ? o.token : newCode() + newCode(); disk.set("zinuk-remote", { code: c, token: net.token, zoom: !!(o && o.code === c && o.zoom) }); net.tries = 0; S = null; wake(); net.join(); render(); }
 function vHome() {
   const act0 = disk.get("zinuk-active"), rem = disk.get("zinuk-remote"), phone = matchMedia("(pointer:coarse) and (max-width:700px)").matches;
-  const scan = h("section", {}, h("h2", {}, "זה הפלאפון שלי"), h("p", {}, "פותחים את הדף הזה במחשב של הילד, וסורקים עם המצלמה את הקוד שמופיע שם."), rem && btn("לחזור לשיעור האחרון", () => openRemote(rem.code), "second"), h("details", {}, h("summary", {}, "להקליד קוד במקום לסרוק"), h("input#cd", { dir: "ltr", maxlength: 9, autocomplete: "off", "aria-label": "הקוד, שמונה תווים", value: form.join, oninput: (e) => (form.join = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "")) }), btn("להתחבר", () => { if (CODE.test(form.join)) location.hash = form.join; }, "second")));
+  const scan = h("section", {}, h("h2", {}, "זה הפלאפון שלי"), h("p", {}, "פותחים את הדף הזה במחשב של הילד, וסורקים עם המצלמה את הקוד שמופיע שם."), rem && !rem.zoom && btn("לחזור לשיעור האחרון", () => openRemote(rem.code), "second"), h("details", {}, h("summary", {}, "להקליד קוד במקום לסרוק"), h("input#cd", { dir: "ltr", maxlength: 9, autocomplete: "off", "aria-label": "הקוד, שמונה תווים", value: form.join, oninput: (e) => (form.join = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "")) }), btn("להתחבר", () => { if (CODE.test(form.join)) location.hash = form.join; }, "second")));
   const desk = h("section", {}, h("h2", {}, "זה המחשב שהילד עובד עליו"), btn("לפתוח שיעור", () => openDesk(null)));
-  return h("main.home", {}, h("h1.title", {}, "זינוק"), h("p.lead", {}, "מתחילים ממה שאמורים לדעת בכיתה, ויורדים עד שמוצאים מאיפה כדאי לצאת לדרך."), !phone && act0 && act0.S && act0.S.screen === "run" && h("div.resume", {}, h("p", {}, `השיעור של ${act0.S.name} עוד פתוח.`), btn("להמשיך", () => openDesk(act0), "second")), phone ? [scan, desk] : [desk, scan], hist());
+  const zm = h("section", {}, h("h2", {}, "שיעור בזום"), h("p", {}, "הילד בבית, במחשב שלו. פותחים כאן ושולחים לו קישור."), btn("לפתוח שיעור בזום", startZoom, "second"), rem && rem.zoom && btn("לחזור לשיעור האחרון בזום", () => { location.hash = rem.code; }, "link"));
+  return h("main.home", {}, h("h1.title", {}, "זינוק"), h("p.lead", {}, "מתחילים ממה שאמורים לדעת בכיתה, ויורדים עד שמוצאים מאיפה כדאי לצאת לדרך."), !phone && act0 && act0.S && act0.S.screen === "run" && h("div.resume", {}, h("p", {}, `השיעור של ${act0.S.name} עוד פתוח.`), btn("להמשיך", () => openDesk(act0), "second")), phone ? [scan, desk, zm] : [desk, zm, scan], hist());
 }
+/* ---------- זום: המורה פותח, שולח קישור, והילד רואה את השאלות אצלו ---------- */
+const FAR = /^zoom-([2-9A-HJKMNP-Z]{8})$/, farUrl = () => location.href.split("#")[0].split("?")[0] + "#zoom-" + code;
+const isZoom = () => { const o = disk.get("zinuk-remote"); return !!(o && o.zoom && o.code === code); };
+function startZoom() { const c = newCode(); disk.set("zinuk-remote", { code: c, token: newCode() + newCode(), zoom: true }); location.hash = c; }
+function openFar(c) { const o = disk.get("zinuk-active"); far = true; if (o && o.S && o.code === c) openDesk(o); else openDesk({ code: c, S: lobby() }); }
+const farBox = () => h("section.farl", {}, h("p", {}, "שולחים לילד את הקישור בצ׳אט של זום:"), h("p.link0", { dir: "ltr" }, farUrl()), copyBtn("העתקת הקישור", farUrl, "far", "primary"));
+const vFarWait = () => h("main.mid", {}, h("h1", {}, "שיעור בזום"), farBox(), h("p.wait", { role: "status" }, "מחכים שהילד יפתח את הקישור…"), h("p.note", {}, "הילד עובד במחשב שלו. אצלך יופיעו התשובות שלו, ההסברים וכל הכפתורים. כדאי לשים את החלון הזה ליד זום."), btn("לדף הפתיחה", reset, "link"));
 /* חיבור מחדש של הפלאפון באמצע שיעור */
 let showQR = false;
 function qrBox() { const qr = qrcode(0, "M"); qr.addData(joinUrl()); qr.make(); return h("div.qr", { role: "img", "aria-label": "קוד לסריקה", svg: qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }) }); }
@@ -1556,6 +1565,7 @@ const codeLine = () => h("p.code", {}, "קוד: ", h("b", { dir: "ltr" }, code.s
 const qrBtn = (c) => btn(showQR ? "להסתיר את הקוד" : "לחבר את הפלאפון מחדש", () => { showQR = !showQR; render(); }, c);
 const qrPanel = () => showQR && h("section.requr", {}, h("p", {}, "סורקים עם הפלאפון, וממשיכים מאותה שאלה."), qrBox(), codeLine());
 function vLobbyDesk() {
+  if (far) return h("main.mid", {}, h("h1", {}, link === "on" ? "התחברת!" : "רק רגע, מתחברים…"), h("p.lead", { role: "status" }, link === "on" ? "המורה מתחיל בעוד רגע." : link === "failed" ? "עוד לא הצלחנו להתחבר. ממשיכים לנסות. אם זה נמשך, אומרים למורה בזום." : "משאירים את הדף הזה פתוח."));
   if (form.solo) return h("main", {}, h("h1", {}, "שיעור בלי פלאפון"), vSetup(true));
   return h("main.mid", {}, link === "on" ? [h("h1", {}, "הפלאפון מחובר"), h("p.lead", {}, "המורה מתחיל בעוד רגע.")] : [h("h1", {}, "סורקים עם הפלאפון של המורה"), qrBox(), codeLine(), h("p.wait", { role: "status" }, link === "failed" ? "אין כרגע חיבור לאינטרנט. ממשיכים לנסות…" : net.ready ? "מחכים לפלאפון…" : "מכינים את החיבור…")], btn("להמשיך בלי פלאפון", () => { form.solo = true; render(); }, "link"), btn("חזרה", reset, "link"));
 }
@@ -1565,13 +1575,14 @@ function vSetup(solo) {
   const base = () => { const p = prevOf(form.name), l = p && form.cont !== false && p.grade === form.grade ? leftOf(p) : []; return l.length ? l : DEF[form.grade]; }, L = form.list || base(), all = topicsOf(form.grade);
   const tog = (k) => () => { const c = form.list || base().slice(); form.list = c.includes(k) ? c.filter((x) => x !== k) : [...c, k]; render(); };
   const seg = (key, X, fn) => h("div.seg", { style: `grid-template-columns:repeat(${X.length},1fr)` }, X.map(([k, t]) => h("button", { type: "button", "aria-pressed": String(form[key] === k), onclick: () => { form[key] = k; if (fn) fn(); render(); } }, t)));
-  const go = (meet) => { form.name = clean(form.name, 14); if (!form.name) { $("#nm").focus(); return; } if (!L.length) return; const p = prevOf(form.name); const o = { name: form.name, grade: form.grade, list: L, len: form.len, meet, solo: !!solo, from: p && form.cont !== false ? carry(p) : null }; form = { ...form, name: "", list: null, solo: false, cont: true }; tact({ type: "setup", o }); };
+  const go = (meet) => { form.name = clean(form.name, 14); if (!form.name) { $("#nm").focus(); return; } if (!L.length) return; const p = prevOf(form.name); const o = { name: form.name, grade: form.grade, list: L, len: form.len, meet, solo: !!solo, from: p && form.cont !== false ? carry(p) : null, used: p ? p.plan.filter((x) => x.k === "it").map((x) => qKey(x.q)) : [] }; form = { ...form, name: "", list: null, solo: false, cont: true }; tact({ type: "setup", o }); };
   return h("div.setup", {}, h("label", { for: "nm" }, "שם פרטי של הילד"), h("input#nm", { value: form.name, maxlength: 14, autocomplete: "off", oninput: (e) => { const a = !!prevOf(form.name); form.name = e.target.value; if (a || prevOf(form.name)) { const p = prevOf(form.name); if (p) form.grade = p.grade; render(); } } }), prevBox(), h("p.lab", {}, "כיתה"), seg("grade", Object.entries(GRADES).map(([k, t]) => [+k, t]), () => (form.list = null)), h("p.lab", {}, "אורך השיעור"), seg("len", [[45, "45"], [50, "50"], [60, "60"]]),
     h("details", {}, h("summary", {}, `מה בודקים: ${L.map((k) => tn(k, form.grade)).join(", ")}`), Object.entries(SUBJ).map(([s, n]) => [h("p.lab", {}, n), h("div.flags", {}, all.filter((k) => TP[k].s === s).map((k) => btn(tn(k, form.grade), tog(k), "chip", { "aria-pressed": String(L.includes(k)) })))]), h("p.note", {}, form.grade >= 7 ? "הילד בוחר בכל פעם בין שתי משימות, לפי הסדר הזה." : "לשון היא המשימה השלישית, ומיד אחריה קטע לקריאה אם הוא מסומן.")),
     btn("להתחיל בהיכרות", () => go(true)), btn("לדלג על ההיכרות, ישר למשימות", () => go(false), "link"));
 }
 function vRemote() {
   if (link === "busy") return h("main.mid", {}, h("h1", {}, "כבר מחובר פלאפון אחר"), btn("לדף הפתיחה", reset, "second"));
+  if (!S && isZoom()) return vFarWait();
   if (!S) return h("main.mid", {}, h("h1", {}, link === "failed" ? "עוד לא מצליחים להתחבר" : "מתחברים למחשב…"), link === "failed" && h("p.lead", {}, "ממשיכים לנסות. כדאי לבדוק שהדף פתוח במחשב ושיש שם אינטרנט."), btn("לדף הפתיחה", reset, "link"));
   if (S.screen === "lobby") return h("main", {}, h("h1", {}, "מי לומד עכשיו?"), vSetup(false), hist());
   return S.screen === "report" ? vReport() : vTeach();
@@ -1800,7 +1811,7 @@ function vReport() {
   const sub = (j) => R.T.filter((n) => N[n].s === j).sort((a, b) => depth(b) - depth(a));
   const endq = h("div.rate", {}, h("b", {}, "איך היה הריכוז בסוף, לעומת ההתחלה?"), h("div.endq", {}, ["אותו דבר", "קצת ירד", "ירד מאוד"].map((t, v) => h("button.rb", { type: "button", "aria-pressed": String(s.end === v), onclick: () => tact({ type: "endFoc", v }) }, t))));
   return h("main.report", {},
-    h("div", {}, h("h1", {}, `${s.name}, כיתה ${GRADES[s.grade]}`), h("p.note", {}, `${new Date(s.date).toLocaleDateString("he-IL")}${dur ? `, ${mins(dur)}` : ""}, ${R.its.length} שאלות. נשמר בפלאפון הזה.`)),
+    h("div", {}, h("h1", {}, `${s.name}, כיתה ${GRADES[s.grade]}`), h("p.note", {}, `${new Date(s.date).toLocaleDateString("he-IL")}${dur ? `, ${mins(dur)}` : ""}, ${R.its.length} שאלות. נשמר במכשיר הזה.`)),
     h("section", {}, h("h2", {}, "איפה הוא עומד, ומאיפה להתחיל בפעם הבאה"), R.lv.length ? h("ol.roots", {}, R.lv.map((x) => h("li." + N[x.n].s, {}, h("small", {}, `${SUBJ[N[x.n].s]}, חומר של כיתה ${N[x.n].g}`), h("b", {}, N[x.n].t), h("p", {}, x.where), x.miss && h("p", {}, h("b", {}, "עוד לא יודע: "), h("bdi", { dir: "ltr" }, x.miss)), x.known && h("p", {}, h("b", {}, "כבר יודע: "), h("bdi", { dir: "ltr" }, x.known)), x.ev.length > 0 && h("ul", {}, x.ev.map((y) => h("li", {}, h("bdi", {}, y)))), x.solid && h("p", {}, h("b", {}, "יציב מתחת: "), x.solid), x.locked && h("p", {}, h("b", {}, "מחכה, עד שזה יהיה יציב: "), x.locked), x.path && h("p.note", {}, x.path), h("p", {}, h("b", {}, "בפעם הבאה: "), N[x.n].do)))) : h("p", {}, R.T.length ? "בנושאים שנבדקו לא נמצא פער ברור." : "לא נענו מספיק שאלות."), nextTxt(s).map((t) => h("p", {}, t)), leftOf(s).length > 0 && h("p.note", {}, "בשיעור הבא כותבים את אותו שם, וממשיכים מכאן.")),
     ["en", "ma", "la", "he"].map((j) => { const L = sub(j); return L.length ? h("section", {}, h("h2", {}, SUBJ[j]), h("ul.map", {}, L.map((n) => { const q = status(s, n), rt = R.roots.some((x) => x.n === n), nx = nextUp(s).includes(n), c = R.its.filter((x) => x.st.n === n).length; return h("li." + (q === "ok" ? "y" : rt ? "rt" : "n"), {}, h("b", {}, N[n].t), h("span", {}, `כיתה ${N[n].g}`), h("em", {}, q === "ok" ? "שולט" : rt ? (s.cur[subj(n)] === n ? "מתאמן" : "השורש") : nx ? "אתגר" : "עוד לא"), s.ov[n] && !c && h("small", {}, "לפי הסימון שלך")); })), j === "he" && Object.keys(R.tags).length > 0 && h("p.note", {}, "לפי סוג השאלה: " + Object.entries(R.tags).map(([k, [a, b]]) => `${TAG[k]} ${a} מתוך ${b}`).join(", ") + ".")) : null; }),
     h("p.note", {}, "מלמעלה: החומר של הכיתה. ככל שיורדים, זה הבסיס שהוא נשען עליו."),
@@ -1824,9 +1835,9 @@ function render() {
   if (!mode) v = vHome(); else if (mode === "file") { v = vReport(); cls = "rep"; } else if (mode === "remote") { v = vRemote(); cls = S && S.screen === "report" ? "rep" : "phone"; }
   else if (S.screen === "lobby") v = vLobbyDesk(); else { v = vKid(); cls = "desk"; }
   const solo = mode === "desk" && S && (S.screen === "run" || S.screen === "report") && S.solo;
-  const off = mode === "desk" && S && S.screen === "run" && !S.solo && link !== "on" ? h("p.offl", { role: "status" }, "הפלאפון של המורה לא מחובר. אפשר להמשיך לענות. ", qrBtn("link"), " ", btn("להמשיך בלי פלאפון", () => tact({ type: "solo", v: true }), "link")) : null;
+  const off = mode === "desk" && S && S.screen === "run" && !S.solo && link !== "on" ? (far ? h("p.offl", { role: "status" }, "החיבור למורה נפל לרגע. אפשר להמשיך לענות, והתשובות יישלחו כשהוא יחזור.") : h("p.offl", { role: "status" }, "הפלאפון של המורה לא מחובר. אפשר להמשיך לענות. ", qrBtn("link"), " ", btn("להמשיך בלי פלאפון", () => tact({ type: "solo", v: true }), "link"))) : null;
   if (link === "on") showQR = false;
-  const qrp = mode === "desk" && S && S.screen === "run" && link !== "on" ? [S.solo && qrBtn("link"), qrPanel()] : [];
+  const qrp = mode === "desk" && S && S.screen === "run" && link !== "on" && !far ? [S.solo && qrBtn("link"), qrPanel()] : [];
   const dr = solo ? (S.screen === "report" ? h("div.drawer", {}, btn(drawer ? "להסתיר" : "למורה: הדוח", () => { drawer = !drawer; render(); }, "chip"), drawer && vReport()) : h("div.drawer", {}, btn(drawer ? "להסתיר" : "למורה", () => { drawer = !drawer; render(); }, "chip"), (drawer || needsT()) && vTeach())) : null;
   app.className = cls; const arcLive = arc.i != null && S && S.i === arc.i;
   app.replaceChildren(...[off, ...qrp, v, dr].filter(Boolean));
@@ -1836,8 +1847,8 @@ function render() {
 }
 const needsT = () => { const st = S.plan[S.i]; return st.k === "choose" || st.k === "teach" || (st.k === "it" && (st.q.t === "aloud" || st.q.t === "write")); };
 setInterval(() => { document.querySelectorAll("[data-until]").forEach((e) => { e.textContent = mmss(+e.dataset.until - Date.now()); }); document.querySelectorAll("[data-left]").forEach((e) => { e.textContent = tl(+e.dataset.left - Date.now()); }); }, 1000);
-addEventListener("hashchange", () => { const c = location.hash.slice(1); if (CODE.test(c) && mode !== "desk") openRemote(c); });
-(() => { const c = location.hash.slice(1); const o = disk.get("zinuk-active"); if (CODE.test(c)) openRemote(c); else if (o && o.S && store.get("zinuk-tab") === o.code) openDesk(o); else render(); })();
+addEventListener("hashchange", () => { const c = location.hash.slice(1); if (CODE.test(c) && mode !== "desk") openRemote(c); else if (FAR.test(c)) location.reload(); });
+(() => { const c = location.hash.slice(1); const o = disk.get("zinuk-active"); if (CODE.test(c)) openRemote(c); else if (FAR.test(c)) openFar(FAR.exec(c)[1]); else if (o && o.S && store.get("zinuk-tab") === o.code) openDesk(o); else render(); })();
 
 </script>
 </body>
