@@ -26,10 +26,10 @@ DR.fb = (L) => {
 };
 /* ציר מספרים: a עד b, שנתות כל s, d = מכנה של השנתות, j = קפיצות, m = נקודות */
 DR.nl = ({ a, b, s = 1, e = 1, d, j = [], m = [], lab }) => {
-  const W = 320, X = (v) => 20 + (v - a) / (b - a) * (W - 40), top = j.length ? 62 : m.some((x) => x[1] != null) ? 40 : 14, Y = top + 6, n = Math.round((b - a) / s); let q = pth(`M8 ${Y}H${W - 8}`);
+  const W = 320, X = (v) => 20 + (v - a) / (b - a) * (W - 40), LB = m.filter((x) => x[1] != null && x[1] !== ""), FB = LB.some((x) => /\//.test(x[1])), top = j.length ? (LB.length ? (FB ? 84 : 66) : 62) : LB.length ? (FB ? 50 : 40) : 14, Y = top + 6, n = Math.round((b - a) / s); let q = pth(`M8 ${Y}H${W - 8}`);
   for (let i = 0; i <= n; i++) { const v = Math.round((a + i * s) * 1e6) / 1e6, big = i % e === 0; q += pth(`M${X(v)} ${Y - (big ? 8 : 5)}v${big ? 16 : 10}`, INK, big ? 2.5 : 1.5); if (big) { const t = lab ? lab[i / e] : d ? (Number.isInteger(v) ? v : `${Math.round(v * d)}/${d}`) : v; if (t !== "" && t != null) q += txF(X(v), Y + (/\//.test(t) ? 40 : 30), mn(t), { s: 16 }); } }
   j.forEach(([f, t, l, c]) => { const x1 = X(f), x2 = X(t), r = Math.min(46, 14 + Math.abs(x2 - x1) * .3), dr = x2 > x1 ? 1 : -1; q += pth(`M${x1} ${Y - 9}Q${(x1 + x2) / 2} ${Y - 9 - r * 1.6} ${x2} ${Y - 9}`, c || RED, 3) + pth(`M${x2 - 8 * dr} ${Y - 17}L${x2} ${Y - 9}l${-10 * dr} -1`, c || RED, 3); if (l) q += txF((x1 + x2) / 2, Y - 14 - r * .8, mn(l), { s: 16, c: "#B3361F" }); });
-  m.forEach(([v, l, c]) => { q += `<circle cx="${X(v)}" cy="${Y}" r="7" fill="${c || COL.B}" stroke="#fff" stroke-width="2"/>`; if (l != null) q += txF(X(v), Y - 18, mn(l), { s: 17, c: c || COL.B }); });
+  m.forEach(([v, l, c]) => { q += `<circle cx="${X(v)}" cy="${Y}" r="7" fill="${c || COL.B}" stroke="#fff" stroke-width="2"/>`; if (l != null && l !== "") { if (j.length) q += `<path d="M${X(v)} ${Y - 9}V${Y - 47}" stroke="${c || COL.B}" stroke-width="1.5" stroke-dasharray="3 4" fill="none"/>`; q += txF(X(v), Y - (j.length ? (/\//.test(l) ? 62 : 53) : /\//.test(l) ? 25 : 18), mn(l), { s: 17, c: c || COL.B }); } });
   return svg(W, Y + (d ? 58 : 42), q, `ציר מספרים מ-${a} עד ${b}`, "pic dr");
 };
 /* ציר ריק: מתחילים ב-a, וכל קפיצה מוסיפה או מורידה. k = כמה קפיצות להראות */

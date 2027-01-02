@@ -2,7 +2,7 @@
 const FAMX = {
   nms: ["nxt", "tens", "cmpn", "nlin", "seq1", "odd", "plc3", "place", "rnd", "mil"], cnt: ["add10", "ten2", "add20", "mis", "addu", "add", "addv", "avert"], big: ["mulm", "mul1", "divm", "div1", "mul", "div", "x10", "mten", "divr", "dv1", "orp", "order", "mul21", "mul22", "divl", "dv2", "prm", "div2", "est", "ord2"],
   mea: ["clk1", "rul", "dur1", "clk2", "cmm", "mon", "clk3", "dur"],
-  frac: ["half", "frm", "frl", "frc", "frq", "frb", "fre", "frc2", "fra", "frd", "frd2", "fqu", "frx", "frxm", "frxx", "fdv", "fwh"], dec: ["decm", "decc", "decr", "deca", "frdc", "dec10", "decx", "decd", "rep"], pct: ["prc", "ppc", "pwh", "dsc", "grw"],
+  frac: ["half", "frm", "frl", "frc", "frq", "frb", "fre", "frc2", "fra", "frd", "frd2", "fqu", "frx", "frxm", "frxx", "fdv", "fwh"], dec: ["decm", "dnl", "decc", "decr", "deca", "frdc", "dec10", "decx", "decd", "rep"], pct: ["prc", "ppc", "pwh", "dsc", "grw"],
   pol: ["shp", "tsd", "sym", "angt", "tga", "prl", "dgn", "qd5", "til", "hgt"], rto: ["msr", "rat", "scl", "scm"],
   word: ["w0", "w1", "w2", "wfr", "w3", "scl", "wq", "spd", "lnm", "lpr"], geo: ["shp", "angt", "ar1", "per", "area", "per2", "pra", "tri", "tri2", "trp", "cmp", "cir1", "crc", "angv", "ang", "iso", "para", "pyt", "cong", "sim", "quadr"],
   alg: ["sqr", "sgn", "subs", "like", "eqa", "dis", "eqb", "eqc", "lin", "sys", "exp", "sqe", "fac", "bin", "trin", "quad", "parab", "slp", "lne", "dst", "qmd", "cir", "lgm", "vec"],
