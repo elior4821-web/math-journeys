@@ -112,6 +112,7 @@ const vParents = (name) => { const I = parentsOf(name); return I ? h("details.pa
 /* מה שיחק בהפסקות, ואם נשבר שיא */
 const gameRows = (s) => [...Object.keys(ARC).filter((g) => !ARC[g].free && todayBest(s, g) > 0).map((g) => { const v = todayBest(s, g), was = hi0(s, g); return `${ARC[g].t}: ${v}${v > was ? (was ? `, שיא חדש (הקודם היה ${was})` : ", השיא הראשון שלו") : v === was ? ", בדיוק כמו השיא" : `. השיא עדיין ${was}`}`; }),
   ...Object.keys(ARC).filter((k) => ARC[k].duo).flatMap((k) => { const D = Object.values(s.r || {}).flatMap((r) => (r ? [...(r.dl || []), ...(r.duo ? [[r.duo.k, r.duo.sc.g, r.duo.sc.h]] : [])] : [])).filter((d) => d[0] === k), g = D.reduce((n, d) => n + d[1], 0), z = D.reduce((n, d) => n + d[2], 0); return g + z ? [`${ARC[k].t}: הוא ניצח ${g}, אתה ${z}`] : []; })];
+const wrote = (s) => itemsOf(s, (st) => st.q.t === "write").filter((x) => x.r.text && !x.r.skip);
 function vReport() {
   const s = S, R = compute(s), F = R.F, M = Meet.summary(s.meet), dur = s.ended ? Math.round((s.ended - s.begun) / 60000) : null;
   const sub = (j) => R.T.filter((n) => N[n].s === j).sort((a, b) => depth(b) - depth(a));
@@ -126,6 +127,7 @@ function vReport() {
     (R.dk > 0 || R.fast > 1) && h("section", {}, h("h2", {}, "מה עוד בולט"), h("ul", {}, R.dk > 0 && h("li", {}, `ב-${R.dk} מתוך ${R.its.length} שאלות בחר ״לא יודע״`), R.fast > 1 && h("li", {}, `${R.fast} טעויות נענו בפחות מ-4 שניות. ייתכן שאלה ניחושים`))),
     M.length > 0 && h("section", {}, h("h2", {}, "מה גיליתם בהיכרות"), M.map(([t, X]) => h("p", {}, h("b", {}, t + ": "), X.join("; ")))),
     gameRows(s).length > 0 && h("section", {}, h("h2", {}, "משחקי ההפסקה"), h("ul", {}, gameRows(s).map((x) => h("li", {}, x)))),
+    wrote(s).length > 0 && h("section", {}, h("h2", {}, "מה הוא כתב"), wrote(s).map(({ st, r }) => h("div.wrb", {}, h("p", {}, h("b", {}, st.q.q), st.q.tx && ` (${txName(st.q.tx)})`), h("blockquote", {}, r.text), h("p.note", {}, [wTxt(wCnt(r.text)), r.rub && RUB.map(([t, O], i) => `${t}: ${O[r.rub[i]]}`).join(", "), r.fx && r.fx.length && `שיפר אחרי הטיוטה: ${[...new Set(r.fx)].map((f) => FXW[f][0]).join(", ")}`].filter(Boolean).join(". ")), r.t1 != null && r.t1 !== r.text && h("details", {}, h("summary", {}, "הטיוטה הראשונה"), h("blockquote", {}, r.t1))))),
     s.nl.length > 0 && h("section", {}, h("h2", {}, "ההערות שלי"), h("ul", {}, s.nl.map((n) => h("li", {}, n.on && h("small", {}, n.on + ": "), n.t)))),
     vExtra(s, R),
     h("section", {}, h("h2", {}, "לשיחה עם אמא"), h("p.note.noprint", {}, "אפשר לערוך. ההסחות וההערות שלך לא מופיעות כאן."), h("textarea#mom", { rows: 17, "data-k": "m", "aria-label": "סיכום לשיחה עם אמא", value: s.mom ?? momText(s, R), oninput: (e) => tact({ type: "mom", v: e.target.value }) }), copyBtn("העתקת הסיכום", () => $("#mom").value, "mom", "primary")),

@@ -125,10 +125,15 @@ function result_(k, R) {
   if (!R || R.v !== 1 || !Array.isArray(R.L) || R.L.length > 200) return { err: "bad" }; const id = "h" + String(R.id).slice(0, 20) + "_" + (Number(R.run) || 0), d = day_(R.end || Date.now()); if (rows_("raw").some((x) => x.r[0] === id)) return { ok: 1 };
   const nm = R.nm || {}, M = R.L.filter((x) => [3, 5, 6].indexOf(x[4]) < 0), c = (s) => M.filter((x) => x[4] === s).length, tp = R.L.map((x) => nm[x[0]] || x[0]).filter((x, i, a) => a.indexOf(x) === i);
   rawPut_(id, "res", k.id, JSON.stringify(R)); add_("home", [[id, d, k.name, tp.join(", "), M.length, c(0), c(1), c(2), (R.stuck || []).map((n) => nm[n] || n).join(", "), Math.max(1, Math.round((R.sec || 0) / 60)), k.id]]);
-  add_("ans", R.L.map((x) => [id, d, k.name, "בית", nm[x[0]] || x[0], String(x[1]).slice(0, 300), String(x[3]).slice(0, 600), x[2], (RST[x[4]] || "") + (x[9] ? ", נפל בשלב " + x[9] : ""), x[6]])); return { ok: 1 };
+  add_("ans", R.L.map((x) => [id, d, k.name, "בית", nm[x[0]] || x[0], String(x[1]).slice(0, 300), String(x[3]).slice(0, 1800), x[2], (RST[x[4]] || "") + (x[9] ? ", נפל בשלב " + x[9] : ""), x[6]])); return { ok: 1 };
 }
 
 /* ---------- המורה ---------- */
+/* השיאים משני מכשירים מתאחדים: [ניקוד, מתי, בבית, השיאים הקודמים] */
+function hi_(a, b) {
+  const M = {}, out = {}; [a, b].forEach((H) => Object.keys(H || {}).forEach((g) => { const o = H[g]; if (Array.isArray(o)) M[g] = (M[g] || []).concat(o[3] || [], [[o[0], o[1], o[2] || 0]]); }));
+  Object.keys(M).forEach((g) => { const U = []; M[g].sort((x, y) => x[1] - y[1] || x[0] - y[0]).forEach((e) => { if (!U.length || e[0] > U[U.length - 1][0]) U.push(e); }); const l = U.pop(); if (l) out[g] = [l[0], l[1], l[2], U.slice(-15)]; }); return out;
+}
 function pull_(since) {
   inbox_(); const R = rows_("raw"), res = R.filter((x) => x.r[1] === "res" && Number(x.r[3]) > since).slice(-60).map((x) => ({ c: x.r[2], at: Number(x.r[3]), R: json_(rawGet_(x.i)) })), d = day_(Date.now() - 7 * 864e5);
   return { ok: 1, v: V, now: Date.now(), kids: kids_().map((k) => { delete k.i; return k; }), res: res, books: books_().filter((b) => b.d >= d).map((b) => { const x = Object.assign({}, b); delete x.i; return x; }), lessons: R.filter((x) => x.r[1] === "lesson").map((x) => [x.r[0], x.r[2], Number(x.r[3])]), plans: rows_("plan").map((x) => ({ id: x.r[0], c: x.r[1], a: x.r[3], b: x.r[4], st: x.r[5], t: x.r[6], d: json_(x.r[7]) })), set: sets_() };
@@ -137,7 +142,7 @@ function teacher_(q) {
   switch (q.a) {
     case "ping": Object.keys(T).forEach(sh_); if (q.url) setPut_("כתובת", q.url); return { ok: 1, v: V, name: SpreadsheetApp.getActiveSpreadsheet().getName(), link: SpreadsheetApp.getActiveSpreadsheet().getUrl(), cal: /*CAL>*/ (() => { try { CalendarApp.getDefaultCalendar().getName(); return 1; } catch (e) { return 0; } })() || /*<CAL*/ 0 };
     case "pull": return pull_(Number(q.since) || 0);
-    case "kid": { const o = kids_().find((x) => x.id === q.kid.id); if (o && o.up > (q.kid.up || 0)) return { ok: 1, kid: o }; kidSave_(Object.assign({}, o || {}, q.kid)); return { ok: 1 }; }
+    case "kid": { const o = kids_().find((x) => x.id === q.kid.id), hi = hi_(o && o.hi, q.kid.hi); if (o && o.up > (q.kid.up || 0)) { if (JSON.stringify(hi) !== JSON.stringify(o.hi || {})) kidSave_(Object.assign({}, o, { hi: hi })); return { ok: 1, kid: o }; } kidSave_(Object.assign({}, o || {}, q.kid, { hi: hi })); return { ok: 1 }; }
     case "lesson": { const L = q.L; drop_("log", (r) => r[0] === L.id); drop_("ans", (r) => r[0] === L.id); add_("log", [[L.id].concat(L.log)]); add_("ans", L.ans.map((x) => [L.id].concat(x))); rawPut_(L.id, "lesson", L.c, L.raw); return { ok: 1 }; }
     case "raw": { const x = rows_("raw").find((z) => z.r[0] === q.id); return x ? { ok: 1, raw: rawGet_(x.i) } : { err: "gone" }; }
     case "upd": drop_("upd", (r) => r[0] === q.U.id); add_("upd", [[q.U.id, q.U.c, q.U.name, q.U.d, q.U.did, q.U.better, q.U.prac]]); return { ok: 1 };

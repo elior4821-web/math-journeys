@@ -14,7 +14,7 @@ const wds = (t, cell) => t.split(/\s+/).filter(Boolean).map((w) => h("span.wd", 
 /* שורה אחת של שלב. עברית מימין לשמאל, והתרגיל עצמו תמיד משמאל לימין */
 function stepLine(x, k0, mk) {
   const A = []; const t = x.replace(/\[([^\]]+)\]/g, (_, a) => { A.push(a); return String.fromCharCode(PUA + A.length - 1); }), cell = (k) => mk(k0 + k, A[k]);
-  const choice = A.length === 1 && A[0].includes("|") && t.length === 1; if (choice) return [A.length, h("div.sl.cho1", { dir: HEB.test(A[0]) ? "rtl" : "ltr" }, cell(0))];
+  const choice = A.length === 1 && A[0].includes("|") && t.length === 1; if (choice) return [A.length, h("div.sl.cho1" + (A[0].split("|").some((z) => z.length > 18) ? ".lngw" : ""), { dir: HEB.test(A[0]) ? "rtl" : "ltr" }, cell(0))];
   if (!HEB.test(t)) return [A.length, h("div.sl", { dir: "ltr" }, wds(t, cell))];
   const m = /^(.*[א-ת][^\uE000-\uE0FF]*?[:?]) ([^א-ת]+)$/.exec(t); return [A.length, h("div.sl.he", { dir: "rtl" }, m ? [h("span", {}, rich(m[1])), h("bdi.sl", { dir: "ltr" }, wds(m[2], cell))] : t.split(/(\{[^}]*\})/).map((z) => (z[0] === "{" ? h("bdi.ex", { dir: "ltr" }, withCells(z.slice(1, -1), cell)) : withCells(z, cell))))];
 }
@@ -28,19 +28,19 @@ function stepRow(i, p, { s0 = "", lines, pic, why, small, extra, ask, head = tru
 /* הדוגמה הפתורה: שלבים שנפתחו עד עכשיו */
 function showSteps(st, r) {
   const L = stepsOf(st), n = r.sh || 0; if (!n) return h("p.lead", {}, "קודם מסתכלים על התרגיל. מה צריך לעשות כאן?");
-  return h("ol.sxs", {}, L.slice(0, n).map((p, i) => { const last = i === n - 1; return stepRow(i, p, { s0: last ? "now" : "ok", small: !last, lines: stepLines(p, (k, a) => cellDone(a.split("|")[0], ".f")), pic: last, why: !last || (r.yy || [])[i] }); }));
+  const O = h("ol.sxs", {}, L.slice(0, n).map((p, i) => { const last = i === n - 1; return stepRow(i, p, { s0: last ? "now" : "ok", small: !last, lines: stepLines(p, (k, a) => cellDone(a.split("|")[0], ".f")), pic: last, why: !last || (r.yy || [])[i] }); })); return st.q.ex && n === L.length ? [O, h("section.wfull", {}, h("p.lab", {}, "הטקסט השלם"), h("p.live", {}, wFull(st.q)))] : O;
 }
 const kbBtn = (id) => h("button.chip.neg", { type: "button", tabindex: -1, "aria-label": "מינוס", onclick: () => { const e = document.getElementById(id); if (e) { e.value = /^[-−]/.test(e.value) ? e.value.slice(1) : "-" + e.value; e.dispatchEvent(new Event("input", { bubbles: true })); e.focus(); } } }, "−");
 /* משבצת לכתיבה. אצל המורה (look) רואים את מה שהילד כותב, באותו מקום בדיוק */
 function cellAsk(st, r, i, k, a, o) {
   const L = o.look ? { b: r.b || [] } : mine(), v = ((L.b || [])[i] || [])[k] || "", O = a.split("|");
-  if (O.length > 1) return h("span.cho", { role: "group", "aria-label": "בוחרים" }, optOrd(O).map((t) => h("button.co", { type: "button", disabled: !!o.look || o.lock, "aria-pressed": String(v === t), onclick: () => { setCell(i, k, t); send("draft", { b: local.b }); render(); } }, lat(t))));
+  if (O.length > 1) return h("span.cho" + (O.some((t) => t.length > 18) ? ".lng" : ""), { role: "group", "aria-label": "בוחרים" }, optOrd(O).map((t) => h("button.co", { type: "button", disabled: !!o.look || o.lock, "aria-pressed": String(v === t), onclick: () => { setCell(i, k, t); send("draft", { b: local.b }); render(); } }, lat(t))));
   if (o.look || o.lock) return h("b.bv.ty" + (v ? "" : ".em") + (o.look && v && okBlank(a, v) ? ".gd" : ""), { dir: "ltr", style: `min-width:${Math.max(2, a.length) + 1.4}ch` }, v || "\u00a0");
   const num0 = parseNum(a) != null, id = `bx-${i}-${k}`, neg = N[st.n] && GR(st.n)[1] >= 7;
   const inp = h("input.bx", { id, inputmode: num0 ? "decimal" : "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", maxlength: 24, dir: HEB.test(a) ? "rtl" : "ltr", style: `width:${Math.max(2, a.length) + 2.2}ch`, "aria-label": `שלב ${i + 1}, משבצת ${k + 1}`, "data-k": local.i, value: v, oninput: (e) => { setCell(i, k, e.target.value); const no = r.no; later(() => ({ b: local.b }), 90); if (no) { send("draft", { b: local.b }); render(); } else stepBtn(st); }, onkeydown: (e) => { if (e.key !== "Enter") return; e.preventDefault(); const E = [...document.querySelectorAll("input.bx")], n = E.slice(E.indexOf(e.target) + 1).find((z) => !z.value); if (n) n.focus(); else { const b = $("#sub"); if (b && !b.disabled) b.click(); } } });
   return neg && matchMedia("(pointer:coarse)").matches ? h("span.ng", {}, inp, kbBtn(id)) : inp;
 }
-const setCell = (i, k, v) => { const L = local; L.b = L.b || []; L.b[i] = (L.b[i] || []).slice(); L.b[i][k] = String(v).slice(0, 90); };
+const setCell = (i, k, v) => { const L = local; L.b = L.b || []; L.b[i] = (L.b[i] || []).slice(); L.b[i][k] = String(v).slice(0, 240); };
 const canSub = (st) => { const L = stepsOf(st), r = S.r[S.i] || {}, b = local.b || []; return st.g === "own" ? L.every((p, i) => fullStep(p, b[i])) : fullStep(L[r.at || 0], b[r.at || 0]); };
 const stepBtn = (st) => { const b = $("#sub"); if (b) b.disabled = !canSub(st); };
 const alone = () => link !== "on";

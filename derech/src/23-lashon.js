@@ -114,7 +114,7 @@ const TP = {
   /* tr = מדרגות. עוברים למדרגה הבאה רק כשהמורה מאשר */
   lang: { s: "la", t: "לשון", d: "מילים, משפטים וכתיב", tr: { 5: [["lpos", "lroot", "lconn", "lspell", "lpunc"], ["linf", "lidi", "lsmi", "lsub", "lposx", "lfun"]], 6: [["lpos", "lfam", "lopp", "lspell", "lpunc"], ["lroot", "lconn", "linf", "lidi"], ["lsmi", "lsub", "lposx", "lfun"]] }, lb: { 5: ["ה׳", "ו׳"], 6: ["ד׳", "ה׳", "ו׳"] }, st: { 5: ["lpos", "lroot", "lconn", "lspell", "lpunc"], 6: ["lpos", "lfam", "lopp", "lspell", "lpunc", "lroot", "lconn", "linf", "lidi", "lsmi", "lsub", "lposx", "lfun"] }, up: { 5: [], 6: [] } },
   heb: { s: "he", t: "הבנת הנקרא", d: "קטע אחד וכמה שאלות", tr: { 5: [["h5"], ["h6"]], 6: [["h4"], ["h5"], ["h6"]] }, lb: { 5: ["ה׳", "ו׳"], 6: ["ד׳", "ה׳", "ו׳"] }, st: { 5: ["h5"], 6: ["h6"] }, up: { 5: [], 6: [] } },
-  wr: { s: "he", t: "כתיבה קצרה", d: "שלושה או ארבעה משפטים", st: { 5: ["lwrite"], 6: ["lwrite"] }, up: { 5: [], 6: [] } }
+  wr: { s: "he", t: "כתיבה", d: "סיפור, תיאור, מכתב, דעה או סיכום", st: { 5: ["lwrite"], 6: ["lwrite"] }, up: { 5: [], 6: [] } }
 };
 /* טעימות קטנות מהבסיס של נושא אחר, כשהוא מתאמן ברמה נמוכה */
 const TASTE = { ma: ["half", "frm", "frc"], en: ["ear", "lname"], la: ["lopp", "lspell", "lpunc", "lnum"] };

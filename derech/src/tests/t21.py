@@ -12,13 +12,17 @@ try:
     for z in range(60):
         K.wait_for_timeout(40);I=K.evaluate('(()=>{const st=S.plan[S.i],r=S.r[S.i]||{};return {k:st.k,n:st.n,t:st.q&&st.q.t,tx:st.q&&st.q.tx,q:st.q&&st.q.q,done:!!r.done,tries:r.tries||0,sim:!!st.sim}})()')
         if I['k']=='hend':break
-        if I['done']: K.locator('#hnx').click();continue
+        if I['k']=='teach':
+            b0=K.locator('main button.primary').last;tx=b0.inner_text();z==0 or None;K.screenshot(path=f"/tmp/hw-t{I['n']}.png",full_page=True);b0.click();teach=globals().get('teach',0)+1;continue
+        if I['done']:
+            if not K.locator('#hnx').count(): whyq=globals().get('whyq',0)+1;K.screenshot(path='/tmp/hw-why.png',full_page=True);K.locator('.whyq .opt').first.click();K.wait_for_timeout(40)
+            K.locator('#hnx').click();continue
         if not seen or seen[-1]!=I['q']: seen.append(I['q'])
         if I['sim']: bad.append('sim in reading')
         if I['t']=='write': K.fill('#ans','כתבתי תשובה, כי ככה כתוב בקטע.');K.wait_for_timeout(50);K.screenshot(path=f"/tmp/hw-w{I['n']}.png",full_page=True);K.locator('#sub').click();continue
         n+=0 if I['tries'] else 1;w=n%3==2;K.evaluate('(w)=>{const st=S.plan[S.i],r=S.r[S.i]||{};send("sel",{v:w?st.ord.find(x=>x!==0&&!(r.bx||[]).includes(x)):0})}',w);K.wait_for_timeout(30);K.locator('#sub').click()
         if w and I['tries']: K.wait_for_timeout(60);K.screenshot(path='/tmp/hw-bad.png',full_page=True)
-    ck('whole text once',len(seen)==len(set(seen)),len(seen));K.wait_for_timeout(100);K.screenshot(path='/tmp/hw3.png');R=K.evaluate('JSON.stringify(hResult(S))');ck('written rows',sum(1 for x in json.loads(R)['L'] if x[4]==6)==2,[x[4] for x in json.loads(R)['L']]);print(K.locator('main').inner_text()[:300].replace('\n',' | '))
+    ck('one why question for a text',globals().get('whyq',0)<=1,globals().get('whyq',0));ck('solved question and model text first',globals().get('teach',0)>=8,globals().get('teach',0));ck('whole text once',len(seen)==len(set(seen)),len(seen));K.wait_for_timeout(100);K.screenshot(path='/tmp/hw3.png');R=K.evaluate('JSON.stringify(hResult(S))');ck('written rows',sum(1 for x in json.loads(R)['L'] if x[4]==6)==2,[x[4] for x in json.loads(R)['L']]);print(K.locator('main').inner_text()[:300].replace('\n',' | '))
     T.evaluate('(R)=>{resTake(JSON.parse(R));openPage({k:"kid",name:"נועם"})}',R);T.wait_for_timeout(200);T.evaluate('document.querySelectorAll("details").forEach(d=>d.open=true)');T.wait_for_timeout(150);T.screenshot(path='/tmp/hw4.png',full_page=True);ck('teacher sees the writing',T.locator('.ansl blockquote').count()==2,T.locator('.ansl li.w').first.inner_text().replace('\n',' | '))
     print('ERRORS',er);print('BAD',bad)
 finally: srv.kill()

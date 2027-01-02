@@ -43,6 +43,6 @@ function lessonRow(s) {
   const R = compute(s), d = new Date(s.date), day = d.toLocaleDateString("en-CA"), by = {}; R.its.forEach((x) => { const v = verdict(x.st, x.r), o = (by[x.st.n] = by[x.st.n] || [0, 0]); if (v == null) return; o[1]++; if (GOOD(v)) o[0]++; });
   const tp = Object.keys(by), k = kidOf(s.name);
   return { id: s.id, c: k.id, log: [day, d.toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }), s.name, GRADES[s.grade], s.ended ? Math.round((s.ended - s.begun) / 60000) : "", [...tp.map((n) => N[n].t), ...sheetsOf(s).map((x) => `דף תרגול: ${x.st.title}`)].join(", "), [...tp.map((n) => `${N[n].t}: ${by[n][1] ? `${by[n][0]} מתוך ${by[n][1]}` : "הסבר"}`), ...sheetsOf(s).map(sheetLine)].join("; "), s.nl.map((n) => n.t).join("; "), txt(s, "msg", () => msgText(s, R)), k.id],
-    ans: R.its.map((x) => [day, s.name, "שיעור", N[x.st.n].t, short(x.st.q).slice(0, 300), ansText(x.st, x.r).slice(0, 600), keyText(x.st.q), VT(x), Math.round((x.r.ans || x.r.ms || 0) / 1000)]), raw: zip(s) };
+    ans: R.its.map((x) => [day, s.name, "שיעור", N[x.st.n].t, short(x.st.q).slice(0, 300), ansText(x.st, x.r).slice(0, 1800), keyText(x.st.q), VT(x), Math.round((x.r.ans || x.r.ms || 0) / 1000)]), raw: zip(s) };
 }
 addEventListener("online", () => Cloud.flush());
