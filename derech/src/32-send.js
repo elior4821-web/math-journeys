@@ -18,5 +18,5 @@ function ownsActive() { const a = disk.get("zinuk-active"); return !a || a.code 
 const delActive = () => { const a = disk.get("zinuk-active"); if (!a || a.code === code) disk.del("zinuk-active"); };
 function save() { if (mode === "home") return homeSave(); if (mode !== "desk" || !S || S.screen === "lobby") return; if (S.screen === "report" && !far) archive(); if (ownsActive()) disk.set("zinuk-active", { code, S, at: Date.now() }); }
 function commit() { save(); hiSave(S); if (mode === "home") return render(); net.send({ t: "state", s: S }); render(); }
-function archive() { if (!S || !S.id) return; const L = (disk.get("zinuk-history") || []).filter((x) => x.id !== S.id); L.unshift(clone(S)); let k = 40; while (k > 1 && !disk.set("zinuk-history", L.slice(0, k))) k = Math.floor(k / 2); }
+function archive() { if (!S || !S.id) return; Cloud.lesson(S); const L = (disk.get("zinuk-history") || []).filter((x) => x.id !== S.id); L.unshift(clone(S)); let k = 40; while (k > 1 && !disk.set("zinuk-history", L.slice(0, k))) k = Math.floor(k / 2); }
 

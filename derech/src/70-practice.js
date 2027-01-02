@@ -9,7 +9,8 @@ const TYN = { calc: "חישוב", word: "בעיות מילוליות", err: "ל�
 const hwPack = (name, k) => zip([1, k.hw.id, name, k.g, k.hw.at, k.hw.tr || 1, k.hw.L.map((x) => [x.n, x.c, x.ty || "calc", x.mt || 0, x.ex ? 1 : 0]), Object.entries((disk.get("zinuk-hi") || {})[name] || {}).map(([g, v]) => [g, v[0]])]);
 function hwOpen(t) { const a = typeof t === "string" ? unzip(t) : t; if (!Array.isArray(a) || a[0] !== 1) return null; const L = (a[6] || []).filter((x) => N[x[0]] && homeOk(x[0])).map((x) => ({ n: x[0], c: Math.max(1, Math.min(30, +x[1] || 5)), ty: TYN[x[2]] ? x[2] : "calc", mt: x[3] || null, ex: !!x[4] })); return L.length ? { id: String(a[1]), name: clean(a[2], 14), g: GRADES[a[3]] ? a[3] : 5, at: +a[4] || Date.now(), tr: Math.max(1, Math.min(5, +a[5] || 1)), L, hi: a[7] || [] } : null; }
 const baseUrl = () => location.href.split("#")[0].split("?")[0];
-const homeUrl = (name) => { const k = kidOf(name); return `${baseUrl()}#b=${k.id}${Cloud.on() || !k.hw ? "" : "~" + hwPack(name, k)}`; };
+const linkId = () => (Cloud.me() && Cloud.cfg().id !== CLOUD_ID ? "." + Cloud.cfg().id : "");
+const homeUrl = (name) => { const k = kidOf(name); return `${baseUrl()}#b=${k.id}${linkId()}${Cloud.me() || !k.hw ? "" : "~" + hwPack(name, k)}`; }, parUrl = (name) => `${baseUrl()}#h=${kidOf(name).id}${linkId()}`;
 
 /* ---------- המהלך בבית ---------- */
 const hk = (c) => "derech-hw-" + c;
