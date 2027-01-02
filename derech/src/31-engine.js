@@ -16,7 +16,7 @@ function newState(o) {
   return { id: Date.now().toString(36), date: Date.now(), grade: g, name, len: o.len || 50, list: (o.list || DEF[g]).filter((k) => TP[k]), screen: "run", plan: o.meet === false ? [{ k: g >= 7 ? "choose" : "build" }] : [{ k: "meet" }], i: 0, r: {}, m: 0, ov: {}, base: from.base || {}, prev: from.prev || {}, tier: from.tier || {}, cur: curNew(from.cur), miss0: from.miss || {}, todo: (from.todo || []).filter((n) => N[n]), pr: null, mi: {}, how: {}, hi: o.hi || hiFor(name), brk: o.brk || null, mth: { ...from.mth }, re: {}, an: {}, hold: {}, log: [], from: from.date || null, set: { ...from.set }, build: null, t0: Date.now(), paused: null, begun: Date.now(), ended: null, foc: [], nl: [], end: null, solo: !!o.solo, only: !!o.only, ...(o.pl && o.pl.length ? { pl: o.pl, pi: 0, pa: Date.now(), pt: {} } : {}), used: o.used && o.used.length ? o.used : old ? old.plan.filter((x) => x.k === "it").map((x) => qKey(x.q)) : [], meet: Meet.fresh(name, o.solo, g) };
 }
 /* מזהה של שאלה, כדי שלא תחזור. בשאלות השוואה ובשאלות עם ציור המספרים הם בתשובות או בציור */
-const qKey = (q) => [q.q, q.x || "", q.text || "", q.say || ""].join("|") + (q.pic && typeof q.pic === "object" ? JSON.stringify(q.pic) : "") + (q.t === "mc" && !q.x && !q.text && !q.say && !/[0-9A-Za-z]/.test(q.q) && q.o.filter((o) => !HEB.test(o)).length > 1 ? q.o.slice().sort().join("/") : "");
+const qKey = (q) => [q.q, q.x || "", q.text || "", q.say || ""].join("|") + (q.pic && typeof q.pic === "object" ? JSON.stringify(q.pic) : "") + (q.t === "mc" && !q.x && !q.text && !q.say && !/[0-9A-Za-z]/.test(q.q) && q.o.filter((o) => !HEB.test(o)).length > 1 ? q.o.slice().sort().join("/") : q.t === "mc" && !q.x && !q.text && !q.say && !q.tx ? "|" + q.o[0] : "");
 const parseNum = (t) => { let x = String(t == null ? "" : t).replace(/[\s\u200e\u200f\u2066-\u2069]/g, ""); x = /^\d{1,3}(,\d{3})+$/.test(x) ? x.replace(/,/g, "") : x.replace(",", "."); x = x.replace(/^[−–]/, "-"); return /^-?(\d+(\.\d+)?|\.\d+)$/.test(x) ? Number(x) : null; };
 const joinW = (q, v) => v.map((i) => q.w[i]).join(" ");
 function right(q, r) { /* true, false, או null אם אין תשובה */
@@ -108,7 +108,7 @@ const blanks = (p) => p.x.flatMap((x) => [...x.matchAll(/\[([^\]]+)\]/g)].map((m
 const normT = (t) => String(t == null ? "" : t).replace(/[\s\u200e\u200f\u2066-\u2069]/g, "").replace(/[−–]/g, "-").replace(/[·*]/g, "×").toLowerCase();
 const okBlank = (a, v) => { if (v == null || v === "") return false; if (a.includes("|")) return v === a.split("|")[0]; const x = parseNum(a), y = parseNum(v); return x != null && y != null ? Math.abs(x - y) < 1e-9 : normT(a) === normT(v); };
 const okStep = (p, V) => blanks(p).every((a, j) => okBlank(a, (V || [])[j])), fullStep = (p, V) => blanks(p).every((a, j) => String((V || [])[j] ?? "").trim() !== "");
-const cleanB = (b, L) => (Array.isArray(b) ? L.map((p, i) => blanks(p).map((_, j) => String((b[i] || [])[j] ?? "").slice(0, 40))) : null);
+const cleanB = (b, L) => (Array.isArray(b) ? L.map((p, i) => blanks(p).map((_, j) => String((b[i] || [])[j] ?? "").slice(0, 90))) : null);
 function stayNext(s, t, f, m) {
   const X = stayItems(s, f), here = X.filter((x) => x.st.m === m && !x.st.er), H0 = howOf(s); if (here.length >= (H0.c || (oneOf(s) === f ? 40 : STAY))) return null;
   if (H0.g !== "chk") return { n: f, stay: f };
@@ -144,11 +144,13 @@ function pickQ(s, n) {
   const I = D.tm ? D.I.filter((q) => !!q.tm === tm) : D.I, free = I.filter((q) => !seen.has(qKey(q))), fresh = free.filter((q) => !s.used.includes(qKey(q))), rest = I.filter((q) => !last.has(qKey(q)));
   return clone((D.seq ? (a) => a[0] : P)(fresh.length ? fresh : free.length ? free : rest.length ? rest : I));
 }
+/* תרגיל שיש לו שלבים: בשביל דוגמה פתורה, ובשביל פתרון צעד אחרי צעד */
+function pickS(s, n) { let q = pickQ(s, n); for (let i = 0; i < 24 && STP[n] && !stepsOf({ n, q, mt: mthOf(s, n) }); i++) q = pickQ(s, n); return q; }
 /* אותיות או מילים שהמורה סימן שהוא לא ידע, ועדיין לא הצליח בהן אחר כך */
 function missed(s, n) { const M = new Set(s.miss0[n] || []); itemsOf(s, (st) => st.n === n && st.q.L).filter((x) => x.r.done && x.r.miss).forEach((x) => x.st.q.L.forEach((l) => (x.r.miss.includes(l) ? M.add(l) : M.delete(l)))); return [...M]; }
 const known = (s, n) => { const K = new Set(), m = new Set(missed(s, n)); itemsOf(s, (st) => st.n === n && st.q.L).filter((x) => x.r.miss).forEach((x) => x.st.q.L.forEach((l) => !m.has(l) && K.add(l))); return [...K]; };
 function push(s, t, n, x = {}) {
-  const H0 = howOf(s), l = s.plan[s.plan.length - 1]; let q = l && l.er && l.n === n && l.m === s.m ? l.q0 : pickQ(s, n); const st = { k: "it", t, n, m: s.m, q, ...x };
+  const H0 = howOf(s), l = s.plan[s.plan.length - 1]; let q = l && l.er && l.n === n && l.m === s.m ? l.q0 : (["with", "own"].includes(H0.g) && !x.pr && !x.win ? pickS : pickQ)(s, n); const st = { k: "it", t, n, m: s.m, q, ...x };
   if (H0.g !== "chk" && !x.pr && !x.win) {
     const k = itemsOf(s, (y) => y.m === s.m && y.n === n && !y.er).length, ty = H0.ty === "mix" ? ["calc", "word", "err"][k % 3] : H0.ty || "calc";
     /* ביקשו סיפור או ״למצוא את הטעות״, ולא כל תרגיל מתאים לזה: מחפשים אחד שמתאים */
@@ -161,7 +163,7 @@ function pushNext(s, t) {
   if (s.pr) { const p = s.pr, q = status(s, p.n); if (p.left > 0 && q === undefined) { p.left--; return push(s, t, p.n, { pr: 1 }); } s.pr = null; s.todo = s.todo.filter((n) => n !== p.n); if (q !== "ok") s.todo.push(p.n); }
   const x = nx(s, t), he = TP[t].s === "he", W = itemsOf(s, (st) => st.t === t && st.m === s.m && !st.pr), easy = () => [...new Set(itemsOf(s, (st) => famOf(t).has(st.n) && st.q.t !== "aloud").map((y) => y.st.n))].filter((m) => status(s, m) === "ok" && inLevel(s, m)).pop();
   if (x && x.floor && s.cur[t] !== x.floor) { s.cur[t] = x.floor; s.an[x.floor] = s.plan.length; s.log.push({ k: "fall", n: x.floor, i: s.i }); }
-  if (x && x.teach) { s.plan.push({ k: "teach", t, n: x.teach, m: s.m, q: pickQ(s, x.teach), mt: mthOf(s, x.teach) }); return true; }
+  if (x && x.teach) { s.plan.push({ k: "teach", t, n: x.teach, m: s.m, q: pickS(s, x.teach), mt: mthOf(s, x.teach) }); return true; }
   /* שלוש נפילות ברצף: שאלה קלה מאותו נושא */
   if (x && !x.stay && !he && !W.some((y) => y.st.win) && W.length > 3 && W.slice(-3).every((y) => y.r.done && FAIL(verdict(y.st, y.r))) && easy()) return push(s, t, easy(), { win: true });
   if (x) return push(s, t, x.n, { stay: x.stay, ext: x.ext });
@@ -206,7 +208,7 @@ function follow(s) { /* מה הצעד הבא */
   else if (st.k === "break" || st.k === "sheet") { if (st.back) on(st.back.t); else menu(); }
   else if (st.k === "pick" || st.k === "choose") begin(s, rec(s).v);
 }
-function begin(s, v) { if (!v || !TP[v.t]) { s.plan.push({ k: "choose" }); return; } s.m = s.plan.length; s.pr = null; let n = v.n && N[v.n] && famOf(v.t).has(v.n) ? v.n : null; if (!n && v.how && v.how.g !== "chk") n = targetOf(s, v.t); if (v.how) { s.how[s.m] = { g: v.how.g === "show" ? "with" : v.how.g, ty: v.how.ty || "calc", c: v.how.c || null }; if (v.mt && MTH[n || ""]) s.mth[n] = v.mt; } s.mi[s.m] = n; if (n && TP[v.t].s !== "he") { s.cur[v.t] = n; s.an[n] = s.plan.length; delete s.hold[n]; } if (v.how && v.how.g === "show" && n) { s.plan.push({ k: "teach", t: v.t, n, m: s.m, q: pickQ(s, n), mt: mthOf(s, n) }); return; } if (!pushNext(s, v.t)) s.plan.push({ k: "end", t: v.t, cut: true }); }
+function begin(s, v) { if (!v || !TP[v.t]) { s.plan.push({ k: "choose" }); return; } s.m = s.plan.length; s.pr = null; let n = v.n && N[v.n] && famOf(v.t).has(v.n) ? v.n : null; if (!n && v.how && v.how.g !== "chk") n = targetOf(s, v.t); if (v.how) { s.how[s.m] = { g: v.how.g === "show" ? "with" : v.how.g, ty: v.how.ty || "calc", c: v.how.c || null }; if (v.mt && MTH[n || ""]) s.mth[n] = v.mt; } s.mi[s.m] = n; if (n && TP[v.t].s !== "he") { s.cur[v.t] = n; s.an[n] = s.plan.length; delete s.hold[n]; } if (v.how && v.how.g === "show" && n) { s.plan.push({ k: "teach", t: v.t, n, m: s.m, q: pickS(s, n), mt: mthOf(s, n) }); return; } if (!pushNext(s, v.t)) s.plan.push({ k: "end", t: v.t, cut: true }); }
 function stamp(s) { const r = rec(s); if (s.t0 != null) { r.ms = (r.ms || 0) + Math.max(0, (s.paused || Date.now()) - s.t0); if (s.paused) r.rest = (r.rest || 0) + (Date.now() - s.paused); } s.t0 = Date.now(); s.paused = null; }
 const nowMs = (s) => (rec(s).ms || 0) + Math.max(0, (s.paused || Date.now()) - s.t0);
 function enter(s) { const st = s.plan[s.i]; if (st && st.k === "break") rec(s).until = Date.now() + (st.ms || s.brk || BREAK_MS); }
@@ -276,7 +278,7 @@ function reduce0(s, role, a) {
     /* מחליפים צורת עבודה באמצע. שאלה שעוד לא התחילו לענות עליה מתחלפת מיד */
     case "how": { if (!run || !["it", "teach"].includes(st.k) || !st.t) return; const n = st.stay || st.n; s.how[s.m] = { ...howOf(s), ...a.how }; if (a.mt && MTH[n]) s.mth[n] = a.mt; if (howOf(s).g !== "chk") { s.mi[s.m] = n; if (TP[st.t].s !== "he") { s.cur[st.t] = n; if (s.an[n] == null) s.an[n] = s.i; } } if (a.go || st.k === "teach") { if (st.k === "teach") { s.an[st.n] = s.i + 1; (s.tb = s.tb || {})[st.n] = s.i + 1; s.log.push({ k: "teach", n: st.n, i: s.i }); } else if (!r.done) r.skip = r.done = true; advance(s); } else if (!(r.b || []).flat().some(Boolean) && !(r.sv || []).length) { delete r.b; swap(s, st, r); } return; }
     /* מסבירים את התרגיל הזה בדיוק, או תרגיל חדש מאותו נושא */
-    case "explain": { if (!run || !["it", "teach"].includes(st.k) || !st.t) return; const n = st.n, q1 = a.fresh ? pickQ(s, n) : st.q0 || st.q; if (!STP[n]) return; jump(s, st, r); if (howOf(s).g === "chk") { s.how[s.m] = { g: "with", ty: "calc", c: null }; s.mi[s.m] = n; s.cur[st.t] = n; if (s.an[n] == null) s.an[n] = s.i; } s.plan.push({ k: "teach", t: st.t, n, m: s.m, q: q1, mt: mthOf(s, n) }); s.i++; enter(s); return; }
+    case "explain": { if (!run || !["it", "teach"].includes(st.k) || !st.t) return; const n = st.n, q1 = a.fresh || !stepsOf({ ...st, q: st.q0 || st.q, er: 0 }) ? pickS(s, n) : st.q0 || st.q; if (!STP[n]) return; jump(s, st, r); if (howOf(s).g === "chk") { s.how[s.m] = { g: "with", ty: "calc", c: null }; s.mi[s.m] = n; s.cur[st.t] = n; if (s.an[n] == null) s.an[n] = s.i; } s.plan.push({ k: "teach", t: st.t, n, m: s.m, q: q1, mt: mthOf(s, n) }); s.i++; enter(s); return; }
     case "shw": if (at && st.k === "teach") { r.sh = Math.max(0, (r.sh || 0) - 1); r.yy = (r.yy || []).slice(0, r.sh); } return;
     case "refix": if (at && st.g === "own" && r.done) { r.done = false; r.tries = (r.tries || 0) + 1; r.mk = r.bk; } return;
     case "taught": if (at && st.k === "teach") { s.an[st.n] = s.i + 1; (s.tb = s.tb || {})[st.n] = s.i + 1; s.log.push({ k: "teach", n: st.n, i: s.i }); advance(s); } return;

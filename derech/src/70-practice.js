@@ -30,7 +30,7 @@ function hPush(s, k, o = {}) {
 /* הצעד הבא. s.plan[s.i] הסתיים */
 function hFollow(s) {
   const st = s.plan[s.i], r = s.r[s.i] || {}, H = s.home; s.plan.length = s.i + 1;
-  const startT = (k) => { if (k >= H.L.length) { s.plan.push({ k: "hend" }); return; } const x = H.L[k]; if (x.ex && STP[x.n]) { s.m = s.plan.length; if (x.mt && MTH[x.n]) s.mth[x.n] = x.mt; s.plan.push({ k: "teach", t: topicOf(x.n), n: x.n, m: s.m, h: k, q: pickQ(s, x.n), mt: mthOf(s, x.n) }); } else hPush(s, k); };
+  const startT = (k) => { if (k >= H.L.length) { s.plan.push({ k: "hend" }); return; } const x = H.L[k]; if (x.ex && STP[x.n]) { s.m = s.plan.length; if (x.mt && MTH[x.n]) s.mth[x.n] = x.mt; s.plan.push({ k: "teach", t: topicOf(x.n), n: x.n, m: s.m, h: k, q: pickS(s, x.n), mt: mthOf(s, x.n) }); } else hPush(s, k); };
   if (st.k === "hi") return startT(0); if (st.k === "break") { s.plan.push({ k: "hend" }); return; } if (st.k === "hend") { s.plan.push({ k: "break", ms: 120000 }); return; } if (st.k === "teach") return hPush(s, st.h);
   const k = st.h, bad = hBad(st, r); if (st.er && !bad) return hPush(s, k);
   /* לא הצליח גם אחרי רמז: תרגיל דומה, צעד אחרי צעד. אם גם זה קשה, זה מסומן למורה */
@@ -85,7 +85,7 @@ function vHome1() {
   if (st.k === "hi") return vHi(); if (st.k === "break") return arcSync({ i: S.i, left: Math.max(0, (r.until || 0) - Date.now()) });
   if (st.k === "hend") return vHend();
   if (st.k === "teach") { const L = stepsOf(st), n = r.sh || 0; return h("main.one", {}, hBar(st), h("h1", {}, "דוגמה פתורה"), kidQ(st, r, false), n < L.length ? btn(n ? "השלב הבא" : "להראות את השלב הראשון", () => act({ type: "open", i: S.i, alone: true })) : hNext("הבנתי, עכשיו אני")); }
-  const q = st.q, T = readBox(q), body = [st.sim && !r.done && h("p.lead", {}, "תרגיל דומה. הפעם צעד אחרי צעד, ואפשר לבקש רמז."), r.dk || r.sol ? [h("section.exq", {}, qBody(q), cmpLine(q))] : kidQ(st, r, false), !r.done && r.no && st.g !== "with" && !st.g && h("div.fb.alm", { role: "status" }, h("b", {}, "עוד לא. "), rich(st.er ? (N[st.n].s === "ma" ? "בודקים את החישוב בעצמכם, ואז משווים." : "קוראים את המשפט עוד פעם, מילה מילה.") : N[st.n].hint || "קוראים שוב את השאלה, לאט.")), r.done && hFeed(st, r),
+  const q = st.q, T = readBox(q), body = [st.sim && !r.done && h("p.lead", {}, "תרגיל דומה. הפעם צעד אחרי צעד, ואפשר לבקש רמז."), r.dk || r.sol ? [h("section.exq", {}, qBody(q), cmpLine(q), oList(st))] : kidQ(st, r, false), !r.done && r.no && st.g !== "with" && !st.g && h("div.fb.alm", { role: "status" }, h("b", {}, "עוד לא. "), rich(st.er ? (N[st.n].s === "ma" ? "בודקים את החישוב בעצמכם, ואז משווים." : "קוראים את המשפט עוד פעם, מילה מילה.") : N[st.n].hint || "קוראים שוב את השאלה, לאט.")), r.done && hFeed(st, r),
     !r.done && st.g === "own" && btn("להראות לי איך פותרים", () => act({ type: "dk", i: S.i }), "link"), !r.done && !st.g && q.t !== "write" && btn("להראות לי את התשובה", () => act({ type: "dk", i: S.i }), "link")];
   return T && q.tx ? h("main.wide2", {}, hBar(st), h("div.split", {}, h("div", {}, T), h("div.side", {}, body))) : h("main.one", {}, hBar(st), T, body);
 }

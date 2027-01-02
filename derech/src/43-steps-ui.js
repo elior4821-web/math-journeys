@@ -40,7 +40,7 @@ function cellAsk(st, r, i, k, a, o) {
   const inp = h("input.bx", { id, inputmode: num0 ? "decimal" : "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", maxlength: 24, dir: HEB.test(a) ? "rtl" : "ltr", style: `width:${Math.max(2, a.length) + 2.2}ch`, "aria-label": `שלב ${i + 1}, משבצת ${k + 1}`, "data-k": local.i, value: v, oninput: (e) => { setCell(i, k, e.target.value); const no = r.no; later(() => ({ b: local.b }), 90); if (no) { send("draft", { b: local.b }); render(); } else stepBtn(st); }, onkeydown: (e) => { if (e.key !== "Enter") return; e.preventDefault(); const E = [...document.querySelectorAll("input.bx")], n = E.slice(E.indexOf(e.target) + 1).find((z) => !z.value); if (n) n.focus(); else { const b = $("#sub"); if (b && !b.disabled) b.click(); } } });
   return neg && matchMedia("(pointer:coarse)").matches ? h("span.ng", {}, inp, kbBtn(id)) : inp;
 }
-const setCell = (i, k, v) => { const L = local; L.b = L.b || []; L.b[i] = (L.b[i] || []).slice(); L.b[i][k] = String(v).slice(0, 40); };
+const setCell = (i, k, v) => { const L = local; L.b = L.b || []; L.b[i] = (L.b[i] || []).slice(); L.b[i][k] = String(v).slice(0, 90); };
 const canSub = (st) => { const L = stepsOf(st), r = S.r[S.i] || {}, b = local.b || []; return st.g === "own" ? L.every((p, i) => fullStep(p, b[i])) : fullStep(L[r.at || 0], b[r.at || 0]); };
 const stepBtn = (st) => { const b = $("#sub"); if (b) b.disabled = !canSub(st); };
 const alone = () => link !== "on";

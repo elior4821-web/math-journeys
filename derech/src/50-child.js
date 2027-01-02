@@ -18,8 +18,8 @@ function answer(st, r, look) {
   }
   if (q.t === "order") {
     const seq = L.seq, put = (s2) => { local.seq = s2; later(() => ({ seq: local.seq })); render(); };
-    return [h("div.line", { dir: "ltr", "aria-label": "המשפט" }, seq.length ? seq.map((w, j) => h("button.tile.up", { type: "button", disabled: off, onclick: () => put(seq.filter((_, x) => x !== j)) }, q.w[w])) : h("span.note", { dir: "rtl" }, look ? "עוד לא התחיל" : q.ld ? "לוחצים על האותיות לפי הסדר" : "לוחצים על המילים לפי הסדר")),
-      !r.done && h("div.bank", { dir: "ltr" }, st.ord.map((w) => h("button.tile", { type: "button", disabled: off || seq.includes(w), "aria-pressed": String(seq.includes(w)), onclick: () => put([...local.seq, w]) }, q.w[w]))), !off && nextBtn(seq.length !== q.w.length, () => ({ seq: local.seq }))];
+    const od0 = q.w.some((w) => HEB.test(w)) ? "rtl" : "ltr"; return [h("div.line", { dir: od0, "aria-label": "המשפט" }, seq.length ? seq.map((w, j) => h("button.tile.up", { type: "button", disabled: off, onclick: () => put(seq.filter((_, x) => x !== j)) }, q.w[w])) : h("span.note", { dir: "rtl" }, look ? "עוד לא התחיל" : q.ld && !q.lw ? "לוחצים על האותיות לפי הסדר" : "לוחצים על המילים לפי הסדר")),
+      !r.done && h("div.bank", { dir: od0 }, st.ord.map((w) => h("button.tile", { type: "button", disabled: off || seq.includes(w), "aria-pressed": String(seq.includes(w)), onclick: () => put([...local.seq, w]) }, q.w[w]))), !off && nextBtn(seq.length !== q.w.length, () => ({ seq: local.seq }))];
   }
   return null;
 }
@@ -42,9 +42,11 @@ const vExample = (st) => stepsOf(st) ? h("main.one", {}, h("h1", {}, "דוגמה
 /* בשאלות השוואה המספרים נמצאים רק בתשובות. כשפותרים בשלבים מראים אותם ליד השאלה, בסדר שלא מגלה את התשובה */
 const cmpLine = (q) => { if (q.t !== "mc" || q.x || q.pic) return null; const O = q.o.filter((o) => !HEB.test(o)); return O.length > 1 && O.length >= q.o.length - 1 ? h("p.big", {}, expr((O.length === 2 ? (swp(q) ? [O[1], O[0]] : O) : O.map((o) => [hashT(o + q.q), o]).sort((a, b) => a[0] - b[0]).map((x) => x[1])).join("  ,  "))) : null; };
 /* השאלה עצמה, בדיוק כמו שהילד רואה. look = המורה צופה */
+/* בלשון, כשאין משפט בשאלה, השלבים מדברים על המילים עצמן. לכן מציגים אותן גם בדוגמה הפתורה */
+const oList = (st) => { const q = st.q, W = N[st.n].s !== "la" || q.tx || (q.x && (st.n !== "lspell" || q.gz)) ? null : q.t === "mc" ? q.o : q.t === "order" ? q.w : null; return W && h("ul.olist", {}, optOrd(W).map((w) => h("li", {}, w))); };
 function kidQ(st, r, look) {
-  const q = st.q; if (st.k === "teach" && stepsOf(st)) return [h("section.exq", {}, qBody(q), cmpLine(q)), showSteps(st, r)];
-  if (st.g && stepsOf(st)) return [h("section.exq", {}, qBody(q), cmpLine(q)), st.g === "with" ? withSteps(st, r, look) : ownSteps(st, r, look)];
+  const q = st.q; if (st.k === "teach" && stepsOf(st)) return [h("section.exq", {}, qBody(q), cmpLine(q), oList(st)), showSteps(st, r)];
+  if (st.g && stepsOf(st)) return [h("section.exq", {}, qBody(q), cmpLine(q), oList(st)), st.g === "with" ? withSteps(st, r, look) : ownSteps(st, r, look)];
   return [qBody(q), answer(st, r, look)];
 }
 const cntOf = (s) => { const H0 = howOf(s), st = s.plan[s.i]; if (H0.g === "chk" || !st || st.k !== "it" || st.pr || st.win) return null; const k = itemsOf(s, (y) => y.m === s.m && y.n === st.n && !y.er).filter((x) => x.i <= s.i).length + (st.er ? 1 : 0); return { k, c: H0.c }; };
