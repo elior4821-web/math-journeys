@@ -2,7 +2,8 @@
 const GT = { chk: ["לבדוק מה הוא יודע", "שאלות מכמה רמות של הנושא, בלי עזרה"], show: ["להסביר עם דוגמה פתורה", "השלבים נפתחים אצלו אחד אחד, כשאתה לוחץ"], with: ["לפתור ביחד", "הוא ממלא שלב, אתם מדברים עליו, ואתה פותח את הבא"], own: ["הוא פותר לבד, עם משבצת לכל שלב", "רואים בדיוק באיזה שלב הוא נופל"], ask: ["הוא פותר לבד, רק תשובה", "תרגול רגיל"] };
 const GTR = { chk: ["לבדוק מה הוא יודע", "קטע שלם עם כל השאלות, בלי עזרה"], show: ["להסביר עם שאלה פתורה", "השלבים נפתחים אצלו אחד אחד, והמשפט שעוזר מסומן בקטע"], with: ["לענות ביחד", "הוא ממלא שלב, אתם מדברים עליו, ואתה פותח את הבא"], own: ["הוא עונה לבד, עם משבצת לכל שלב", "רואים אם נפל בסוג השאלה, במציאת המשפט או בתשובה"], ask: ["הוא עונה לבד, רק תשובה", "שאלות רגילות על הקטע"] };
 const GTW = { show: ["להראות כתיבה לדוגמה", "הטקסט נבנה אצלו חלק אחרי חלק, כשאתה לוחץ"], ask: ["הוא כותב", "עם שאלות לתכנון, מילים שעוזרות ורשימת בדיקה"] };
-const gtOf = (n) => (isWr(n) ? GTW : N[n] && N[n].sets ? GTR : GT);
+const GTS = { ...GTR, chk: [GTR.chk[0], "קטעים קצרים, ושאלה אחת על כל קטע"], ask: [GTR.ask[0], "קטע קצר ושאלה אחת בכל פעם"] };
+const gtOf = (n) => (isWr(n) ? GTW : N[n] && N[n].sets ? GTR : rdT(n) ? GTS : GT);
 const TY = { calc: "תרגיל", word: "סיפור", err: "למצוא את הטעות", mix: "מהכול" };
 /* המסך של הילד: אותם רכיבים, אותו סדר, ומה שהוא כותב מופיע תוך שבריר שנייה */
 let kidLive = { at: 0, hid: 0, y: 0 };
@@ -28,12 +29,12 @@ const setHow = (how, go) => () => { sheet = null; tact({ type: "how", how, go })
 /* שורה אחת: איך עובדים עכשיו, ואפשר לשנות */
 function howLine(st) {
   const H0 = howOf(S), c = cntOf(S), n = st.stay || st.n; if (!hasSt(n)) return null;
-  return h("div.howl", {}, h("span", {}, st.k === "teach" ? exName(st) : (gtOf(n)[H0.g] || gtOf(n).ask)[0], H0.g !== "chk" && H0.ty && H0.ty !== "calc" && `, ${TY[H0.ty]}`, c && !isWr(n) && (c.c ? `, ${N[n].sets ? "שאלה" : "תרגיל"} ${c.k} מתוך ${c.c}` : `, ${N[n].sets ? "שאלה" : "תרגיל"} ${c.k}`), MTH[n] && `, ${MTH[n].o.find((x) => x[0] === mthOf(S, n))[1]}`), btn("לשנות", () => { openHow(st.t, n, true); }, "chip"));
+  return h("div.howl", {}, h("span", {}, st.k === "teach" ? exName(st) : (gtOf(n)[H0.g] || gtOf(n).ask)[0], H0.g !== "chk" && H0.ty && H0.ty !== "calc" && `, ${TY[H0.ty]}`, c && !isWr(n) && (c.c ? `, ${rdT(n) ? "שאלה" : "תרגיל"} ${c.k} מתוך ${c.c}` : `, ${rdT(n) ? "שאלה" : "תרגיל"} ${c.k}`), MTH[n] && `, ${MTH[n].o.find((x) => x[0] === mthOf(S, n))[1]}`), btn("לשנות", () => { openHow(st.t, n, true); }, "chip"));
 }
 /* הדוגמה הפתורה */
 function teachPanel(st, r) {
   const L = stepsOf(st), n = r.sh || 0, all = n >= L.length, nx0 = L[n], cur = L[n - 1];
-  const rd = N[st.n].sets, wr = isWr(st.n); return [h("h1", {}, n ? `${exName(st)}: שלב ${n} מתוך ${L.length}` : exName(st)), h("p.where", {}, h("b", {}, N[st.n].t), h("small", {}, ` כיתה ${N[st.n].g}`)), howLine(st), mirror(st, r),
+  const rd = rdT(st.n), wr = isWr(st.n); return [h("h1", {}, n ? `${exName(st)}: שלב ${n} מתוך ${L.length}` : exName(st)), h("p.where", {}, h("b", {}, N[st.n].t), h("small", {}, ` כיתה ${N[st.n].g}`)), howLine(st), mirror(st, r),
     cur && whyBox(cur, (r.yy || [])[n - 1], n - 1),
     nx0 && h("p.nexts", {}, h("span.note", {}, n ? "השלב הבא: " : "השלב הראשון: "), rich(nx0.d)),
     !all ? btn(n ? "לפתוח את השלב הבא" : "לפתוח את השלב הראשון", () => tact({ type: "open", i: S.i }), "primary") : wr ? h("div.judge", {}, btn("עכשיו הוא כותב", setHow({ g: "ask", c: 1 }, true), "primary yes"), (N[st.n].exq || []).length > 1 && btn("עוד דוגמה", () => tact({ type: "explain", fresh: true }), "second")) : h("div.judge", {}, btn(rd ? "עכשיו עונים ביחד על השאלה הבאה" : "עכשיו פותרים ביחד תרגיל דומה", setHow({ g: "with" }, true), "primary yes"), btn(rd ? "הוא עונה לבד, עם משבצת לכל שלב" : "הוא פותר לבד, עם משבצת לכל שלב", setHow({ g: "own" }, true), "second"), btn(rd ? "הוא עונה לבד, רק תשובה" : "הוא פותר לבד, רק תשובה", setHow({ g: "ask" }, true), "second"), btn(rd ? "עוד שאלה פתורה" : "עוד דוגמה פתורה", () => tact({ type: "explain", fresh: true }), "second")),
@@ -41,7 +42,7 @@ function teachPanel(st, r) {
 }
 /* פותרים ביחד */
 function withPanel(st, r) {
-  const rd = N[st.n].sets, L = stepsOf(st), k = r.at || 0, p = L[k], ok = (r.sv || [])[k], last = k === L.length - 1, hn = (r.hn || [])[k], J = (g) => () => { if (g !== "with") tact({ type: "how", how: { g } }); tact({ type: "judge", i: S.i, v: "" }); };
+  const rd = rdT(st.n), L = stepsOf(st), k = r.at || 0, p = L[k], ok = (r.sv || [])[k], last = k === L.length - 1, hn = (r.hn || [])[k], J = (g) => () => { if (g !== "with") tact({ type: "how", how: { g } }); tact({ type: "judge", i: S.i, v: "" }); };
   return [howLine(st), h("h1.h1s", {}, r.done ? (rd ? "סיימתם את השאלה" : "סיימתם את התרגיל") : `שלב ${k + 1} מתוך ${L.length}`), mirror(st, r),
     ok || !blanks(p).length ? [whyBox(p, (r.yy || [])[k], k), !r.done && !last && h("p.nexts", {}, h("span.note", {}, "השלב הבא: "), rich(L[k + 1].d)), !r.done && btn(last ? (rd ? "סיימנו את השאלה" : "סיימנו את התרגיל") : "לפתוח את השלב הבא", () => tact({ type: "open", i: S.i }), "primary")]
       : [h("p.keyl", {}, "בשלב הזה: ", ansOf(p).map((a, j) => [j > 0 && " , ", lat(a)])), h("div.flags", {}, btn(hn ? "הרמז מוצג אצלו" : rd ? (p.mk ? "לתת לו רמז (הפסקה וההסבר)" : "לתת לו רמז (ההסבר)") : "לתת לו רמז (הציור וההסבר)", () => tact({ type: "hint", i: S.i, k }), "chip", { "aria-pressed": String(!!hn) }), btn("להראות לו את השלב", () => tact({ type: "reveal", i: S.i }), "chip")), p.y && h("p.note", {}, h("b", {}, "למה: "), rich(p.y))],
@@ -49,7 +50,7 @@ function withPanel(st, r) {
 }
 /* לבד, עם משבצות */
 function ownPanel(st, r) {
-  const rd = N[st.n].sets, nxT = rd ? "לשאלה הבאה" : "לתרגיל הבא", thT = rd ? "להסביר לו את השאלה הזאת בשלבים" : "להסביר לו את התרגיל הזה בשלבים", L = stepsOf(st), judge = (v) => () => tact({ type: "judge", i: S.i, v }), b = r.bad, okAll = r.okb && b < 0;
+  const rd = rdT(st.n), nxT = rd ? "לשאלה הבאה" : "לתרגיל הבא", thT = rd ? "להסביר לו את השאלה הזאת בשלבים" : "להסביר לו את התרגיל הזה בשלבים", L = stepsOf(st), judge = (v) => () => tact({ type: "judge", i: S.i, v }), b = r.bad, okAll = r.okb && b < 0;
   return [howLine(st), mirror(st, r), ansRow(L),
     !r.done ? h("div.flags", {}, h("span.note", {}, "רמז לשלב:"), L.map((p, i) => blanks(p).length > 0 && btn(String(i + 1), () => tact({ type: "hint", i: S.i, k: i }), "chip", { "aria-pressed": String(!!(r.hn || [])[i]), "aria-label": `רמז לשלב ${i + 1}` })))
       : r.dk ? [h("p.res.no", { role: "status" }, "לחץ ״לא יודע איך להמשיך״."), h("div.judge", {}, btn(thT, () => tact({ type: "explain" }), "primary"), btn(nxT, judge(""), "second"))]

@@ -3099,11 +3099,12 @@ const wCnt = (t) => (String(t || "").match(/[א-תa-zA-Z0-9][^\s]*/g) || []).len
 const FXW = { det: ["להוסיף פרטים", "להוסיף פרטים: מה ראו, מה שמעו, מה הרגישו."], why: ["להסביר למה", "להסביר למה, או להביא דוגמה."], con: ["לחבר בין המשפטים", "לחבר בין המשפטים, עם מילים כמו ״אבל״, ״לכן״ ו״אחר כך״."], end: ["לכתוב סוף", "לכתוב משפט שסוגר את הטקסט."], sp: ["לתקן כתיב ופיסוק", "לקרוא שוב לאט, ולתקן כתיב, נקודות ופסיקים."] };
 /* ---------- קוראים קטע שלם באנגלית, שלב אחרי שלב ----------
    מבינים את השאלה, מוצאים את המשפט שעוזר, ובוחרים תשובה. מילים קשות: לוחצים ורואים תרגום */
-const GLS = {}, EQ = {}, enTx = (tx) => !!ETX[tx];
+const GLS = {}, EQ = {}, ENT = new Set(Object.keys(ETX)), enTx = (tx) => ENT.has(tx);
+const glAdd = (tx, w) => { GLS[tx] = w.split(/,\s*(?=[A-Za-z%0-9][^=]*=)/).map((x) => x.trim().split("=")).sort((a, b) => b[0].length - a[0].length); };
 const EWK = { info: "עונה לפי מילה אחת שהוא מכיר, בלי לחזור לקטע.", infer: "מחפש תשובה שכתובה מילה במילה, ולא מחבר בין הרמזים.", word: "מתרגם כל מילה לבד, בלי לקרוא את מה שמסביב.", main: "בוחר פרט אחד מהקטע, ולא את מה שמשותף לכולו.", claim: "מבלבל בין מה שקרה לבין מה שחושבים." };
 for (const [tx, E] of Object.entries(ETX)) {
   TX[tx] = [...(E.h ? [{ h: E.h }] : []), ...E.p];
-  GLS[tx] = E.w.split(/,\s*(?=[A-Za-z%0-9][^=]*=)/).map((x) => x.trim().split("=")).sort((a, b) => b[0].length - a[0].length);
+  glAdd(tx, E.w);
   RX[tx] = { t: E.t, g: E.g, q: [] };
   E.q.forEach(([tag, q, , ev, he, br, qh], i) => { const k = tx + "|" + q; RXQ[k] = [tag, ev, br]; EQ[k] = { he, qh, M: (EOT[tx] || [])[i] || null }; });
 }
@@ -3130,11 +3131,12 @@ const KE = {
   info: ["פרט שכתוב בקטע", "את התשובה אפשר לקרוא בקטע. חושבים איך אומרים באנגלית את המילים מהשאלה, ומחפשים אותן."],
   infer: ["משהו שלא כתוב, ומבינים מרמז", "את התשובה לא נמצא כתובה מילה במילה. מחפשים רמז, ושואלים מה הוא אומר לנו."],
   word: ["מה מילה או ביטוי אומרים כאן", "המילים שמסביב מגלות מה הביטוי אומר, גם בלי מילון."],
-  main: ["על מה הקטע כולו", "פרט אחד לא מספיק. בודקים מה משותף לכל הפסקאות."]
+  main: ["על מה הקטע כולו", "פרט אחד לא מספיק. בודקים מה משותף לכל הפסקאות."],
+  claim: ["מה מישהו חושב, או מה המסקנה", "מחפשים משפט שאומר דעה או מסקנה, ולא רק מה קרה."]
 };
 function enSteps(q) {
   const X = rxOf(q); if (!X) return null; const [tag, ev, br] = X, E = EQ[q.tx + "|" + q.q], L = [];
-  if (HEB.test(q.q)) { const K = KE[tag] || KE.info; L.push(sx("מבינים מה השאלה מבקשת", `[${[K[0], tag === "info" ? KE.infer[0] : KE.info[0], RKO].join("|")}]`, K[1])); }
+  if (HEB.test(q.q)) { const K = KE[tag] || KE.info; L.push(sx("מבינים מה השאלה מבקשת", `[${[K[0], tag === "info" ? KE.infer[0] : KE.info[0], RKO].join("|")}]`, `ככה יודעים איך לחפש. ${K[1]}`, null, RZ[1])); }
   else { const S0 = ETX[q.tx].q.filter((x) => x[1] !== q.q).map((x) => x[6]); L.push(sx("השאלה באנגלית. מה שואלים בה?", `[${[E.qh, ...shuffle(S0).slice(0, 2)].map((t) => t.replace(/[{}]/g, "")).join("|")}]`, `כשמבינים את השאלה, יודעים מה לחפש בקטע. ${whLine(q.q)}`, null, ["כי ככה לא צריך לקרוא את הקטע", "כי התשובה תמיד מתחילה באותה מילה"])); }
   if (!ev) { const G = RX[q.tx].g, i = R(0, G.length - 1); L.push(sx(`אומרים בעברית, בכמה מילים, על מה כל פסקה. על מה פסקה ${i + 1}?`, `[${[G[i], ...shuffle(G.filter((_, j) => j !== i)).slice(0, 2)].join("|")}]`, `${G.map((g, j) => `${j + 1}. ${g}.`).join(" ")} ככה רואים מה חוזר בכולן.`)); }
   else {
@@ -3164,11 +3166,76 @@ function glPut(s, tx, w, T) { if (!GLS[tx] || !GLS[tx].some((x) => x[0] === w)) 
 const glKid = (s) => Object.entries((s && s.gl) || {}).map(([tx, G]) => [tx, Object.entries(G).filter(([w, v]) => Math.abs(v) === 1 && (GLS[tx] || []).some((x) => x[0] === w)).map(([w]) => [w, GLS[tx].find((x) => x[0] === w)[1]])]).filter((x) => x[1].length);
 /* למורה: על מה כל פסקה, והמילים הקשות. הילד לא רואה את זה */
 let gistO = false;
-const gistBox = (tx) => (enTx(tx) ? h("details", { open: gistO ? true : null, ontoggle: (e) => { gistO = e.target.open; } }, h("summary", {}, "הקטע בקיצור, בעברית"), h("ol.gist", {}, RX[tx].g.map((t) => h("li", {}, t))), h("p.note", {}, "מילים קשות: ", GLS[tx].slice().sort((a, b) => a[0].toLowerCase().localeCompare(b[0].toLowerCase())).map(([w, he], i) => [i > 0 && ", ", h("bdi", { dir: "ltr" }, w), ` ${he}`]), ".")) : null);
+const gistBox = (tx) => (ETX[tx] ? h("details", { open: gistO ? true : null, ontoggle: (e) => { gistO = e.target.open; } }, h("summary", {}, "הקטע בקיצור, בעברית"), h("ol.gist", {}, RX[tx].g.map((t) => h("li", {}, t))), h("p.note", {}, "מילים קשות: ", GLS[tx].slice().sort((a, b) => a[0].toLowerCase().localeCompare(b[0].toLowerCase())).map(([w, he], i) => [i > 0 && ", ", h("bdi", { dir: "ltr" }, w), ` ${he}`]), ".")) : null);
 /* מילים שהילד בדק: שורה לדוח */
 const glLine = (s) => glKid(s).map(([tx, W]) => `מילים שבדק בקטע ״${txName(tx)}״: ${W.map(([w, he]) => `${w} (${he})`).join(", ")}.`);
 /* כמה שאלות נשארו בקטע הנוכחי */
 const leftTx = (s, n) => { if (!N[n].all || s.set[n] == null) return 0; const was = new Set([...itemsOf(s, (x) => x.n === n).filter((x) => x.r.done).map((x) => qKey(x.st.q)), ...taughtQ(s, n), ...((s.sk || {})[n] || [])]); return N[n].sets[s.set[n]].filter((q) => !was.has(qKey(q))).length; };
+/* ---------- הקטעים הקצרים באנגלית: אותו הסבר בשלבים, סימון המשפט בקטע, ותרגום למילים ----------
+   לכל קטע, לפי הסדר: [סוג, מקום המשפט שעוזר, התרגום שלו, איך מגיעים ממנו לתשובה, שני משפטים אחרים, מילים] */
+const ESX = {
+  s2: [["info", 2, "אחותו הולכת ברגל כי אין לה אופניים.", "אחרי {because} כתובה הסיבה: {she doesn't have a bike}.", [0, 1], "rides=רוכב, walks=הולכת ברגל"],
+    ["info", 1, "אין לחם בבית, אז היא מכינה סלט עם עגבניות וגבינה.", "אחרי {so} כתוב מה היא עושה: {makes a salad}.", [0], "hungry=רעבה, bread=לחם, so=אז"],
+    ["info", 1, "הוא אוכל ארוחת בוקר, ואז הוא מאכיל את החתול שלו.", "{and then} זה ״ואז״. מה שכתוב אחריו קורה אחרי הארוחה.", [0, 2], "gets up=קם, and then=ואז, feeds=מאכיל"],
+    ["infer", 2, "היא משחקת במשחק מחשב עם אחיה.", "היא רצתה לשחות, אבל הבריכה סגורה. המשפט האחרון אומר מה היא עושה במקום זה.", [0, 1], "pool=בריכה, closed=סגורה"],
+    ["info", 1, "עדי לא יכול לשחק כי הרגל שלו כואבת.", "אחרי {because} כתובה הסיבה: {his leg hurts}.", [0, 2], "team=קבוצה, hurts=כואבת, watches=צופה"],
+    ["info", 2, "אחיה עוזר לה בשבת.", "{on Saturday} זה בשבת. בכל בוקר מיה משקה לבד.", [0, 1], "waters=משקה, every morning=כל בוקר, helps=עוזר"],
+    ["info", 2, "הוא עומד מתחת לעץ גדול.", "{under} זה מתחת, ו-{tree} זה עץ.", [0, 1], "late=מאחר, umbrella=מטרייה, stands=עומד"],
+    ["infer", 1, "הוא חולה, והגרון שלו כואב.", "המשפט הזה מסביר את המשפט שלפניו: למה היום הוא אוכל מרק.", [0], "soup=מרק, sick=חולה, throat=גרון, hurts=כואב"]],
+  s3: [["info", 3, "הם נוסעים לים עם המשפחה של אדם, ושוחים כל הבוקר.", "המשפט שלפני אומר מה הם לא עושים בשבת. כאן כתוב מה הם כן עושים.", [0, 1], "beach=חוף הים, all morning=כל הבוקר"],
+    ["info", 3, "החנות סגורה, אז היא מבקשת מהשכנה שלה.", "{so} אומר מה עושים בגלל זה: היא מבקשת חלב מהשכנה.", [0, 1], "is baking=אופה, flour=קמח, needs=צריכה, closed=סגורה, neighbor=שכנה"],
+    ["info", 3, "בשבוע שעבר ארנב אכל חלק מהן, אז עכשיו אנחנו בונים גדר קטנה.", "מה שלפני {so} הוא הסיבה: הארנב אכל את העגבניות.", [0, 1], "grows=מגדלת, different=אחר, rabbit=ארנב, building=בונים, fence=גדר"],
+    ["infer", 1, "הוא עולה 80 שקלים, ויש לו רק 50.", "הוא קיבל עוד 20, אז יש לו 70. חסרים 10 כדי להגיע ל-80.", [0, 3], "costs=עולה, only=רק, washes=שוטף, still needs=עדיין צריך"]],
+  s4: [["infer", 3, "אימא שלה העלתה תמונה של הכלב לרשת.", "יומיים אחרי התמונה הילד התקשר. ככה מצאו אותו.", [1, 2], "near=ליד, wet=רטוב, online=ברשת, visit=לבקר"],
+    ["infer", 3, "כשהוא ניסה שוב, המאמן חייך ונתן לו חולצה של הקבוצה.", "מי שמקבל חולצה של הקבוצה התקבל אליה, גם אם זה לא כתוב.", [1, 2], "nervous=לחוץ, practiced=התאמן, tried again=ניסה שוב, coach=מאמן, shirt=חולצה"],
+    ["infer", 4, "כשהפעמון צלצל, הן עדיין דיברו.", "בהתחלה היא ישבה לבד. עכשיו היא כבר לא לבד, והן לא רוצות להפסיק.", [0, 3], "alone=לבד, floor=רצפה, notebook=מחברת, bell=פעמון, still=עדיין"]],
+  s5: [["infer", 8, "ואז הוא פתח קבוצה לשלושה.", "שלושה הם אדם, ליאו והשותף החדש. הוא לא ויתר על אף אחד.", [3, 1], "had never met=אף פעם לא נפגשו, stopped answering=הפסיק לענות, partner=שותף, hospital=בית חולים"],
+    ["infer", 3, "אף אחד אף פעם לא שאל אותם.", "המשפט בא מיד אחרי {The players were surprised}, והוא מסביר למה.", [4, 5], "shout=לצעוק, surprised=מופתעים, mistakes=טעויות, loss=הפסד, with his head down=בראש מורכן"],
+    ["infer", 6, "הוא רק הגביר את המוזיקה.", "מי שמגביר את המוזיקה נהנה ממנה. הוא התרגש, גם בלי לומר מילה.", [1, 2], "promised=הבטיחה, storage room=מחסן, boring=משעמם, a pile of=ערמה של, turned it up=הגביר אותו"],
+    ["info", 2, "אבל כשקוראים משהו קשה, שירים עם מילים יכולים להפריע, כי המוח מנסה לעקוב אחרי שני טקסטים בבת אחת.", "{disturb} זה להפריע. לפניו כתוב מתי: {when you read something difficult}.", [0, 1], "tasks=משימות, copying=העתקה, difficult=קשה, disturb=להפריע, brain=מוח, at once=בבת אחת"]],
+  s9: [["claim", 4, "התוצאה היא ששעה עם הטלפון על השולחן אולי תלמד אותך פחות מחצי שעה בלעדיו.", "{The result is} פותח את המסקנה: הקפיצות בין משימות פוגעות בלמידה.", [0, 1], "at the same time=באותו זמן, Researchers=חוקרים, jumps=קופץ, interruption=הפרעה, result=תוצאה, without=בלי"],
+    ["infer", 5, "אחר כך עשרים.", "בכל פעם קצת יותר: 12, 15, 20 שניות. ככה היא התקדמה בצעדים קטנים.", [1, 3], "joined=הצטרפה, debate club=מועדון ויכוחים, nervous=לחוצה, waiter=מלצר, speech=נאום, lasted=נמשך, stopped counting=הפסיקה לספור"],
+    ["claim", 4, "הבחירה הבריאה פשוט נעשתה הקלה.", "במשפט האחרון הכותב אומר מה לדעתו הסיבה.", [1, 2], "replaced=החליפו, complained=התלוננו, though=אבל, lecture=הרצאה, choice=בחירה"],
+    ["infer", 0, "עומר מצא באוטובוס ארנק עם 600 שקלים ובלי מספר טלפון, רק כרטיס ספרייה.", "בגלל הכרטיס הוא הלך לספרייה, והספרנית התקשרה לבעל הארנק.", [1, 4], "wallet=ארנק, library card=כרטיס ספרייה, pulling away=נוסע משם, librarian=ספרנית, out of breath=מתנשף, shook=לחץ"]],
+  s10: [["info", 2, "הם קונים שתי כוסות, שותים אחת, ומשאירים את השנייה לאדם זר שאין לו כסף לקפה.", "{cannot afford it} זה ״אין לו כסף לזה״.", [3, 5], "never=אף פעם לא, leave=משאירים, stranger=אדם זר, afford=להרשות לעצמו, owners=בעלים"],
+    ["claim", 3, "לפי מורה אחת, השאלה היא לא אם לעבוד, אלא כמה.", "שמונה שעות בשבוע זה טוב, ועשרים זה יותר מדי. כלומר, במידה.", [0, 1], "advantages=יתרונות, earn=מרוויחים, responsible=אחראים, point out=מציינים, According to=לפי, whether=האם"],
+    ["info", 3, "אז כיתה של בני עשר ציירה את הפנים שלהם ותלתה את הציורים לאורך הכביש.", "מיד אחרי זה כתוב {Drivers began to slow down}: הנהגים התחילו להאט.", [1, 2], "slow down=להאט, signs=שלטים, fines=קנסות, hung=תלו, along=לאורך, ignore=להתעלם מ"],
+    ["claim", 4, "ובכל זאת, הם מאמינים שמי שתיקן מנורה אחת יחשוב פעמיים לפני שיזרוק את הבאה.", "{they believe}: הם מאמינים. אחרי המילים האלה כתוב למה הם מקווים.", [1, 3], "volunteers=מתנדבים, for free=בחינם, object=חפץ, admit=מודים, Nevertheless=ובכל זאת, throw away=לזרוק"],
+    ["infer", 2, "הוא קרא שתיים מהן בעמידה, ואת שלוש האחרות בישיבה.", "מי שמתיישב כדי להמשיך לקרוא מתעניין. ואז הוא הציע לה להתחיל ביום ראשון.", [0, 1], "experience=ניסיון, Instead of=במקום, reviews=ביקורות, manager=מנהל, standing up=בעמידה, sitting down=בישיבה"]]
+};
+for (const [n, L] of Object.entries(ESX)) N[n].I.forEach((q, i) => {
+  const X = L[i]; if (!X || !q.text) return; const [tag, at, he, br, M, w] = X, tx = `${n}t${i + 1}`; TX[tx] = [q.text]; ENT.add(tx); RX[tx] = { t: q.text.split(" ").slice(0, 4).join(" ") + "…", g: [], q: [] }; glAdd(tx, w);
+  q.tx = tx; q.tag = tag; delete q.text; const k = tx + "|" + q.q; RXQ[k] = [tag, sentsOf(tx)[at].t, br]; EQ[k] = { he, M };
+});
+Object.keys(ESX).forEach((n) => { STP[n] = enSteps; });
+
+/* ---------- לשון: שלבים לחמשת הנושאים האחרונים ---------- */
+/* נושא של קריאה: קטע ושאלות עליו, ולא תרגילים */
+const rdT = (n) => !!N[n] && (!!N[n].sets || (!isWr(n) && !!((N[n].I || [])[0] || {}).tx));
+const qWord = (q) => (/״([^״]+)״/.exec(q.q) || [])[1] || "";
+STP.lopp = (q) => {
+  const w = qWord(q), op = /ההפך/.test(q.q), near = Object.keys(q.diag || {}).find((k) => q.o.includes(k));
+  return [sx("מה צריך למצוא?", op ? "[מילה הפוכה|מילה דומה]" : "[מילה דומה|מילה הפוכה]", op ? "״הפך״ זה הכי רחוק בפירוש." : "״דומה בפירוש״ זה כמעט אותו דבר.", null, ["כי תמיד בוחרים את המילה הארוכה", "כי מסתכלים רק על האות הראשונה"]),
+    near && sx(op ? `קודם מסלקים: איזו מילה דווקא דומה ל״${w}״?` : `קודם מסלקים: איזו מילה דווקא הפוכה מ״${w}״?`, `[${[near, ...q.o.filter((x) => x !== near && x !== q.o[0])].slice(0, 3).join("|")}]`, "זאת המלכודת. היא קשורה למילה, ולכן קל לבחור בה בטעות."),
+    sx(op ? "אז מה ההפך?" : "אז איזו מילה דומה?", OPT(q), q.why)].filter(Boolean);
+};
+STP.lidi = (q) => [sx("מתכוונים כאן בדיוק למילים שכתובות?", "[לא, זה ביטוי|כן, כל מילה כמו שהיא]", "בודקים אם המילים הגיוניות כמו שהן. אם לא, זה ביטוי, ויש לו פירוש משלו.", null, ["כי כל משפט קצר הוא ביטוי", "כי אין במשפט מספרים"]), sx("מתי אומרים דבר כזה? אז מה מתכוונים לומר?", OPT(q), q.why)];
+const PUNK = { "סימן שאלה ?": "שואל, ומחכים לתשובה", "נקודה .": "מספר משהו", "סימן קריאה !": "קורא בהתלהבות, או מזהיר" };
+STP.lpunc = (q) => {
+  if (q.x) { const k = PUNK[q.o[0]]; return k ? [sx("מה המשפט עושה?", `[${[k, ...Object.values(PUNK).filter((x) => x !== k)].join("|")}]`, "קוראים אותו בקול, ושומעים איך הוא נגמר.", null, ["כי הסימן תלוי באורך המשפט", "כי המילה האחרונה קובעת"]), sx("אז איזה סימן?", OPT(q), q.why)] : null; }
+  if (/הפסיק/.test(q.q)) { const B = q.o.map((t) => (/([^\s,]+),/.exec(t) || [])[1]).filter(Boolean), U = [...new Set(B)]; return U.length > 1 && U[0] === B[0] ? [sx("קוראים בקול. אחרי איזו מילה עוצרים לרגע?", `[${U.map((w) => `״${w}״`).join("|")}]`, "הפסיק מסמן עצירה קצרה: בין דברים ברשימה, אחרי מי שפונים אליו, או בין שני חלקים של משפט.", null, ["כי פסיק בא תמיד אחרי המילה הראשונה", "כי פסיק בא תמיד לפני המילה האחרונה"]), sx("אז המשפט הנכון", OPT(q), q.why)] : null; }
+  const S0 = q.o.map((t) => (/״([^״]+)״/.exec(t) || [])[1]).filter(Boolean); return new Set(S0).size === S0.length && S0.length > 1 ? [sx("מה בדיוק נאמר, מילה במילה?", `[${S0.join("|")}]`, "רק מה שהאדם אמר נכנס למירכאות.", null, ["כי כל המשפט נכנס למירכאות", "כי מירכאות באות רק סביב שם"]), sx("אז המשפט הנכון", OPT(q), q.why)] : null;
+};
+STP.lposx = (q) => {
+  if (!q.x) return [sx("מה מחפשים?", "[משפט שבו המילה היא פעולה|משפט שבו המילה היא אדם]", "אותה מילה יכולה להיות פעולה במשפט אחד, ואדם במשפט אחר.", null, ["כי כל מילה היא תמיד אותו דבר", "כי מסתכלים רק על המילה, בלי המשפט"]), sx("בכל משפט שואלים: כתוב מה מישהו עושה, או מי האדם?", OPT(q), q.why)];
+  const w = qWord(q); return [sx(`במשפט הזה ״${w}״ הוא`, "[אדם|פעולה]", "שואלים ״מי?״ על המשפט, והמילה הזאת היא התשובה.", null, ["כי היא כתובה ראשונה", "כי יש בה ארבע אותיות"]), sx("יש לפני המילה ה׳ הידיעה?", "[כן|לא]", "ה׳ הידיעה באה לפני שם עצם: המורה, הבית, השומר."), sx("אז חלק הדיבר", OPT(q), q.why)];
+};
+/* איזה סוג של מילה זאת: d = דבר או אדם, p = פעולה, t = תיאור. הסדר הוא סדר התשובות הלא נכונות */
+const FUNK = { d: "דבר או אדם", p: "פעולה", t: "תיאור" }, FUNW = { "רציתי": "p", "התוף": "d", "נשבר": "p", "נשארנו": "p", "גשם": "d", "יצאנו": "p", "להספיק": "p", "רץ": "p", "ניצח": "p", "מקבלים": "p", "חבר": "d", "שמח": "t", "סיפור": "d", "לומדים": "p", "נעים": "t", "ספר": "d", "רצים": "p", "כחול": "t", "תפוח": "d", "ישנים": "p", "גבוה": "t", "ישבנו": "p", "חם": "t", "אכלתי": "p", "אגס": "d", "נישאר": "p", "שולחן": "d", "קופצים": "p", "ירוק": "t", "חלון": "d", "כותבים": "p", "מהיר": "t", "גלידה": "d", "שרים": "p", "מתוק": "t" };
+STP.lfun = (q) => {
+  const W = shuffle(q.o.slice(1).filter((w) => FUNW[w])), a = W[0], b = W.find((w) => FUNW[w] !== FUNW[a]); if (!a) return null;
+  const k = (w, y) => sx(`״${w}״ אומרת`, `[${[FUNK[FUNW[w]], ...Object.values(FUNK).filter((x) => x !== FUNK[FUNW[w]])].join("|")}]`, y); return [k(a, "יש לה פירוש משלה, גם בלי המשפט."), b && k(b, "גם לה יש פירוש משלה."), sx("איזו מילה לא אומרת דבר, פעולה או תיאור?", OPT(q), q.why, null, ["כי היא המילה הקצרה ביותר", "כי היא תמיד באמצע המשפט"])].filter(Boolean);
+};
 /* ---------- משפחות הנושאים, מהקל לקשה ---------- */
 const FAMX = {
   nms: ["nxt", "tens", "cmpn", "nlin", "seq1", "odd", "plc3", "place", "rnd", "mil"], cnt: ["add10", "ten2", "add20", "mis", "addu", "add", "addv", "avert"], big: ["mulm", "mul1", "divm", "div1", "mul", "div", "x10", "mten", "divr", "dv1", "orp", "order", "mul21", "mul22", "divl", "dv2", "prm", "div2", "est", "ord2"],
@@ -4698,7 +4765,7 @@ const readBox = (q, M) => {
   /* משפט שסומן עכשיו ולא נראה על המסך: גוללים אליו. במסך צר הקטע מעל השאלה, ושם לא זזים */
   const k = M && M.s.size ? `${q.tx}|${[...M.s]}` : ""; if (k && k !== markAt && mode !== "remote" && innerWidth >= 860) requestAnimationFrame(() => { const m = A.querySelector(".evm"), b = m && m.getBoundingClientRect(); if (b && (b.top < 0 || b.bottom > innerHeight)) m.scrollIntoView({ block: "center" }); }); markAt = k; return A;
 };
-const bar0 = () => { const st = S.plan[S.i]; return h("div.prog" + (isTeen(S) ? ".tn" : ""), {}, gainV(S, progress(S)), h("p.note", {}, mark(SCOL[N[st.n].s]), " ", st.win ? "אחרונה, וממשיכים" : howOf(S).g !== "chk" && N[st.n].s === "ma" ? N[st.n].t : kidT(S, st.t).t, cntOf(S) && h("b.cnt", {}, `${N[st.n].sets ? "שאלה" : "תרגיל"} ${cntOf(S).k}${cntOf(S).c ? ` מתוך ${cntOf(S).c}` : ""}`))); };
+const bar0 = () => { const st = S.plan[S.i]; return h("div.prog" + (isTeen(S) ? ".tn" : ""), {}, gainV(S, progress(S)), h("p.note", {}, mark(SCOL[N[st.n].s]), " ", st.win ? "אחרונה, וממשיכים" : howOf(S).g !== "chk" && N[st.n].s === "ma" ? N[st.n].t : kidT(S, st.t).t, cntOf(S) && h("b.cnt", {}, `${rdT(st.n) ? "שאלה" : "תרגיל"} ${cntOf(S).k}${cntOf(S).c ? ` מתוך ${cntOf(S).c}` : ""}`))); };
 /* דוגמה פתורה שהמורה מסביר ממנה */
 function exLines(st) {
   const q = st.q, D = N[st.n]; if (ABN.has(st.n)) return abExs(st.n, q.L || q.o.slice(0, 4));
@@ -4904,7 +4971,7 @@ function partBar() {
 }
 const partPc = () => { const p = partNow(); return p ? Math.min(100, Math.max(3, 100 - partLeft() / (p.m * 600))) : 0; };
 const partGoT = (n, g, c, ty) => () => { const t = topicOf(n), wr = isWr(n), no = TP[t].s === "he" && !hasSt(n) && !wr, st0 = hasSt(n) && !(g === "own" && N[n].s !== "ma" && !ty); sheet = null; tact({ type: "goto", v: { t, n, how: no ? undefined : { g: wr ? (g === "show" && hasSt(n) ? "show" : "ask") : st0 || g === "show" ? g : "ask", ty: (st0 && ty) || "calc", c: wr ? 1 : c || null }, mt: mthOf(S, n) } }); render(); };
-const nEx = (n, c) => (isWr(n) ? "כתיבה" : N[n].sets ? `${c} שאלות` : `${c} תרגילים`);
+const nEx = (n, c) => (isWr(n) ? "כתיבה" : rdT(n) ? `${c} שאלות` : `${c} תרגילים`);
 /* קובעים נושא לחלק ההסבר ולחלק התרגול שאחריו */
 const partSet = (n) => () => { const L = S.pl.map((p) => ({ ...p })), i = S.pi, o = L[i].n; for (let j = i; j < L.length; j++) { if (!["exp", "prac"].includes(L[j].k)) continue; if (L[j].n === o) L[j].n = n; else break; } tact({ type: "parts", L, i }); render(); };
 const qAny = (n, i) => { const D = N[n]; return D.gen ? D.gen(i, { miss: [], tm: false }) : D.sets ? D.sets[0][0] : P(D.I); };
@@ -4917,7 +4984,7 @@ function partBody(left) {
     const R1 = (K.res || [])[0], hw = K.hw, mineR = hw && R1 && R1.id === hw.id, stuck = mineR ? (R1.stuck || []).filter((x) => N[x]) : []; B = !hw ? head("תרגול הבית", "בפעם הקודמת לא נתת תרגול לבית. אפשר לעבור לחלק הבא.") : mineR ? [head("תרגול הבית", "עוברים ביחד על מה שעשה בבית."), resBox(R1, name, true), stuck.length > 0 && [h("p.lab", {}, "לחזור ביחד על מה שנתקע"), stuck.map((x) => btn(`${N[x].t}, ${nEx(x, 3)}${isWr(x) ? "" : " ביחד"}`, partGoT(x, "with", 3), "second"))]] : [head("תרגול הבית", "התרגול עוד לא נעשה בבית. אפשר לעשות עכשיו חלק ממנו."), hw.L.filter((x) => N[x.n]).slice(0, 3).map((x) => btn(`${N[x.n].t}, ${nEx(x.n, 3)}`, partGoT(x.n, "own", 3, x.ty), "second"))];
   } else if (p.k === "rev") { const L = revTopics(name, T); B = L.length ? [head("חזרה קצרה", "שלושה תרגילים ממה שכבר למדתם, לבד ובלי עזרה."), L.map((x, i) => btn(`${N[x].t}, ${nEx(x, 3)}`, partGoT(x, "own", 3), i ? "second" : "primary"))] : head("חזרה קצרה", "אין שיעור קודם במכשיר הזה. אפשר לשאול אותו מה הוא זוכר, ולעבור הלאה."); }
   else if ((p.k === "exp" || p.k === "prac") && !n) B = [head(p.k === "exp" ? "הסבר" : "תרגול", "בוחרים את הנושא של היום."), dayTopics(name).length > 0 && pick(dayTopics(name), partSet)];
-  else if (p.k === "exp") { const he = subj(n) === "he"; B = [head(`הסבר: ${N[n].t}`, `כיתה ${N[n].g}`), (!he || hasSt(n)) && btn(isWr(n) ? "להראות כתיבה לדוגמה" : N[n].sets ? "להתחיל בשאלה פתורה" : hasSt(n) ? "להתחיל בדוגמה פתורה" : "להראות לו דוגמה", partGoT(n, "show"), "primary"), btn(isWr(n) ? "הוא כותב" : N[n].sets ? "לענות ביחד על 3 שאלות" : hasSt(n) ? "לפתור ביחד 3 תרגילים" : "לתרגל ביחד", partGoT(n, "with", 3), he && !hasSt(n) ? "primary" : "second"), N[n].sets && hasSt(n) && btn("לבחור קטע מסוים", () => openHow(topicOf(n), n), "link"), px && px.how && px.n.includes(n) && h("p.note", {}, h("b", {}, "מהתוכנית: "), mtx(px.how)), h("section.guide", {}, h("div.good", {}, h("b", {}, "איך ללמד"), h("p", {}, N[n].do)), N[n].ask && h("p.askhim", {}, h("b", {}, "לשאול אותו: "), `״${N[n].ask}״`))]; }
+  else if (p.k === "exp") { const he = subj(n) === "he"; B = [head(`הסבר: ${N[n].t}`, `כיתה ${N[n].g}`), (!he || hasSt(n)) && btn(isWr(n) ? "להראות כתיבה לדוגמה" : rdT(n) ? "להתחיל בשאלה פתורה" : hasSt(n) ? "להתחיל בדוגמה פתורה" : "להראות לו דוגמה", partGoT(n, "show"), "primary"), btn(isWr(n) ? "הוא כותב" : rdT(n) ? "לענות ביחד על 3 שאלות" : hasSt(n) ? "לפתור ביחד 3 תרגילים" : "לתרגל ביחד", partGoT(n, "with", 3), he && !hasSt(n) ? "primary" : "second"), N[n].sets && hasSt(n) && btn("לבחור קטע מסוים", () => openHow(topicOf(n), n), "link"), px && px.how && px.n.includes(n) && h("p.note", {}, h("b", {}, "מהתוכנית: "), mtx(px.how)), h("section.guide", {}, h("div.good", {}, h("b", {}, "איך ללמד"), h("p", {}, N[n].do)), N[n].ask && h("p.askhim", {}, h("b", {}, "לשאול אותו: "), `״${N[n].ask}״`))]; }
   else if (p.k === "prac") { const c = p.m >= 12 ? 5 : 3; B = [head(`תרגול: ${N[n].t}`, `כיתה ${N[n].g}`), btn(isWr(n) ? "הוא כותב" : hasSt(n) ? `הוא לבד, ${nEx(n, c)}` : nEx(n, c), partGoT(n, "own", c), "primary"), hasSt(n) && !isWr(n) && h("div.flags", {}, btn("ביחד", partGoT(n, "with", 3), "chip"), canTy(n, "word") && btn("סיפורים", partGoT(n, "own", c, "word"), "chip"), canTy(n, "err") && btn("למצוא את הטעות", partGoT(n, "own", 3, "err"), "chip"), btn("לבחור בדיוק", () => openHow(topicOf(n), n), "chip"))]; }
   else if (p.k === "game") B = [head("משחק", ended ? "ההפסקה נגמרה." : "הפסקה קצרה. הוא בוחר משחק, והשיא שלו נשמר."), btn(ended ? `עוד הפסקה, ${mins(p.m)}` : `להתחיל הפסקה של ${mins(p.m)}`, () => tact({ type: "break", ms: p.m * 60000 }), ended ? "second" : "primary")];
   else B = [head("סיכום", "לשאול אותו: מה היה הכי קשה היום, ואיך פתרת את זה? שיסביר תרגיל אחד בקול."), btn("לסיים ולראות דוח", () => tact({ type: "finish" }), "primary"), btn("לתת תרגול לבית", () => openPage({ k: "hw", name, s: S, back: "lesson" }), "second")];
@@ -4953,7 +5020,8 @@ setInterval(() => { const E = document.querySelectorAll("[data-pt]"); if (!E.len
 const GT = { chk: ["לבדוק מה הוא יודע", "שאלות מכמה רמות של הנושא, בלי עזרה"], show: ["להסביר עם דוגמה פתורה", "השלבים נפתחים אצלו אחד אחד, כשאתה לוחץ"], with: ["לפתור ביחד", "הוא ממלא שלב, אתם מדברים עליו, ואתה פותח את הבא"], own: ["הוא פותר לבד, עם משבצת לכל שלב", "רואים בדיוק באיזה שלב הוא נופל"], ask: ["הוא פותר לבד, רק תשובה", "תרגול רגיל"] };
 const GTR = { chk: ["לבדוק מה הוא יודע", "קטע שלם עם כל השאלות, בלי עזרה"], show: ["להסביר עם שאלה פתורה", "השלבים נפתחים אצלו אחד אחד, והמשפט שעוזר מסומן בקטע"], with: ["לענות ביחד", "הוא ממלא שלב, אתם מדברים עליו, ואתה פותח את הבא"], own: ["הוא עונה לבד, עם משבצת לכל שלב", "רואים אם נפל בסוג השאלה, במציאת המשפט או בתשובה"], ask: ["הוא עונה לבד, רק תשובה", "שאלות רגילות על הקטע"] };
 const GTW = { show: ["להראות כתיבה לדוגמה", "הטקסט נבנה אצלו חלק אחרי חלק, כשאתה לוחץ"], ask: ["הוא כותב", "עם שאלות לתכנון, מילים שעוזרות ורשימת בדיקה"] };
-const gtOf = (n) => (isWr(n) ? GTW : N[n] && N[n].sets ? GTR : GT);
+const GTS = { ...GTR, chk: [GTR.chk[0], "קטעים קצרים, ושאלה אחת על כל קטע"], ask: [GTR.ask[0], "קטע קצר ושאלה אחת בכל פעם"] };
+const gtOf = (n) => (isWr(n) ? GTW : N[n] && N[n].sets ? GTR : rdT(n) ? GTS : GT);
 const TY = { calc: "תרגיל", word: "סיפור", err: "למצוא את הטעות", mix: "מהכול" };
 /* המסך של הילד: אותם רכיבים, אותו סדר, ומה שהוא כותב מופיע תוך שבריר שנייה */
 let kidLive = { at: 0, hid: 0, y: 0 };
@@ -4979,12 +5047,12 @@ const setHow = (how, go) => () => { sheet = null; tact({ type: "how", how, go })
 /* שורה אחת: איך עובדים עכשיו, ואפשר לשנות */
 function howLine(st) {
   const H0 = howOf(S), c = cntOf(S), n = st.stay || st.n; if (!hasSt(n)) return null;
-  return h("div.howl", {}, h("span", {}, st.k === "teach" ? exName(st) : (gtOf(n)[H0.g] || gtOf(n).ask)[0], H0.g !== "chk" && H0.ty && H0.ty !== "calc" && `, ${TY[H0.ty]}`, c && !isWr(n) && (c.c ? `, ${N[n].sets ? "שאלה" : "תרגיל"} ${c.k} מתוך ${c.c}` : `, ${N[n].sets ? "שאלה" : "תרגיל"} ${c.k}`), MTH[n] && `, ${MTH[n].o.find((x) => x[0] === mthOf(S, n))[1]}`), btn("לשנות", () => { openHow(st.t, n, true); }, "chip"));
+  return h("div.howl", {}, h("span", {}, st.k === "teach" ? exName(st) : (gtOf(n)[H0.g] || gtOf(n).ask)[0], H0.g !== "chk" && H0.ty && H0.ty !== "calc" && `, ${TY[H0.ty]}`, c && !isWr(n) && (c.c ? `, ${rdT(n) ? "שאלה" : "תרגיל"} ${c.k} מתוך ${c.c}` : `, ${rdT(n) ? "שאלה" : "תרגיל"} ${c.k}`), MTH[n] && `, ${MTH[n].o.find((x) => x[0] === mthOf(S, n))[1]}`), btn("לשנות", () => { openHow(st.t, n, true); }, "chip"));
 }
 /* הדוגמה הפתורה */
 function teachPanel(st, r) {
   const L = stepsOf(st), n = r.sh || 0, all = n >= L.length, nx0 = L[n], cur = L[n - 1];
-  const rd = N[st.n].sets, wr = isWr(st.n); return [h("h1", {}, n ? `${exName(st)}: שלב ${n} מתוך ${L.length}` : exName(st)), h("p.where", {}, h("b", {}, N[st.n].t), h("small", {}, ` כיתה ${N[st.n].g}`)), howLine(st), mirror(st, r),
+  const rd = rdT(st.n), wr = isWr(st.n); return [h("h1", {}, n ? `${exName(st)}: שלב ${n} מתוך ${L.length}` : exName(st)), h("p.where", {}, h("b", {}, N[st.n].t), h("small", {}, ` כיתה ${N[st.n].g}`)), howLine(st), mirror(st, r),
     cur && whyBox(cur, (r.yy || [])[n - 1], n - 1),
     nx0 && h("p.nexts", {}, h("span.note", {}, n ? "השלב הבא: " : "השלב הראשון: "), rich(nx0.d)),
     !all ? btn(n ? "לפתוח את השלב הבא" : "לפתוח את השלב הראשון", () => tact({ type: "open", i: S.i }), "primary") : wr ? h("div.judge", {}, btn("עכשיו הוא כותב", setHow({ g: "ask", c: 1 }, true), "primary yes"), (N[st.n].exq || []).length > 1 && btn("עוד דוגמה", () => tact({ type: "explain", fresh: true }), "second")) : h("div.judge", {}, btn(rd ? "עכשיו עונים ביחד על השאלה הבאה" : "עכשיו פותרים ביחד תרגיל דומה", setHow({ g: "with" }, true), "primary yes"), btn(rd ? "הוא עונה לבד, עם משבצת לכל שלב" : "הוא פותר לבד, עם משבצת לכל שלב", setHow({ g: "own" }, true), "second"), btn(rd ? "הוא עונה לבד, רק תשובה" : "הוא פותר לבד, רק תשובה", setHow({ g: "ask" }, true), "second"), btn(rd ? "עוד שאלה פתורה" : "עוד דוגמה פתורה", () => tact({ type: "explain", fresh: true }), "second")),
@@ -4992,7 +5060,7 @@ function teachPanel(st, r) {
 }
 /* פותרים ביחד */
 function withPanel(st, r) {
-  const rd = N[st.n].sets, L = stepsOf(st), k = r.at || 0, p = L[k], ok = (r.sv || [])[k], last = k === L.length - 1, hn = (r.hn || [])[k], J = (g) => () => { if (g !== "with") tact({ type: "how", how: { g } }); tact({ type: "judge", i: S.i, v: "" }); };
+  const rd = rdT(st.n), L = stepsOf(st), k = r.at || 0, p = L[k], ok = (r.sv || [])[k], last = k === L.length - 1, hn = (r.hn || [])[k], J = (g) => () => { if (g !== "with") tact({ type: "how", how: { g } }); tact({ type: "judge", i: S.i, v: "" }); };
   return [howLine(st), h("h1.h1s", {}, r.done ? (rd ? "סיימתם את השאלה" : "סיימתם את התרגיל") : `שלב ${k + 1} מתוך ${L.length}`), mirror(st, r),
     ok || !blanks(p).length ? [whyBox(p, (r.yy || [])[k], k), !r.done && !last && h("p.nexts", {}, h("span.note", {}, "השלב הבא: "), rich(L[k + 1].d)), !r.done && btn(last ? (rd ? "סיימנו את השאלה" : "סיימנו את התרגיל") : "לפתוח את השלב הבא", () => tact({ type: "open", i: S.i }), "primary")]
       : [h("p.keyl", {}, "בשלב הזה: ", ansOf(p).map((a, j) => [j > 0 && " , ", lat(a)])), h("div.flags", {}, btn(hn ? "הרמז מוצג אצלו" : rd ? (p.mk ? "לתת לו רמז (הפסקה וההסבר)" : "לתת לו רמז (ההסבר)") : "לתת לו רמז (הציור וההסבר)", () => tact({ type: "hint", i: S.i, k }), "chip", { "aria-pressed": String(!!hn) }), btn("להראות לו את השלב", () => tact({ type: "reveal", i: S.i }), "chip")), p.y && h("p.note", {}, h("b", {}, "למה: "), rich(p.y))],
@@ -5000,7 +5068,7 @@ function withPanel(st, r) {
 }
 /* לבד, עם משבצות */
 function ownPanel(st, r) {
-  const rd = N[st.n].sets, nxT = rd ? "לשאלה הבאה" : "לתרגיל הבא", thT = rd ? "להסביר לו את השאלה הזאת בשלבים" : "להסביר לו את התרגיל הזה בשלבים", L = stepsOf(st), judge = (v) => () => tact({ type: "judge", i: S.i, v }), b = r.bad, okAll = r.okb && b < 0;
+  const rd = rdT(st.n), nxT = rd ? "לשאלה הבאה" : "לתרגיל הבא", thT = rd ? "להסביר לו את השאלה הזאת בשלבים" : "להסביר לו את התרגיל הזה בשלבים", L = stepsOf(st), judge = (v) => () => tact({ type: "judge", i: S.i, v }), b = r.bad, okAll = r.okb && b < 0;
   return [howLine(st), mirror(st, r), ansRow(L),
     !r.done ? h("div.flags", {}, h("span.note", {}, "רמז לשלב:"), L.map((p, i) => blanks(p).length > 0 && btn(String(i + 1), () => tact({ type: "hint", i: S.i, k: i }), "chip", { "aria-pressed": String(!!(r.hn || [])[i]), "aria-label": `רמז לשלב ${i + 1}` })))
       : r.dk ? [h("p.res.no", { role: "status" }, "לחץ ״לא יודע איך להמשיך״."), h("div.judge", {}, btn(thT, () => tact({ type: "explain" }), "primary"), btn(nxT, judge(""), "second"))]
@@ -5090,7 +5158,7 @@ function vTeach() {
       howLine(st), mirror(st, r), q.t !== "mc" && q.t !== "aloud" && q.t !== "write" && h("p.keyl", {}, "התשובה: ", h("bdi", { dir: "ltr" }, keyText(q))),
       g && q.t !== "write" && h("p.res." + (ok ? "ok" : "no"), { role: "status" }, r.dk ? "בחר ״לא יודע״." : `${ok ? "ענה נכון." : "לא נכון."}${gated(S, st) ? " עכשיו הוא מסביר לך." : ""}`),
       q.wpm ? markW(st) : q.L ? markL(st) : q.t === "write" ? markR(st) : q.t === "aloud" ? h("div.judge", {}, [2, 1, 0].map((v) => btn(q.r[v], () => tact({ type: "rate", i: S.i, v }), v === 2 ? "primary yes" : "second"))) :
-      g && h("div.judge", {}, r.dk ? [btn("לשאלה הבאה", judge(""), "primary")] : !gated(S, st) ? [btn("לשאלה הבאה", judge(""), "primary"), ok ? btn("הסביר משכנע, הוא שולט בזה", judge("good"), "second") : btn("מבין, זאת רק טעות", judge("slip"), "second"), btn(ok ? "לא השתכנעתי, שאלה קלה יותר" : "לא מבין, שאלה קלה יותר", judge("un"), "second down")] : ok ? [btn("הסבר משכנע, הוא שולט בזה", judge("good"), "primary yes"), btn("נכון, אבל ההסבר חלקי", judge(""), "second"), btn("לא השתכנעתי, שאלה קלה יותר", judge("un"), "second down")] : [btn("לנסות עוד אחת באותה רמה", judge(""), "primary"), btn("מבין, זאת רק טעות חישוב", judge("slip"), "second"), btn("לא מבין, שאלה קלה יותר", judge("un"), "second down")], g && !ok && hasSt(st.n) && stepsOf({ ...st, q: st.q0 || st.q, er: 0 }) && btn("להסביר לו את התרגיל הזה בשלבים", () => tact({ type: "explain" }), "second")),
+      g && h("div.judge", {}, r.dk ? [btn("לשאלה הבאה", judge(""), "primary")] : !gated(S, st) ? [btn("לשאלה הבאה", judge(""), "primary"), ok ? btn("הסביר משכנע, הוא שולט בזה", judge("good"), "second") : btn("מבין, זאת רק טעות", judge("slip"), "second"), btn(ok ? "לא השתכנעתי, שאלה קלה יותר" : "לא מבין, שאלה קלה יותר", judge("un"), "second down")] : ok ? [btn("הסבר משכנע, הוא שולט בזה", judge("good"), "primary yes"), btn("נכון, אבל ההסבר חלקי", judge(""), "second"), btn("לא השתכנעתי, שאלה קלה יותר", judge("un"), "second down")] : [btn("לנסות עוד אחת באותה רמה", judge(""), "primary"), btn("מבין, זאת רק טעות חישוב", judge("slip"), "second"), btn("לא מבין, שאלה קלה יותר", judge("un"), "second down")], g && !ok && hasSt(st.n) && stepsOf({ ...st, q: st.q0 || st.q, er: 0 }) && btn(rdT(st.n) ? "להסביר לו את השאלה הזאת בשלבים" : "להסביר לו את התרגיל הזה בשלבים", () => tact({ type: "explain" }), "second")),
       why(st, r), baseBox(st), !g && lastRow(), !g && !st.win && TP[st.t].s !== "he" && h("div.flags.lv", {}, !st.pr && below(S, st.stay || st.n, st.t) && btn(`קשה לו: לרדת אל ״${N[below(S, st.stay || st.n, st.t)].t}״`, () => tact({ type: "level", i: S.i, v: -1 }), "chip"), btn(st.stay ? "קל לו, לעלות שלב" : "קל לו, הלאה", () => tact({ type: "level", i: S.i, v: 1 }), "chip"))];
   }
   const ad = !S.paused && st.k === "it" && !st.pr ? advice(S) : null; if (ad) body = st.g && !ad.ready ? [body, lvlBox(ad)] : [lvlBox(ad), body]; const tj = st.t && TP[st.t].tr ? TP[st.t].s : null, ti = !S.paused && ["it", "end", "choose", "pick"].includes(st.k) ? (tj ? [tierInfo(S, tj)] : []).filter(Boolean) : []; if (ti.length && !ad) body = [ti.map(tierBox), body];
@@ -5770,11 +5838,11 @@ function vHi() {
 function hFeed(st, r) {
   const q = st.q, bad = hBad(st, r), L = stepsOf(st);
   if (q.t === "write") return h("div.fb.yes", { role: "status" }, h("b", {}, "נשמר."), h("p", {}, `${TEACH} יקרא את זה לפני השיעור.`), hNext());
-  if (r.dk || r.sol) return [h("div.fb", { role: "status" }, h("b", {}, "ככה פותרים את זה:"), !L && [h("p", {}, "התשובה: ", h("b", {}, lat(keyText(q)))), q.why && h("p", {}, rich(q.why))]), L && showSteps(st, { sh: L.length, yy: L.map(() => true) }), hNext(N[st.n].sets ? "הבנתי, לשאלה הבאה" : "הבנתי, לתרגיל דומה")];
+  if (r.dk || r.sol) return [h("div.fb", { role: "status" }, h("b", {}, "ככה פותרים את זה:"), !L && [h("p", {}, "התשובה: ", h("b", {}, lat(keyText(q)))), q.why && h("p", {}, rich(q.why))]), L && showSteps(st, { sh: L.length, yy: L.map(() => true) }), hNext(rdT(st.n) ? "הבנתי, לשאלה הבאה" : "הבנתי, לתרגיל דומה")];
   if (bad && st.g === "own" && !r.tries) return h("div.fb.alm", { role: "status" }, h("b", {}, "כמעט."), h("p", {}, r.bad > 0 ? `הכול נכון עד שלב ${r.bad + 1}. בודקים אותו שוב, עם רמז.` : `מסתכלים שוב על שלב ${r.bad + 1}, עם רמז.`), btn("לנסות שוב", () => act({ type: "hfix", i: S.i })));
   if (bad && st.g === "own") return h("div.fb.alm", { role: "status" }, h("b", {}, "עוד לא."), h("p", {}, "עכשיו רואים את הפתרון, צעד אחרי צעד."), btn("להראות לי איך פותרים", () => act({ type: "hsol", i: S.i })));
-  if (bad && L && !st.g) return [h("div.fb.alm", { role: "status" }, h("p", {}, "התשובה הנכונה: ", h("b", {}, lat(keyText(q)))), h("p", {}, "ככה מגיעים אליה:")), showSteps(st, { sh: L.length, yy: L.map(() => true) }), hNext(N[st.n].sets ? "הבנתי, לשאלה הבאה" : st.er || st.sim ? "הבא" : "הבנתי, לתרגיל דומה")];
-  if (bad) return h("div.fb.alm", { role: "status" }, h("p", {}, "התשובה הנכונה: ", h("b", {}, lat(keyText(q)))), q.why && h("p", {}, rich(q.why)), hNext(N[st.n].sets ? "לשאלה הבאה" : st.er || st.sim ? "הבא" : "לתרגיל דומה"));
+  if (bad && L && !st.g) return [h("div.fb.alm", { role: "status" }, h("p", {}, "התשובה הנכונה: ", h("b", {}, lat(keyText(q)))), h("p", {}, "ככה מגיעים אליה:")), showSteps(st, { sh: L.length, yy: L.map(() => true) }), hNext(rdT(st.n) ? "הבנתי, לשאלה הבאה" : st.er || st.sim ? "הבא" : "הבנתי, לתרגיל דומה")];
+  if (bad) return h("div.fb.alm", { role: "status" }, h("p", {}, "התשובה הנכונה: ", h("b", {}, lat(keyText(q)))), q.why && h("p", {}, rich(q.why)), hNext(rdT(st.n) ? "לשאלה הבאה" : st.er || st.sim ? "הבא" : "לתרגיל דומה"));
   const W = r.wk != null && L ? L[r.wk] : null, O = W && [W.y, ...W.z.slice(0, 2)];
   return h("div.fb.yes", { role: "status" }, h("b", {}, st.sim ? "יפה, סיימת." : r.tries ? "נכון! תיקנת לבד." : P0(["נכון!", "מצוין!", "בדיוק!", "יפה מאוד!"], S.i)), (!L || !st.g) && q.why && h("p", {}, rich(q.why)), rxOf(q) && !st.g && h("p", {}, rich(rxOf(q)[2])),
     W && h("div.whyq", {}, h("p", {}, N[st.n].s === "ma" ? "ועכשיו בלי לחשב: " : "ועוד שאלה אחת על הדרך: ", h("b", {}, rich(W.d))), h("p", {}, "למה עושים את זה?"), h("div.opts", {}, r.wo.map((i) => h("button.opt" + (r.wa != null && i === 0 ? ".key" : ""), { type: "button", disabled: r.wa != null, "aria-pressed": String(r.wa === i), onclick: () => act({ type: "hwhy", i: S.i, v: i }) }, rich(O[i])))), r.wa != null && h("p", {}, r.wa === 0 ? "בדיוק, זאת הסיבה." : "הסיבה הנכונה מסומנת בירוק. כדאי לקרוא אותה עוד פעם.")), (!W || r.wa != null) && hNext());

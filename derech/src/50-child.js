@@ -45,7 +45,7 @@ const readBox = (q, M) => {
   /* משפט שסומן עכשיו ולא נראה על המסך: גוללים אליו. במסך צר הקטע מעל השאלה, ושם לא זזים */
   const k = M && M.s.size ? `${q.tx}|${[...M.s]}` : ""; if (k && k !== markAt && mode !== "remote" && innerWidth >= 860) requestAnimationFrame(() => { const m = A.querySelector(".evm"), b = m && m.getBoundingClientRect(); if (b && (b.top < 0 || b.bottom > innerHeight)) m.scrollIntoView({ block: "center" }); }); markAt = k; return A;
 };
-const bar0 = () => { const st = S.plan[S.i]; return h("div.prog" + (isTeen(S) ? ".tn" : ""), {}, gainV(S, progress(S)), h("p.note", {}, mark(SCOL[N[st.n].s]), " ", st.win ? "אחרונה, וממשיכים" : howOf(S).g !== "chk" && N[st.n].s === "ma" ? N[st.n].t : kidT(S, st.t).t, cntOf(S) && h("b.cnt", {}, `${N[st.n].sets ? "שאלה" : "תרגיל"} ${cntOf(S).k}${cntOf(S).c ? ` מתוך ${cntOf(S).c}` : ""}`))); };
+const bar0 = () => { const st = S.plan[S.i]; return h("div.prog" + (isTeen(S) ? ".tn" : ""), {}, gainV(S, progress(S)), h("p.note", {}, mark(SCOL[N[st.n].s]), " ", st.win ? "אחרונה, וממשיכים" : howOf(S).g !== "chk" && N[st.n].s === "ma" ? N[st.n].t : kidT(S, st.t).t, cntOf(S) && h("b.cnt", {}, `${rdT(st.n) ? "שאלה" : "תרגיל"} ${cntOf(S).k}${cntOf(S).c ? ` מתוך ${cntOf(S).c}` : ""}`))); };
 /* דוגמה פתורה שהמורה מסביר ממנה */
 function exLines(st) {
   const q = st.q, D = N[st.n]; if (ABN.has(st.n)) return abExs(st.n, q.L || q.o.slice(0, 4));

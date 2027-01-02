@@ -1,10 +1,11 @@
 /* ---------- קוראים קטע שלם באנגלית, שלב אחרי שלב ----------
    מבינים את השאלה, מוצאים את המשפט שעוזר, ובוחרים תשובה. מילים קשות: לוחצים ורואים תרגום */
-const GLS = {}, EQ = {}, enTx = (tx) => !!ETX[tx];
+const GLS = {}, EQ = {}, ENT = new Set(Object.keys(ETX)), enTx = (tx) => ENT.has(tx);
+const glAdd = (tx, w) => { GLS[tx] = w.split(/,\s*(?=[A-Za-z%0-9][^=]*=)/).map((x) => x.trim().split("=")).sort((a, b) => b[0].length - a[0].length); };
 const EWK = { info: "עונה לפי מילה אחת שהוא מכיר, בלי לחזור לקטע.", infer: "מחפש תשובה שכתובה מילה במילה, ולא מחבר בין הרמזים.", word: "מתרגם כל מילה לבד, בלי לקרוא את מה שמסביב.", main: "בוחר פרט אחד מהקטע, ולא את מה שמשותף לכולו.", claim: "מבלבל בין מה שקרה לבין מה שחושבים." };
 for (const [tx, E] of Object.entries(ETX)) {
   TX[tx] = [...(E.h ? [{ h: E.h }] : []), ...E.p];
-  GLS[tx] = E.w.split(/,\s*(?=[A-Za-z%0-9][^=]*=)/).map((x) => x.trim().split("=")).sort((a, b) => b[0].length - a[0].length);
+  glAdd(tx, E.w);
   RX[tx] = { t: E.t, g: E.g, q: [] };
   E.q.forEach(([tag, q, , ev, he, br, qh], i) => { const k = tx + "|" + q; RXQ[k] = [tag, ev, br]; EQ[k] = { he, qh, M: (EOT[tx] || [])[i] || null }; });
 }
@@ -31,11 +32,12 @@ const KE = {
   info: ["פרט שכתוב בקטע", "את התשובה אפשר לקרוא בקטע. חושבים איך אומרים באנגלית את המילים מהשאלה, ומחפשים אותן."],
   infer: ["משהו שלא כתוב, ומבינים מרמז", "את התשובה לא נמצא כתובה מילה במילה. מחפשים רמז, ושואלים מה הוא אומר לנו."],
   word: ["מה מילה או ביטוי אומרים כאן", "המילים שמסביב מגלות מה הביטוי אומר, גם בלי מילון."],
-  main: ["על מה הקטע כולו", "פרט אחד לא מספיק. בודקים מה משותף לכל הפסקאות."]
+  main: ["על מה הקטע כולו", "פרט אחד לא מספיק. בודקים מה משותף לכל הפסקאות."],
+  claim: ["מה מישהו חושב, או מה המסקנה", "מחפשים משפט שאומר דעה או מסקנה, ולא רק מה קרה."]
 };
 function enSteps(q) {
   const X = rxOf(q); if (!X) return null; const [tag, ev, br] = X, E = EQ[q.tx + "|" + q.q], L = [];
-  if (HEB.test(q.q)) { const K = KE[tag] || KE.info; L.push(sx("מבינים מה השאלה מבקשת", `[${[K[0], tag === "info" ? KE.infer[0] : KE.info[0], RKO].join("|")}]`, K[1])); }
+  if (HEB.test(q.q)) { const K = KE[tag] || KE.info; L.push(sx("מבינים מה השאלה מבקשת", `[${[K[0], tag === "info" ? KE.infer[0] : KE.info[0], RKO].join("|")}]`, `ככה יודעים איך לחפש. ${K[1]}`, null, RZ[1])); }
   else { const S0 = ETX[q.tx].q.filter((x) => x[1] !== q.q).map((x) => x[6]); L.push(sx("השאלה באנגלית. מה שואלים בה?", `[${[E.qh, ...shuffle(S0).slice(0, 2)].map((t) => t.replace(/[{}]/g, "")).join("|")}]`, `כשמבינים את השאלה, יודעים מה לחפש בקטע. ${whLine(q.q)}`, null, ["כי ככה לא צריך לקרוא את הקטע", "כי התשובה תמיד מתחילה באותה מילה"])); }
   if (!ev) { const G = RX[q.tx].g, i = R(0, G.length - 1); L.push(sx(`אומרים בעברית, בכמה מילים, על מה כל פסקה. על מה פסקה ${i + 1}?`, `[${[G[i], ...shuffle(G.filter((_, j) => j !== i)).slice(0, 2)].join("|")}]`, `${G.map((g, j) => `${j + 1}. ${g}.`).join(" ")} ככה רואים מה חוזר בכולן.`)); }
   else {
@@ -65,7 +67,7 @@ function glPut(s, tx, w, T) { if (!GLS[tx] || !GLS[tx].some((x) => x[0] === w)) 
 const glKid = (s) => Object.entries((s && s.gl) || {}).map(([tx, G]) => [tx, Object.entries(G).filter(([w, v]) => Math.abs(v) === 1 && (GLS[tx] || []).some((x) => x[0] === w)).map(([w]) => [w, GLS[tx].find((x) => x[0] === w)[1]])]).filter((x) => x[1].length);
 /* למורה: על מה כל פסקה, והמילים הקשות. הילד לא רואה את זה */
 let gistO = false;
-const gistBox = (tx) => (enTx(tx) ? h("details", { open: gistO ? true : null, ontoggle: (e) => { gistO = e.target.open; } }, h("summary", {}, "הקטע בקיצור, בעברית"), h("ol.gist", {}, RX[tx].g.map((t) => h("li", {}, t))), h("p.note", {}, "מילים קשות: ", GLS[tx].slice().sort((a, b) => a[0].toLowerCase().localeCompare(b[0].toLowerCase())).map(([w, he], i) => [i > 0 && ", ", h("bdi", { dir: "ltr" }, w), ` ${he}`]), ".")) : null);
+const gistBox = (tx) => (ETX[tx] ? h("details", { open: gistO ? true : null, ontoggle: (e) => { gistO = e.target.open; } }, h("summary", {}, "הקטע בקיצור, בעברית"), h("ol.gist", {}, RX[tx].g.map((t) => h("li", {}, t))), h("p.note", {}, "מילים קשות: ", GLS[tx].slice().sort((a, b) => a[0].toLowerCase().localeCompare(b[0].toLowerCase())).map(([w, he], i) => [i > 0 && ", ", h("bdi", { dir: "ltr" }, w), ` ${he}`]), ".")) : null);
 /* מילים שהילד בדק: שורה לדוח */
 const glLine = (s) => glKid(s).map(([tx, W]) => `מילים שבדק בקטע ״${txName(tx)}״: ${W.map(([w, he]) => `${w} (${he})`).join(", ")}.`);
 /* כמה שאלות נשארו בקטע הנוכחי */
