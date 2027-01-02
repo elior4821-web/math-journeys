@@ -7,7 +7,7 @@ JS=r'''(only)=>{
  const ev=(t)=>{let s=String(t).replace(/\[([^\]|]*)(\|[^\]]*)?\]/g,"$1").replace(/[−]/g,"-").replace(/×|·/g,"*").replace(/:/g,"/").replace(/(\d) (\d+)\/(\d+)/g,"($1+$2/$3)").replace(/(\d+)\/(\d+)/g,(m,a,b)=>"("+a+"/"+b+")").replace(/%/g,"/100").replace(/(\d+|\))²/g,"$1**2").replace(/(\d+|\))³/g,"$1**3").replace(/√(\d+)/g,"Math.sqrt($1)");if(!/^[\d\s().+*\/-]|Math/.test(s)||/[a-zא-ת°,]/i.test(s.replace(/Math\.sqrt/g,"")))return null;try{const v=Function("return ("+s+")")();return typeof v==="number"?v:null}catch(e){return null}};
  const out={},T=Object.keys(STP).filter(n=>N[n]&&(!only||only.includes(n)));
  for(const n of T){const E=new Set();let c=0,eq=0;for(let k=0;k<160;k++){let q;try{q=N[n].gen?N[n].gen(k,{miss:[]}):N[n].I[k%N[n].I.length]}catch(e){E.add("gen "+e.message);continue}
-  for(const m of (MTH[n]?MTH[n].o.map(x=>x[0]):[null])){let L;try{L=STP[n](q,m)}catch(e){E.add("throw "+e.message+" | "+(q.x||q.q));continue}
+  for(const m of (MTH[n]?MTH[n].o.map(x=>x[0]):[null])){let L;try{L=STP[n](q.sx?{...q,x:q.sx}:q,m)}catch(e){E.add("throw "+e.message+" | "+(q.x||q.q));continue}
    if(!L||!L.length){E.add("none: "+(q.x||q.q));continue}c++;
    const id=(q.x||q.q)+(m?" ["+m+"]":"");let fin=null;
    L.forEach((s,i)=>{if(!s.d)E.add("no d: "+id);if(/undefined|NaN|null|Infinity/.test(JSON.stringify([s.d,s.x,s.y])))E.add("bad text: "+id+" "+JSON.stringify([s.d,s.x,s.y]).slice(0,200));

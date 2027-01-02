@@ -1,10 +1,11 @@
 /* ---------- משפחות הנושאים, מהקל לקשה ---------- */
 const FAMX = {
-  cnt: ["add10", "add20", "add", "place", "avert"], big: ["mulm", "mul1", "mul", "divm", "div1", "div", "mul21", "mul22", "divl", "order"],
-  frac: ["half", "frm", "frc", "frq", "frb", "fre", "fra", "frd", "frd2", "frx", "frxx"], dec: ["decm", "decc", "deca", "dec10", "decx"], pct: ["prc", "dsc", "grw"],
-  word: ["w0", "w1", "w2", "w3", "scl", "wq", "spd", "lnm", "lpr"], geo: ["shp", "angt", "per", "area", "tri", "trp", "cmp", "crc", "angv", "ang", "iso", "para", "pyt", "cong", "sim", "quadr"],
+  cnt: ["add10", "add20", "add", "place", "avert"], big: ["mulm", "mul1", "mul", "divm", "div1", "div", "mul21", "mul22", "divl", "div2", "est", "order", "ord2"],
+  frac: ["half", "frm", "frl", "frc", "frq", "frb", "fre", "frc2", "fra", "frd", "frd2", "fqu", "frx", "frxm", "frxx", "fdv", "fwh"], dec: ["decm", "decc", "decr", "deca", "frdc", "dec10", "decx", "decd", "rep"], pct: ["prc", "ppc", "pwh", "dsc", "grw"],
+  pol: ["shp", "angt", "prl", "dgn", "qd5", "til", "hgt"], rto: ["msr", "rat", "scl", "scm"],
+  word: ["w0", "w1", "w2", "wfr", "w3", "scl", "wq", "spd", "lnm", "lpr"], geo: ["shp", "angt", "per", "area", "pra", "tri", "tri2", "trp", "cmp", "cir1", "crc", "angv", "ang", "iso", "para", "pyt", "cong", "sim", "quadr"],
   alg: ["sqr", "sgn", "subs", "like", "eqa", "dis", "eqb", "eqc", "lin", "sys", "exp", "sqe", "fac", "bin", "trin", "quad", "parab", "slp", "lne", "dst", "qmd", "cir", "lgm", "vec"],
-  data: ["chart", "avg", "med", "wavg", "sdv", "prb", "prb2", "prd", "cnd", "brn", "nrm"], sol3: ["solm", "sol", "net", "vol", "sur", "latr", "vcyl", "vpyr", "sp3", "vec"],
+  data: ["chart", "avg", "med", "lik", "wavg", "sdv", "prb", "prb2", "prd", "cnd", "brn", "nrm"], sol3: ["solm", "sol", "net", "vol", "vlt", "sur", "latr", "vcyl", "vpyr", "sp3", "vec"],
   trig: ["pyt", "trg", "trs", "elv", "sinl", "cosl", "unt", "idn", "teq", "sp3"], seq: ["ari", "gse", "grw", "lgm"], calc: ["der", "ext", "inv", "tng", "chn", "itg", "dfi"],
   eread: ["lcase", "lname", "let", "lhear", "dec1", "dec2", "s1", "flu5", "s2", "s3", "flu6", "s4", "s5", "s9", "s10"], eword: ["ear", "v1", "v2", "v3", "v7", "v4", "v5", "v9", "v10"],
   egram: ["pron", "be", "ps", "pc", "past", "comp", "fut", "mod", "pcs", "con", "prf", "rel", "pas", "con2"], eord: ["ord"], talk: ["spk1", "spk2", "spk3"],
