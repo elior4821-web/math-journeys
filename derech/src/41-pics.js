@@ -66,6 +66,9 @@ const HEB = /[\u0590-\u05FF]/;
 const fracs = (t) => String(t).split(/([\d?]+\/[\d?]+)/).map((x) => { const m = /^([\d?]+)\/([\d?]+)$/.exec(x); return m ? h("span.fr", { role: "img", "aria-label": `${m[1]} חלקי ${m[2]}`, dir: "ltr" }, h("span", {}, m[1]), h("span", {}, m[2])) : x; });
 const expr = (t) => h("span.ex", { dir: HEB.test(t) ? "rtl" : "ltr" }, fracs(t));
 const lat = (t) => (HEB.test(t) ? h("bdi", {}, t) : expr(t));
+/* טקסט חופשי של המורה עם תרגיל בתוכו: התרגיל משמאל לימין, ושבר נראה כמו שבר. שעה (16:07) נשארת כמו שהיא */
+const MXP = /((?:\?|\d(?:[\d,.]*\d)?)(?:\/(?:\?|\d+))?%?(?:(?:\s*[+−×·÷=<>]\s*|\s+[:-]\s+)(?:\?|\d(?:[\d,.]*\d)?)(?:\/(?:\?|\d+))?%?)+)/;
+const mtx = (t) => String(t ?? "").split(/(\d{1,2}:\d{2}(?!\d))/).flatMap((p, i) => (i % 2 ? [p] : p.split(MXP).flatMap((x, j) => (j % 2 ? [h("bdi.ex", { dir: "ltr" }, fracs(x))] : fracs(x)))));
 const rich = (t) => String(t).split(/(\{[^}]*\})/).map((x) => (x[0] === "{" ? h("bdi.ex", { dir: "ltr" }, fracs(x.slice(1, -1))) : x));
 const plain = (t) => String(t || "").replace(/[{}]/g, "");
 const words = (q) => h("p.words", { dir: q.rtl ? "rtl" : "ltr", lang: q.rtl ? "he" : "en" }, q.x);
