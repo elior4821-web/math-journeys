@@ -105,7 +105,7 @@ const stC = new Map();
 const seedF = (t, f) => { let a = hashT(t); const o = Math.random; Math.random = () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; try { return f(); } finally { Math.random = o; } };
 function stepsOf(st) {
   if (!st || !STP[st.n] || !st.q || st.er) return null; const q = st.q, k = JSON.stringify([st.n, st.mt || "", q]);
-  if (!stC.has(k)) { let L = null; try { L = seedF(k, () => STP[st.n](q.sx ? { ...q, x: q.sx } : q, st.mt)); } catch {} if (L && q.so) L = [sx("איזה תרגיל מתאים לסיפור?", `[${q.so.join("|")}]`, q.sy, null, ["כי יש שני מספרים, ותמיד מחברים", "כי המספר הראשון גדול יותר"]), ...L]; const same = q.pic && JSON.stringify(q.pic); if (L && same) L.forEach((p) => { if (p.p && JSON.stringify(p.p) === same) p.p = null; }); stC.set(k, L && L.length ? L : null); if (stC.size > 400) stC.delete(stC.keys().next().value); }
+  if (!stC.has(k)) { let L = null; try { L = seedF(k, () => STP[st.n](q.sx || q.sq0 ? { ...q, x: q.sx || q.x, q: q.sq0 || q.q, pic: q.spc || q.pic } : q, st.mt)); } catch {} if (L && q.so) L = [sx(q.sd || "איזה תרגיל מתאים לסיפור?", `[${q.so.join("|")}]`, q.sy, null, ["כי יש שני מספרים, ותמיד מחברים", "כי המספר הראשון גדול יותר"]), ...L]; const same = q.pic && JSON.stringify(q.pic); if (L && same) L.forEach((p) => { if (p.p && JSON.stringify(p.p) === same) p.p = null; }); stC.set(k, L && L.length ? L : null); if (stC.size > 400) stC.delete(stC.keys().next().value); }
   return stC.get(k);
 }
 const blanks = (p) => p.x.flatMap((x) => [...x.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]));
