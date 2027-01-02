@@ -111,7 +111,7 @@ let parS = false;
 const vParents = (name) => { const I = parentsOf(name); return I ? h("details.par", { open: parS ? true : null, ontoggle: (e) => { parS = e.target.open; } }, h("summary", {}, "מה ההורים סיפרו"), h("dl", {}, parRows(I).map(([k, v]) => [h("dt", {}, k), h("dd", {}, v)]))) : null; };
 /* מה שיחק בהפסקות, ואם נשבר שיא */
 const gameRows = (s) => [...Object.keys(ARC).filter((g) => !ARC[g].free && todayBest(s, g) > 0).map((g) => { const v = todayBest(s, g), was = hi0(s, g); return `${ARC[g].t}: ${v}${v > was ? (was ? `, שיא חדש (הקודם היה ${was})` : ", השיא הראשון שלו") : v === was ? ", בדיוק כמו השיא" : `. השיא עדיין ${was}`}`; }),
-  ...["c4", "xo"].flatMap((k) => { const D = Object.values(s.r || {}).map((r) => (r || {}).duo).filter((d) => d && d.k === k && d.sc.g + d.sc.h > 0); return D.length ? [`${ARC[k].t}: הוא ניצח ${D.reduce((n, d) => n + d.sc.g, 0)}, אתה ${D.reduce((n, d) => n + d.sc.h, 0)}`] : []; })];
+  ...Object.keys(ARC).filter((k) => ARC[k].duo).flatMap((k) => { const D = Object.values(s.r || {}).flatMap((r) => (r ? [...(r.dl || []), ...(r.duo ? [[r.duo.k, r.duo.sc.g, r.duo.sc.h]] : [])] : [])).filter((d) => d[0] === k), g = D.reduce((n, d) => n + d[1], 0), z = D.reduce((n, d) => n + d[2], 0); return g + z ? [`${ARC[k].t}: הוא ניצח ${g}, אתה ${z}`] : []; })];
 function vReport() {
   const s = S, R = compute(s), F = R.F, M = Meet.summary(s.meet), dur = s.ended ? Math.round((s.ended - s.begun) / 60000) : null;
   const sub = (j) => R.T.filter((n) => N[n].s === j).sort((a, b) => depth(b) - depth(a));

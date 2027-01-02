@@ -23,12 +23,12 @@ const Cloud = {
   home(c) { return this.call({ a: "home", c }); },
   result(R, key) { const nm = {}; R.L.forEach((x) => { if (N[x[0]]) nm[x[0]] = N[x[0]].t; }); this.put("r:" + key, { a: "result", c: R.c, R: { ...R, nm }, pub: 1 }); },
   /* המורה */
-  kid(name) { if (!this.me()) return; const k = kidsRaw()[name]; if (!k || !k.id) return; const { res, hw, at, ...x } = k; this.put("k:" + k.id, { a: "kid", kid: { ...x, name, up: k.up || Date.now(), hwO: hw, hwP: hw ? hwPack(name, k) : null, hwS: hw ? hw.L.filter((y) => N[y.n]).map((y) => `${N[y.n].t}: ${y.c === 1 ? "תרגיל אחד" : `${y.c} תרגילים`}`).join(", ") + (hw.tr > 1 ? `, ${hw.tr} סיבובים` : "") : null } }); },
+  kid(name) { if (!this.me()) return; const k = kidsRaw()[name]; if (!k || !k.id) return; const { res, hw, at, ...x } = k; this.put("k:" + k.id, { a: "kid", kid: { ...x, name, hi: hiFor(name), up: k.up || Date.now(), hwO: hw, hwP: hw ? hwPack(name, k) : null, hwS: hw ? hw.L.filter((y) => N[y.n]).map((y) => `${N[y.n].t}: ${y.c === 1 ? "תרגיל אחד" : `${y.c} תרגילים`}`).join(", ") + (hw.tr > 1 ? `, ${hw.tr} סיבובים` : "") : null } }); },
   lesson(s) { if (!this.me() || !s || !s.id || s.home || s.screen !== "report") return; const id = s.id; clearTimeout(this.lt); this.lt = setTimeout(() => { try { this.put("l:" + id, { a: "lesson", L: lessonRow(s) }); } catch (e) { console.warn(e); } }, 2500); },
   async pull() {
     if (!this.me()) return; const c = this.cfg(); let r; try { r = await this.ask({ a: "pull", since: c.since || 0 }, 45000); } catch { this.err = "net"; render(); return; } if (!r || r.err) { this.err = (r && r.err) || "net"; render(); return; } this.err = "";
     const A = kidsRaw(), by = Object.fromEntries(Object.entries(A).map(([n, k]) => [k.id, n]));
-    for (const k of r.kids) { const { name, hwO, hwP, hwS, ...x } = k, n = by[k.id] || kidKey(name), o = A[n]; if (!o || o.id !== k.id || (o.up || 0) < k.up) A[n] = { res: [], at: 0, c: 5, tr: 1, ...o, ...x, hw: hwO || (o && o.hw) || null }; }
+    for (const k of r.kids) { const { name, hwO, hwP, hwS, hi, ...x } = k, n = by[k.id] || kidKey(name), o = A[n]; hiMerge(n, hi); if (!o || o.id !== k.id || (o.up || 0) < k.up) A[n] = { res: [], at: 0, c: 5, tr: 1, ...o, ...x, hw: hwO || (o && o.hw) || null }; }
     disk.set("derech-kids", A); Object.entries(A).forEach(([n, k]) => { if (!r.kids.some((x) => x.id === k.id) || r.kids.some((x) => x.id === k.id && x.up < (k.up || 0))) this.kid(n); });
     r.res.forEach((x) => x.R && resTake({ ...x.R, c: x.c })); disk.set("derech-side", { books: r.books, plans: r.plans, set: r.set, at: Date.now() }); disk.set("derech-cloud", { ...this.cfg(), since: r.now - 60000, last: Date.now() });
     /* שיעורים שנעשו במכשיר אחר שלו */
