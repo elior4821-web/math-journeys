@@ -167,7 +167,8 @@ const themeQ = (W, X) => (k) => {
   if (t === 3) { const V = [...w].map((c, i) => ("aeiou".includes(c) && i > 0 ? i : -1)).filter((i) => i >= 0); if (V.length && w.length > 3 && !/ /.test(w)) { const i = P(V), c = w[i]; return mc(`איזו אות חסרה? המילה היא ״${m}״`, [c, ...shuffle([..."aeiou"].filter((v) => v !== c)).slice(0, 3)], `כותבים {${w}}.`, "כותב לפי איך שזה נשמע בעברית.", {}, { x: w.slice(0, i) + "_" + w.slice(i + 1) }); } }
   return t === 1 ? mc(`איך אומרים ״${m}״ באנגלית?`, O(0), `{${w}} זה ${m}.`, "בוחר לפי האות הראשונה, או מנחש.") : mc(MEAN, O(1), `{${w}} זה ${m}. אפשר לבקש ממנו משפט קצר עם המילה.`, "קורא את המילה אבל לא יודע מה היא, או בוחר לפי מילה דומה.", {}, { x: w });
 };
-for (const [n, [t, g, w, x]] of Object.entries(THEMES)) { N[n] = { s: "en", t: `מילים: ${t}`, g, pre: [/ו/.test(g) && !/ה/.test(g) ? "v2" : "v1"], ask: "אפשר לתת לי משפט עם המילה?", hint: "אומרים את המילה בקול, וחושבים איפה כבר פגשנו אותה.", do: "שש מילים חדשות בכל פעם: לשמוע, לומר, לקרוא ולכתוב. בשיעור הבא מתחילים מאותן מילים, ורק אז מוסיפים.", gen: themeQ(bank(w), (x || "").split(/;\s*/).filter(Boolean).map((y) => y.trim().split("|"))) }; KID8.push(n); }
+const themeAdd = (n, [t, g, w, x], pre) => { N[n] = { s: "en", t: `מילים: ${t}`, g, pre: [pre], ask: "אפשר לתת לי משפט עם המילה?", hint: "אומרים את המילה בקול, וחושבים איפה כבר פגשנו אותה.", do: "שש מילים חדשות בכל פעם: לשמוע, לומר, לקרוא ולכתוב. בשיעור הבא מתחילים מאותן מילים, ורק אז מוסיפים.", gen: themeQ(bank(w), (x || "").split(/;\s*/).filter(Boolean).map((y) => y.trim().split("|"))) }; KID8.push(n); };
+for (const [n, v] of Object.entries(THEMES)) themeAdd(n, v, /ו/.test(v[1]) && !/ה/.test(v[1]) ? "v2" : "v1");
 /* לאן זה נכנס */
 Object.assign(TP.egram.st, { 4: ["pron", "be"], 5: ["ps"], 6: ["past"] }); Object.assign(TP.egram.up, { 4: ["ps", "can"], 5: ["pc", "thr", "can", "past"], 6: ["comp", "was", "goi", "sup"] });
 /* מה שדורש מורה שמקשיב, מקבל בבית תרגיל דומה עם תמונות */

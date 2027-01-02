@@ -8,17 +8,22 @@ const TY = { calc: "תרגיל", word: "סיפור", err: "למצוא את הט�
 let kidLive = { at: 0, hid: 0, y: 0 };
 const liveTag = () => { if (mode !== "remote") return null; const q = Date.now() - kidLive.at; return h("span.livet" + (kidLive.hid ? ".off" : q < 2500 ? ".on" : ""), { "data-live": 1 }, liveText()); };
 const liveText = () => { const st = S && S.plan && S.plan[S.i], r = st && S.r[S.i]; if (link !== "on") return "אין חיבור"; if (kidLive.hid) return `יצא מהמסך לפני ${mmss(Date.now() - kidLive.hid)}`; if (r && r.done) return "סיים"; const q = Date.now() - kidLive.at; return q < 2500 ? "כותב עכשיו" : kidLive.at ? `לא נגע כבר ${mmss(q)}` : "מסתכל"; };
+/* הקטע בפלאפון נשאר איפה שגללת. כשמשפט חדש מסומן, הקטע נגלל אליו */
+function kidText(T, q) {
+  const k = `${S.id}${q.tx || S.i}`, o = $(`.kidt[data-k="${k}"]`), y = o ? o.scrollTop : 0, mt = (e) => { const m = e && e.querySelector(".evm"); return m ? m.textContent.slice(0, 40) : ""; }, was = mt(o), d = h("div.kidt", { tabindex: 0, "data-k": k }, T);
+  requestAnimationFrame(() => { const m = d.querySelector(".evm"); d.scrollTop = y; if (m && mt(d) !== was) d.scrollTop += m.getBoundingClientRect().top - d.getBoundingClientRect().top - 44; }); return d;
+}
 function mirror(st, r) {
   const q = st.q, T = readBox(q, txMark(st, r)), dn = st.g === "own" && r.done;
-  return h("section.kidv", { "aria-label": "מה שהילד רואה עכשיו" }, h("div.kidh", {}, h("b", {}, "המסך שלו עכשיו"), liveTag()),
-    h("div.kidb", {}, T && h("div.kidt", { tabindex: 0 }, T), q.tag && h("p.note", {}, TAG[q.tag]), q.op ? h("p.tq", {}, q.q) : q.t === "aloud" ? [h("p.note", {}, q.q), words(q)] : st.k === "teach" && !stepsOf(st) ? [!q.L && !["lcase", "lhear"].includes(st.n) && [qBody(q), dots(st)], exLines(st)] : kidQ(st, r, true), dn && r.bad >= 0 && h("p.note", {}, `השלב הראשון שלא יצא: ${r.bad + 1}`)), tmarkRow(st, r));
+  return [h("section.kidv", { "aria-label": "מה שהילד רואה עכשיו" }, h("div.kidh", {}, h("b", {}, "המסך שלו עכשיו"), liveTag()),
+    h("div.kidb", {}, T && kidText(T, q), q.tag && h("p.note", {}, TAG[q.tag]), q.op ? h("p.tq", q.en ? { dir: "ltr", lang: "en" } : {}, q.q) : q.t === "aloud" ? [h("p.note", {}, q.q), words(q)] : st.k === "teach" && !stepsOf(st) ? [!q.L && !["lcase", "lhear"].includes(st.n) && [qBody(q), dots(st)], exLines(st)] : kidQ(st, r, true), dn && r.bad >= 0 && h("p.note", {}, `השלב הראשון שלא יצא: ${r.bad + 1}`)), tmarkRow(st, r)), q.tx && gistBox(q.tx)];
 }
 /* סימון בקטע שהילד רואה מיד */
 const tmarkRow = (st, r) => (q0Mk(st) && st.g !== "with" && st.k !== "teach" ? h("div.flags.tmk", {}, h("span.note", {}, "לסמן לו בקטע:"), [[1, "את הפסקה"], [2, "את המשפט שעוזר"]].map(([v, t]) => btn(t, () => tact({ type: "tmark", i: S.i, v }), "chip", { "aria-pressed": String(r.tm === v) }))) : null);
 const q0Mk = (st) => !!st.q.tx && (stepsOf(st) || []).some((x) => x.mk);
 const ansOf = (p) => blanks(p).map((a) => a.split("|")[0]);
 const ansRow = (L) => h("div.ansr", {}, h("b", {}, "התשובות: "), L.map((p, i) => blanks(p).length > 0 && h("span", {}, h("i", {}, i + 1), ansOf(p).map((a, j) => [j > 0 && " , ", lat(a)]))));
-const whyBox = (p, on, k) => p.y && h("section.guide", {}, h("div.good", {}, h("b", {}, "לשאול: למה עושים את זה?"), h("p", {}, rich(p.y)), btn(on ? "ההסבר מוצג אצלו" : "להראות לו את ההסבר", () => tact({ type: "why", i: S.i, k }), "chip", { "aria-pressed": String(!!on) })));
+const whyBox = (p, on, k) => p.y && h("section.guide", {}, h("div.good", {}, h("b", {}, p.yl ? "לשאול: מה כתוב במשפט, בעברית?" : "לשאול: למה עושים את זה?"), h("p", {}, rich(p.y)), btn(on ? (p.yl ? "התרגום מוצג אצלו" : "ההסבר מוצג אצלו") : p.yl ? "להראות לו את התרגום" : "להראות לו את ההסבר", () => tact({ type: "why", i: S.i, k }), "chip", { "aria-pressed": String(!!on) })));
 const setHow = (how, go) => () => { sheet = null; tact({ type: "how", how, go }); };
 /* שורה אחת: איך עובדים עכשיו, ואפשר לשנות */
 function howLine(st) {

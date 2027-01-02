@@ -93,10 +93,10 @@ function vHome1() {
 }
 /* ---------- סיום, ושליחת התוצאות ---------- */
 /* שורה אחת לכל תרגיל: נושא, שאלה, התשובה הנכונה, מה כתב בפעם הראשונה, מצב, רמזים, שניות, הסבר, סוג, ובאיזה שלב נפל */
-const qLine = (q) => { const c = q.t === "mc" && !q.x && !q.pic ? q.o.filter((o) => !HEB.test(o)) : []; return (short(q) + (c.length > 1 && c.length >= q.o.length - 1 ? ` (${c.slice().sort().join(" , ")})` : "")).slice(0, 170); };
+const qLine = (q) => { const c = q.t === "mc" && !q.x && !q.pic && !q.tx ? q.o.filter((o) => !HEB.test(o)) : []; return (short(q) + (c.length > 1 && c.length >= q.o.length - 1 ? ` (${c.slice().sort().join(" , ")})` : "")).slice(0, 170); };
 const hRow = ({ st, r }) => {
   const q = st.q, bad = hBad(st, r), ok = bad ? 2 : r.tries ? 1 : 0, L = st.g === "own" ? stepsOf(st) : null, j = L && r.o1 && r.o1.bad >= 0 ? r.o1.bad : -1;
-  const giv = q.t === "write" ? String(r.text || "").slice(0, 1800) : st.sim ? "" : j >= 0 ? ((r.o1.b || [])[j] || []).join(" , ") : r.dk ? "" : String(r.g1 || (L ? keyText(q) : ansText(st, r))).slice(0, 60), key = q.t === "write" ? (q.wk ? String(q.why || "").slice(0, 200) : "") : j >= 0 ? blanks(L[j]).map((x) => x.split("|")[0]).join(" , ") : keyText(q);
+  const giv = q.t === "write" ? String(r.text || "").slice(0, 1800) : st.sim ? "" : j >= 0 ? ((r.o1.b || [])[j] || []).join(" , ") : r.dk ? "" : String(r.g1 || (L ? keyText(q) : ansText(st, r))).slice(0, q.tx ? 100 : 60), key = q.t === "write" ? (q.wk ? plain(q.why).slice(0, 200) : "") : j >= 0 ? blanks(L[j]).map((x) => x.split("|")[0]).join(" , ") : keyText(q);
   return [st.n, qLine(q), key, giv, q.t === "write" ? 6 : st.sim ? (bad ? 5 : 3) : ok, (r.hn || []).filter(Boolean).length, Math.round((r.ans || r.ms || 0) / 1000), r.wa == null ? -1 : r.wa === 0 ? 1 : 0, st.er ? "e" : st.q.so ? "w" : "", j >= 0 ? `${j + 1}. ${plain(L[j].d).slice(0, 60)}` : ""]; };
 function hResult(s) { const X = itemsOf(s, () => true).filter((x) => x.r.done && !x.r.skip); return { v: 1, c: Home.code, n: s.name, g: s.grade, id: s.home.id, run: s.home.run, at: s.begun, end: Date.now(), sec: Math.round(Object.values(s.r).reduce((n, r) => n + Math.min(r.ms || 0, 600000), 0) / 1000), tot: hTotal(s), L: X.map(hRow), stuck: s.home.stuck, hi: Object.fromEntries(newHi(s).map((x) => [x.g, x.v])) }; }
 const resUrl = (R) => `${baseUrl()}#r=${zip(R)}`;

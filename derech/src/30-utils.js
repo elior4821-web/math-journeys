@@ -8,7 +8,7 @@ const FAMX = {
   alg: ["sqr", "sgn", "subs", "like", "eqa", "dis", "eqb", "eqc", "lin", "sys", "exp", "sqe", "fac", "bin", "trin", "quad", "parab", "slp", "lne", "dst", "qmd", "cir", "lgm", "vec"],
   data: ["pic1", "pic2", "chart", "avg", "med", "lik", "wavg", "sdv", "prb", "prb2", "prd", "cnd", "brn", "nrm"], sol3: ["solm", "sol", "net", "vol", "vlt", "sur", "latr", "vcyl", "vpyr", "sp3", "vec"],
   trig: ["pyt", "trg", "trs", "elv", "sinl", "cosl", "unt", "idn", "teq", "sp3"], seq: ["ari", "gse", "grw", "lgm"], calc: ["der", "ext", "inv", "tng", "chn", "itg", "dfi"],
-  eread: ["lcase", "lname", "let", "lhear", "lpic", "dec1", "cvcp", "dec2", "digp", "s1", "flu5", "s2", "s3", "flu6", "s4", "s5", "s9", "s10"], eword: ["ear", "v1", "v2", "v3", "v7", "v4", "v5", "v9", "v10", ...Object.keys(THEMES)],
+  eread: ["lcase", "lname", "let", "lhear", "lpic", "dec1", "cvcp", "dec2", "digp", "s1", "flu5", "s2", "s3", "e5", "flu6", "s4", "e6", "e7", "s5", "e8", "s9", "e9", "s10", "e10"], eword: ["ear", "v1", "v2", "v3", "v7", "v4", "v5", "v9", "v10", ...Object.keys(THEMES)],
   egram: ["pron", "be", "prp", "art", "imp", "ps", "can", "thr", "plu", "poss", "qw", "pc", "past", "was", "pirr", "objp", "som", "comp", "sup", "goi", "psc", "fut", "mod", "adv", "cnj", "pcs", "prf", "con", "pas", "ger", "usd", "rpt", "rel", "con2", "rpt2"], eord: ["ord"], talk: ["spk1", "spk2", "spk3"],
   lang: Object.keys(N).filter((n) => N[n].s === "la"), heb: ["hflu", "h3", "h4", "h5", "h6", "h7", "h8", "h9"], wr: ["wdes", "wstr", "wins", "wlet", "lwrite", "wopi", "wcmp", "wsum", "lw7", "lw8", "lw9"], rate: ["rt3", "rt4", "rt5", "rt6", "rt7", "rt9"]
 };

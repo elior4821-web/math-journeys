@@ -91,7 +91,7 @@ function stepUp(s, f, t = topicOf(f)) {
 /* לאן עולים מכאן: קודם אל מה שנפל, ואם אין, אל הרמה הבאה באותו נושא */
 const upOf = (s, f, t = topicOf(f)) => stepUp(s, f, t) || (oneOf(s) === f ? [...famOf(t)].filter((m) => famPre(t, m).includes(f) && status(s, m) !== "ok" && GR(m)[0] <= G0(s) + 1 && trackOk(s, m)).sort((a, b) => GR(a)[0] - GR(b)[0] || depth(a) - depth(b))[0] || null : null);
 const trackOk = (s, n) => s.grade < 10 || !/יח״ל/.test(N[n].g) || (s.grade % 1 ? !/, 3 יח״ל/.test(N[n].g) : !/4–5 יח״ל|, 5 יח״ל/.test(N[n].g));
-const adviceT = (s, t) => { const f = s.cur[t]; if (!f) return null; const k = streak(s, f); return { t, f, k, up: upOf(s, f, t), ready: k >= Math.max(NEED, s.hold[f] || 0) }; };
+const adviceT = (s, t) => { const f = s.cur[t]; if (!f) return null; const k = streak(s, f); return { t, f, k, up: upOf(s, f, t), ready: k >= Math.max(NEED, s.hold[f] || 0) && !leftTx(s, f) }; };
 /* ההודעה על הרמה שייכת רק לנושא שבו נמצאים עכשיו */
 const advice = (s) => { const st = s.plan[s.i]; return st && st.t && (st.k === "it" || st.k === "teach") ? adviceT(s, st.t) : null; };
 const NEED = 3;
@@ -276,6 +276,8 @@ function reduce0(s, role, a) {
     case "resume": if (at && st.k === "break") advance(s); return;
     case "duo": { if (st.k !== "break" || !run) return; if (["new", "quit"].includes(a.op) && r.duo && (a.op === "quit" || a.k !== r.duo.k) && r.duo.sc.g + r.duo.sc.h > 0) (r.dl = r.dl || []).push([r.duo.k, r.duo.sc.g, r.duo.sc.h]); if (a.op === "new" && ARC[a.k] && ARC[a.k].duo) { r.duo = duoNew(a.k, r.duo); r.game = a.k; } else if (a.op === "quit") delete r.duo; else if (a.op === "put") duoPut(r.duo, T || (a.as === "h" && link !== "on") ? "h" : "g", a.v); return; }
     case "score": if (it || st.k !== "break") return; r.game = a.game; (r.best = r.best || {})[a.game] = Math.max((r.best || {})[a.game] || 0, +a.v || 0); return "quiet";
+    /* תרגום של מילה בקטע באנגלית */
+    case "gl": if (st && q && q.tx) glPut(s, q.tx, a.w, T); return;
     case "away": if (run) r.away = (r.away || 0) + (+a.ms || 0); return "quiet";
   }
   if (!T) return;

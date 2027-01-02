@@ -252,11 +252,13 @@ const RK = {
 };
 const RKO = "מה אני חושב, גם בלי לקרוא", RZ = [["כי התשובה נמצאת תמיד במשפט הראשון", "כי צריך להעתיק לתשובה משפט שלם"], ["כי ככה לא צריך לקרוא את הקטע", "כי התשובה הארוכה היא תמיד הנכונה"]];
 /* משפטים: נקודה, שאלה או קריאה, עם המירכאות שסוגרות אותם. ״…?״ שאל״ נשאר משפט אחד */
-const snC = {}; const sentsOf = (tx) => snC[tx] || (snC[tx] = TX[tx].flatMap((p, pi) => (p.tb ? p.tb.map((r, j) => ({ p: pi, t: r.join(": "), tb: j + 1 })) : p.match(/.*?(?:\.״?|…״?|[?!](?!״)|[?!]״(?= ״|$))(?= |$)|.+$/g).map((t) => ({ p: pi, t: t.trim() }))).filter((x) => x.t)));
+const snC = {}; /* באנגלית משפט נגמר רק כשאחריו אות גדולה, מספר או מירכאות */
+const ENS = /.*?[.?!…]"?(?=\s+["A-Z0-9]|\s*$)|.+$/g;
+const sentsOf = (tx) => snC[tx] || (snC[tx] = TX[tx].flatMap((p, pi) => (p.h ? [] : p.tb ? p.tb.map((r, j) => ({ p: pi, t: r.join(": "), tb: j + 1 })) : p.match(/[א-ת]/.test(p) ? /.*?(?:\.״?|…״?|[?!](?!״)|[?!]״(?= ״|$))(?= |$)|.+$/g : ENS).map((t) => ({ p: pi, t: t.trim() }))).filter((x) => x.t)));
 /* איפה המשפט בקטע: [ראשון, אחרון] */
 const evAt = (tx, ev) => { const S0 = sentsOf(tx), i = S0.findIndex((x) => x.t.includes(ev)); if (i >= 0) return [i, i]; for (let a = 0; a < S0.length - 1; a++) if (S0[a].p === S0[a + 1].p && `${S0[a].t} ${S0[a + 1].t}`.includes(ev)) return [a, a + 1]; return null; };
 /* משפט ארוך מתקצר לפי פסיקים, סביב החלק החשוב */
-const LSN = 96, qFix = (t) => { /* גרשיים של ראשי תיבות, כמו תנ״ך וק״מ, הם לא מירכאות */ t = t.replace(/([א-ת])״([א-ת])(?![א-ת״])/g, "$1\u0001$2").replace(/\.(״?)$/, "$1"); const i = t.lastIndexOf("״"), r = (t.match(/״/g) || []).length % 2 ? (t.slice(0, i) + t.slice(i + 1)).replace(/\.$/, "") : t; return r.replace(/\u0001/g, "״"); };
+const LSN = 96, qFix = (t) => { if (!/[א-ת]/.test(t)) { const a = (t.match(/"/g) || []).length; return a % 2 ? t.replace(a === 1 ? /"/ : /"(?=[^"]*$)/, "") : t; } /* גרשיים של ראשי תיבות, כמו תנ״ך וק״מ, הם לא מירכאות */ t = t.replace(/([א-ת])״([א-ת])(?![א-ת״])/g, "$1\u0001$2").replace(/\.(״?)$/, "$1"); const i = t.lastIndexOf("״"), r = (t.match(/״/g) || []).length % 2 ? (t.slice(0, i) + t.slice(i + 1)).replace(/\.$/, "") : t; return r.replace(/\u0001/g, "״"); };
 function snCut(t, ev) {
   t = t.replace(/\.$/, ""); if (t.length <= LSN) return qFix(t); const G = []; let s = ""; for (let i = 0; i < t.length; i++) { s += t[i]; if (/[,:]/.test(t[i]) && t[i + 1] === " ") { G.push(s); s = ""; } } if (s) G.push(s);
   const len = (a, b) => G.slice(a, b + 1).join("").trim().length, seg = (c) => { let n = 0; for (let i = 0; i < G.length; i++) { n += G[i].length; if (c < n) return i; } return G.length - 1; }, p = ev ? Math.max(0, t.indexOf(ev)) : 0; let a = seg(p), b = ev ? seg(Math.min(t.length, p + ev.length) - 1) : a;
@@ -265,7 +267,8 @@ function snCut(t, ev) {
 }
 const snAt = (tx, ev) => { const z = evAt(tx, ev), S0 = sentsOf(tx); return z ? (S0[z[0]].tb ? S0[z[0]].t : snCut(S0.slice(z[0], z[1] + 1).map((x) => x.t).join(" "), ev)) : ev; };
 /* שני משפטים אחרים מאותו קטע: רחוקים מהמשפט הנכון, ובלי מילים משותפות עם השאלה ועם התשובה */
-const stm = (t) => new Set(t.replace(/[^א-ת0-9 ]/g, " ").split(/\s+/).map((w) => (w.length > 4 ? w.replace(/^[והבלכמש]/, "") : w)).filter((w) => w.length > 2).map((w) => w.slice(0, 4)));
+const ESW = new Set("the and was were that with they their this from have when what which who for you your not but are his her him them our she then than very more most only all every some into about after before because people want".split(" "));
+const stm = (t) => !/[א-ת]/.test(t.replace(/[א-ת]\S*/g, "")) && /[a-z]{3}/i.test(t) ? new Set(t.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !ESW.has(w)).map((w) => w.slice(0, 4))) : new Set(t.replace(/[^א-ת0-9 ]/g, " ").split(/\s+/).map((w) => (w.length > 4 ? w.replace(/^[והבלכמש]/, "") : w)).filter((w) => w.length > 2).map((w) => w.slice(0, 4)));
 function snOther(q, at, ev) {
   const S0 = sentsOf(q.tx), tb = S0[at[0]].tb, W = stm(`${q.q} ${q.o[0]} ${ev}`), L = S0.map((x, i) => ({ ...x, i })).filter((x) => (tb ? x.tb > 1 && x.p === S0[at[0]].p && x.i !== at[0] : !x.tb && (x.i < at[0] - 1 || x.i > at[1] + 1) && x.t.length > 17)).map((x) => ({ ...x, n: [...stm(x.t)].filter((w) => W.has(w)).length }));
   const C0 = shuffle(L).sort((a, b) => a.n - b.n).slice(0, 5), a = C0[0], b = C0.slice(1).find((x) => x.p !== (a || {}).p && x.n <= C0[Math.min(2, C0.length - 1)].n) || C0[1]; return [a, b].filter(Boolean).map((x) => (x.tb ? x.t : snCut(x.t)));

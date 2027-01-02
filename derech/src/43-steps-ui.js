@@ -23,7 +23,7 @@ const stepLines = (p, mk) => { let k = 0; return p.x.map((x) => { const [n, e] =
 const cellDone = (v, cls = "") => h("b.bv" + cls, { dir: HEB.test(v) ? "rtl" : "ltr" }, lat(v));
 /* שורת שלב. s0 = now | ok | fix | bad | shown | wait */
 function stepRow(i, p, { s0 = "", lines, pic, why, small, extra, ask, head = true } = {}) {
-  return h("li.sr" + (s0 ? "." + s0 : "") + (small ? ".sm" : ""), { "aria-current": s0.startsWith("now") ? "step" : null }, h("span.sn", { "aria-hidden": "true" }, s0 === "ok" ? "✓" : i + 1), h("div.sb", {}, head && h("p.sd", {}, rich(p.d)), lines, pic && p.p ? picture(p.p) : ask && p.pb && picture(p.pb), why && p.y && h("p.sy", {}, h("b", {}, "למה? "), rich(p.y)), extra));
+  return h("li.sr" + (s0 ? "." + s0 : "") + (small ? ".sm" : ""), { "aria-current": s0.startsWith("now") ? "step" : null }, h("span.sn", { "aria-hidden": "true" }, s0 === "ok" ? "✓" : i + 1), h("div.sb", {}, head && h("p.sd", {}, rich(p.d)), lines, pic && p.p ? picture(p.p) : ask && p.pb && picture(p.pb), why && p.y && h("p.sy", {}, h("b", {}, `${p.yl || "למה?"} `), rich(p.y)), extra));
 }
 /* הדוגמה הפתורה: שלבים שנפתחו עד עכשיו */
 function showSteps(st, r) {
@@ -58,7 +58,7 @@ function withSteps(st, r, look) {
   for (let i = 0; i <= at && i < L.length; i++) {
     const p = L[i], done = !!sv[i], past = i < at;
     if (past || (done && r.done && i < L.length - 1)) { rows.push(stepRow(i, p, { s0: sv[i] === "ok" ? "ok" : "fix", small: true, lines: stepLines(p, (k, a) => cellDone(((r.b || [])[i] || [])[k] || a.split("|")[0], ".f")) })); continue; }
-    if (done) { rows.push(stepRow(i, p, { s0: sv[i] === "ok" ? "ok" : "fix", lines: stepLines(p, (k, a) => cellDone(((r.b || [])[i] || [])[k] || a.split("|")[0], ".f")), pic: true, why: (r.yy || [])[i], extra: !look && h("div.fb.yes", { role: "status" }, h("b", {}, blanks(p).length ? "נכון." : "קראתם?"), !(r.yy || [])[i] && p.y && h("p", {}, alone() ? "למה עשינו את זה? חושבים, ואז פותחים." : "למה עושים את זה? מספרים למורה."), alone() && h("div.row", {}, !(r.yy || [])[i] && p.y && btn("להראות למה", () => send("why", { k: i }), "second"), !r.done && btn("לשלב הבא", () => send("open", { alone: true }), "primary"))) })); continue; }
+    if (done) { rows.push(stepRow(i, p, { s0: sv[i] === "ok" ? "ok" : "fix", lines: stepLines(p, (k, a) => cellDone(((r.b || [])[i] || [])[k] || a.split("|")[0], ".f")), pic: true, why: (r.yy || [])[i], extra: !look && h("div.fb.yes", { role: "status" }, h("b", {}, blanks(p).length ? "נכון." : "קראתם?"), !(r.yy || [])[i] && p.y && h("p", {}, p.yl ? (alone() ? "מה כתוב במשפט, בעברית? חושבים, ואז בודקים." : "מה כתוב במשפט, בעברית? מספרים למורה.") : alone() ? "למה עשינו את זה? חושבים, ואז פותחים." : "למה עושים את זה? מספרים למורה."), alone() && h("div.row", {}, !(r.yy || [])[i] && p.y && btn(p.yl ? "להראות את התרגום" : "להראות למה", () => send("why", { k: i }), "second"), !r.done && btn("לשלב הבא", () => send("open", { alone: true }), "primary"))) })); continue; }
     const q = blanks(p).length, hn = (r.hn || [])[i] || 0;
     const hp = hideAns(st, [p], [((look ? r.b : mine().b) || [])[i]], L.slice(0, i).flatMap((z) => blanks(z)).map((a) => parseNum(a.split("|")[0])).filter((v) => v != null).map(Math.abs))[0];
     rows.push(stepRow(i, hp, { s0: r.no ? "now bad" : "now", ask: true, lines: stepLines(hp, (k, a) => cellAsk(st, r, i, k, a, { look })), pic: hn > 0, why: hn > 0, extra: [
