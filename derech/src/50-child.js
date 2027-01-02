@@ -18,13 +18,13 @@ function answer(st, r, look) {
   }
   if (q.t === "order") {
     const seq = L.seq, put = (s2) => { local.seq = s2; later(() => ({ seq: local.seq })); render(); };
-    return [h("div.line", { dir: "ltr", "aria-label": "המשפט" }, seq.length ? seq.map((w, j) => h("button.tile.up", { type: "button", disabled: off, onclick: () => put(seq.filter((_, x) => x !== j)) }, q.w[w])) : h("span.note", { dir: "rtl" }, look ? "עוד לא התחיל" : "לוחצים על המילים לפי הסדר")),
+    return [h("div.line", { dir: "ltr", "aria-label": "המשפט" }, seq.length ? seq.map((w, j) => h("button.tile.up", { type: "button", disabled: off, onclick: () => put(seq.filter((_, x) => x !== j)) }, q.w[w])) : h("span.note", { dir: "rtl" }, look ? "עוד לא התחיל" : q.ld ? "לוחצים על האותיות לפי הסדר" : "לוחצים על המילים לפי הסדר")),
       !r.done && h("div.bank", { dir: "ltr" }, st.ord.map((w) => h("button.tile", { type: "button", disabled: off || seq.includes(w), "aria-pressed": String(seq.includes(w)), onclick: () => put([...local.seq, w]) }, q.w[w]))), !off && nextBtn(seq.length !== q.w.length, () => ({ seq: local.seq }))];
   }
   return null;
 }
 const KIDWHY = new Set([...KID8, "pron", "be", "ps", "pc", "past", "comp", "ord"]);
-const qBody = (q) => [q.t === "order" && h("p.lead", {}, "בונים את המשפט באנגלית:"), h("h1.ask", {}, rich(q.q)), q.pic && picture(q.pic), q.t === "aloud" ? q.x && words(q) : q.x && h(HEB.test(q.x) && / /.test(q.x) ? "p.big.sen" : "p.big", {}, expr(q.x))];
+const qBody = (q) => [q.t === "order" && h("p.lead", {}, q.ld || "בונים את המשפט באנגלית:"), h("h1.ask", {}, rich(q.q)), q.pic && picture(q.pic), q.t === "aloud" ? q.x && words(q) : q.x && h(HEB.test(q.x) && / /.test(q.x) ? "p.big.sen" : "p.big", {}, expr(q.x))];
 const readBox = (q) => (q.tx ? h("article.text", {}, TX[q.tx].map((p) => h("p", {}, p))) : q.text ? h("article.text", { dir: "ltr", lang: "en" }, h("p", {}, q.text)) : null);
 const bar0 = () => { const st = S.plan[S.i]; return h("div.prog" + (isTeen(S) ? ".tn" : ""), {}, gainV(S, progress(S)), h("p.note", {}, mark(SCOL[N[st.n].s]), " ", st.win ? "אחרונה, וממשיכים" : howOf(S).g !== "chk" && N[st.n].s === "ma" ? N[st.n].t : kidT(S, st.t).t, cntOf(S) && h("b.cnt", {}, cntOf(S).c ? `תרגיל ${cntOf(S).k} מתוך ${cntOf(S).c}` : `תרגיל ${cntOf(S).k}`))); };
 /* דוגמה פתורה שהמורה מסביר ממנה */

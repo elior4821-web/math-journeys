@@ -22,8 +22,19 @@ function storyOf(q) {
   return S3([`${a} תפוחים מתחלקים שווה בשווה ל-${b} שקיות. כמה תפוחים יש בכל שקית?`, `${a} ילדים מסתדרים ב-${b} קבוצות שוות. כמה ילדים יש בכל קבוצה?`, `שילמו ${a} שקלים על ${b} משחקים באותו מחיר. כמה שקלים עולה משחק אחד?`], [X, `${a} × ${b}`, `${a} − ${b}`], `מחלקים ל-${b} חלקים שווים.`);
 }
 /* תלמיד אחר פתר וטעה. בונים מהטעויות המוכרות של השאלה */
-function errOf(q) {
+/* למצוא את הטעות. אחת לארבע פעמים אין טעות, כדי שבאמת יבדקו. okv: הפתרון שהוצג נכון, ואז בסוף פותרים תרגיל אחר */
+const NOER = ["לא טעה, התשובה נכונה", "אין טעות, המשפט נכון"], noEn = (t) => t.replace(/[a-z']+/gi, "#");
+/* בשפה: המסיחים הם טעויות אחרות מאותו נושא, שלא מזכירות מילה מהמשפט הזה */
+const LDG = {}; const ldgOf = (n) => { if (!LDG[n]) { const D = N[n], M = new Set(); for (let i = 0; i < 60; i++) { let q; try { q = D.gen ? D.gen(i, { miss: [], tm: false }) : D.sets ? D.sets.flat()[i] : D.I[i]; } catch {} if (q && q.diag) Object.values(q.diag).forEach((t) => t && M.add(t)); } LDG[n] = [...M]; } return LDG[n]; };
+function errLang(q, n) {
+  if (q.t !== "mc" || q.pic || !/___/.test(q.x || "") || /״/.test(q.q)) return null; const D = Object.entries(q.diag || {}).filter(([k, t]) => t && q.o.slice(1).includes(k)); if (!D.length || ldgOf(n).length < 2) return null;
+  const okv = R(0, 3) === 0, [w, d] = okv ? [q.o[0], NOER[1]] : P(D), X = q.x.replace("___", w), has = new Set((X.toLowerCase().match(/[a-z']+/g) || [])), mine = D.filter((x) => x[0] !== w).map((x) => x[1]), ok = (t) => t !== d && !(t.toLowerCase().match(/[a-z']{2,}/g) || []).some((y) => has.has(y));
+  const C = [...new Set([...shuffle(mine), ...shuffle(ldgOf(n).filter((t) => !mine.includes(t)))])].filter(ok), O = []; for (const t of C) if (O.length < (okv ? 3 : 2) && ![d, ...O].some((y) => noEn(y) === noEn(t))) O.push(t); for (const t of C) if (O.length < 2 && !O.includes(t)) O.push(t);
+  return O.length ? { t: "mc", q: "תלמיד אחר כתב ככה. יש כאן טעות?", x: X, o: [d, ...O, ...(okv ? [] : [NOER[1]])], why: q.why, weak: "אומר שמשהו לא נשמע טוב, ולא יודע לומר מה.", ask: q.ask, diag: okv ? Object.fromEntries(O.map((t) => [t, "חיפש טעות גם כשהמשפט נכון"])) : { [NOER[1]]: "לא בדק את המשפט" }, okv } : null;
+}
+function errOf(q, n) {
+  if (n && N[n].s !== "ma") return errLang(q, n);
   const D = Object.entries(q.diag || {}).filter(([k, t]) => t && k !== "" && k !== String(q.a) && !(q.t === "num" && !isFinite(+k))); if (!D.length || q.t === "aloud" || q.t === "write" || q.t === "order") return null;
-  const [w, d] = P(D), W = mn(w), O = [...new Set([d, ...shuffle([...new Set(D.map((x) => x[1]))].filter((t) => t !== d)).slice(0, 2), "העתיק מספר לא נכון", "לא טעה, התשובה נכונה"])].slice(0, 4);
-  return { t: "mc", q: q.x ? "תלמיד אחר פתר ככה. מה הוא עשה לא נכון?" : `${q.q} תלמיד אחר ענה ${/[א-ת]/.test(W) ? `״${W}״` : `{${W}}`}. מה הוא עשה לא נכון?`, x: q.x ? (/\?/.test(q.x) ? q.x.replace("?", W) : /\{x = \?\}/.test(q.q) ? `${q.x}  ,  x = ${W}` : / = /.test(q.x) || /[א-ת]/.test(q.x) ? `${q.x}  :  ${W}` : `${q.x} = ${W}`) : null, pic: q.pic || undefined, o: O, why: `${q.why}`, weak: "מסתכל רק על התשובה, ולא על הדרך.", diag: { "לא טעה, התשובה נכונה": "לא בדק את החישוב" } };
+  const okv = R(0, 3) === 0, key = String(q.t === "num" ? q.a : q.o[0]), [w, d] = okv ? [key, NOER[0]] : P(D), W = mn(w), all = [...new Set(D.map((x) => x[1]))].filter((t) => t !== d), O = [...new Set([d, ...shuffle(all).slice(0, 2), "העתיק מספר לא נכון", NOER[0]])].slice(0, 4);
+  return { t: "mc", q: q.x ? "תלמיד אחר פתר ככה. יש כאן טעות?" : `${q.q} תלמיד אחר ענה ${/[א-ת]/.test(W) ? `״${W}״` : `{${W}}`}. יש כאן טעות?`, x: q.x ? (/\?/.test(q.x) ? q.x.replace("?", W) : /\{x = \?\}/.test(q.q) ? `${q.x}  ,  x = ${W}` : / = /.test(q.x) || /[א-ת]/.test(q.x) ? `${q.x}  :  ${W}` : `${q.x} = ${W}`) : null, pic: q.pic || undefined, o: O, why: `${q.why}`, weak: "מסתכל רק על התשובה, ולא על הדרך.", diag: okv ? Object.fromEntries(O.slice(1).map((t) => [t, "חיפש טעות גם כשהתשובה נכונה"])) : { [NOER[0]]: "לא בדק את החישוב" }, okv };
 }

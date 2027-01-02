@@ -151,7 +151,8 @@ function push(s, t, n, x = {}) {
   const H0 = howOf(s), l = s.plan[s.plan.length - 1]; let q = l && l.er && l.n === n && l.m === s.m ? l.q0 : pickQ(s, n); const st = { k: "it", t, n, m: s.m, q, ...x };
   if (H0.g !== "chk" && !x.pr && !x.win) {
     const k = itemsOf(s, (y) => y.m === s.m && y.n === n && !y.er).length, ty = H0.ty === "mix" ? ["calc", "word", "err"][k % 3] : H0.ty || "calc";
-    if (!(l && l.er)) { if (ty === "word") { const w = storyOf(q); if (w) st.q = q = w; } if (ty === "err") { const e = errOf(q); if (e) { st.er = 1; st.q0 = q; st.q = q = e; } } }
+    /* ביקשו סיפור או ״למצוא את הטעות״, ולא כל תרגיל מתאים לזה: מחפשים אחד שמתאים */
+    if (!(l && l.er) && (ty === "word" || ty === "err")) { const F = ty === "word" ? storyOf : errOf; let w = F(q, n); for (let i = 0; i < 24 && !w; i++) { const q2 = pickQ(s, n); w = F(q2, n); if (w) q = q2; } if (w) { if (ty === "err") { st.er = 1; st.q0 = w.okv ? pickQ(s, n) : q; } st.q = q = w; } }
     if (MTH[n]) st.mt = mthOf(s, n); if (!st.er && (H0.g === "with" || H0.g === "own") && stepsOf(st)) st.g = H0.g;
   }
   if (q.pic === null) delete q.pic; if (q.o) st.ord = ord(q.o); if (q.w) { do st.ord = ord(q.w); while (joinW(q, st.ord) === q.w.join(" ")); } s.plan.push(st); return true; }

@@ -30,10 +30,11 @@ function partBar() {
   return h("section.pbar" + (ms <= 0 ? ".over" : ""), {}, h("button.pbs", { type: "button", "aria-label": "חלקי השיעור", onclick: () => { sheet = sheet === "parts" ? null : "parts"; render(); } }, S.pl.map((x, i) => h("i" + (i < S.pi ? ".d" : i === S.pi ? ".on" : ""), { style: `flex:${x.m}` }, i === S.pi && h("u", { "data-pf": 1, style: `width:${partPc()}%` })))), h("div.pbt", {}, h("p", {}, h("b", {}, partN(p)), h("span", { "data-pt": 1 }, partTxt())), nx0 && btn(`הלאה: ${PT[nx0.k]}`, partGo(S.pi + 1), "chip")));
 }
 const partPc = () => { const p = partNow(); return p ? Math.min(100, Math.max(3, 100 - partLeft() / (p.m * 600))) : 0; };
-const partGoT = (n, g, c, ty) => () => { const t = topicOf(n), he = TP[t].s === "he", st0 = hasSt(n); sheet = null; tact({ type: "goto", v: { t, n, how: he ? undefined : { g: st0 || g === "show" ? g : "ask", ty: (st0 && ty) || "calc", c: c || null }, mt: mthOf(S, n) } }); render(); };
+const partGoT = (n, g, c, ty) => () => { const t = topicOf(n), he = TP[t].s === "he", st0 = hasSt(n) && !(g === "own" && N[n].s !== "ma" && !ty); sheet = null; tact({ type: "goto", v: { t, n, how: he ? undefined : { g: st0 || g === "show" ? g : "ask", ty: (st0 && ty) || "calc", c: c || null }, mt: mthOf(S, n) } }); render(); };
 /* קובעים נושא לחלק ההסבר ולחלק התרגול שאחריו */
 const partSet = (n) => () => { const L = S.pl.map((p) => ({ ...p })), i = S.pi, o = L[i].n; for (let j = i; j < L.length; j++) { if (!["exp", "prac"].includes(L[j].k)) continue; if (L[j].n === o) L[j].n = n; else break; } tact({ type: "parts", L, i }); render(); };
-const cTy = {}; const canTy = (n, ty) => { const k = n + ty; if (cTy[k] == null) { cTy[k] = false; for (let i = 0; i < 8 && !cTy[k]; i++) { try { cTy[k] = !!(ty === "word" ? storyOf : errOf)(pickQ(S, n)); } catch {} } } return cTy[k]; };
+const qAny = (n, i) => { const D = N[n]; return D.gen ? D.gen(i, { miss: [], tm: false }) : D.sets ? D.sets[0][0] : P(D.I); };
+const cTy = {}; const canTy = (n, ty) => { const k = n + ty; if (cTy[k] == null) { cTy[k] = false; for (let i = 0; i < 8 && !cTy[k]; i++) { try { cTy[k] = !!(ty === "word" ? storyOf : errOf)(qAny(n, i), n); } catch {} } } return cTy[k]; };
 let partPick = false;
 function partBody(left) {
   const p = partNow(), name = S.name, K = kidsRaw()[name] || {}, px = planNext(name), n = p.n, T = S.pl.map((x) => x.n).filter(Boolean), nx0 = S.pl[S.pi + 1], ended = p.k === "game" && S.plan.slice(0, S.i).some((x, i) => x.k === "break" && (S.r[i] || {}).ms), head = (t, x) => [h("h1", {}, t), x && h("p.lead", {}, x)]; let B;

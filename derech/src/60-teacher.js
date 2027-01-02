@@ -15,7 +15,7 @@ const subsOf = (s, t, low) => [...famOf(t)].filter((n) => (status(s, n) !== unde
 const STT = (s, n) => (curHas(s, n) ? "באימון" : status(s, n) === "ok" ? "יציב" : status(s, n) === "no" ? "צריך חיזוק" : "");
 let openT = {}, lowO = {};
 function gotoList() {
-  const go = (v) => () => { openT = {}; if (TP[v.t].s === "ma") { openHow(v.t, v.n); return; } sheet = null; tact({ type: "goto", v }); }, all = topicsOf(S.grade), last = [...S.plan].reverse().find((x) => x.t && !TP[x.t].hid)?.t, seen = new Set(S.plan.filter((x) => x.t).map((x) => x.t));
+  const go = (v) => () => { openT = {}; if (TP[v.t].s === "ma" || (TP[v.t].s !== "he" && (v.n ? hasSt(v.n) : [...famOf(v.t)].some((n) => hasSt(n) && inLevel(S, n))))) { openHow(v.t, v.n); return; } sheet = null; tact({ type: "goto", v }); }, all = topicsOf(S.grade), last = [...S.plan].reverse().find((x) => x.t && !TP[x.t].hid)?.t, seen = new Set(S.plan.filter((x) => x.t).map((x) => x.t));
   const node = (t, n) => btn([h("b", {}, N[n].t), h("small", {}, `כיתה ${N[n].g}${STT(S, n) ? `, ${STT(S, n)}` : ""}`)], go({ t, n }), "item sub");
   const row = (t) => h("div.trow", {}, h("div.thead", {}, btn([h("b", {}, tn(t, S.grade)), h("small", {}, `${SUBJ[TP[t].s]}${S.cur[t] ? `, באימון: ${N[S.cur[t]].t}` : seen.has(t) ? ", כבר היה היום" : ""}`)], go({ t }), "item"), famOf(t).size > 1 && t !== "rate" && h("button.tog", { type: "button", "aria-expanded": String(!!openT[t]), onclick: () => { openT[t] = !openT[t]; render(); } }, openT[t] ? "לסגור" : "לבחור בדיוק")),
     openT[t] && h("div.subs", {}, subsOf(S, t).map((n) => node(t, n)), subsOf(S, t, true).length > 0 && (lowO[t] ? subsOf(S, t, true).map((n) => node(t, n)) : btn("להראות גם רמות נמוכות יותר", () => { lowO[t] = 1; render(); }, "link"))));

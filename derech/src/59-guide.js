@@ -16,7 +16,7 @@ const whyBox = (p, on, k) => p.y && h("section.guide", {}, h("div.good", {}, h("
 const setHow = (how, go) => () => { sheet = null; tact({ type: "how", how, go }); };
 /* שורה אחת: איך עובדים עכשיו, ואפשר לשנות */
 function howLine(st) {
-  const H0 = howOf(S), c = cntOf(S), n = st.stay || st.n; if (N[n].s !== "ma" || !hasSt(n)) return null;
+  const H0 = howOf(S), c = cntOf(S), n = st.stay || st.n; if (!hasSt(n)) return null;
   return h("div.howl", {}, h("span", {}, st.k === "teach" ? "דוגמה פתורה" : GT[H0.g][0], H0.g !== "chk" && H0.ty && H0.ty !== "calc" && `, ${TY[H0.ty]}`, c && (c.c ? `, תרגיל ${c.k} מתוך ${c.c}` : `, תרגיל ${c.k}`), MTH[n] && `, ${MTH[n].o.find((x) => x[0] === mthOf(S, n))[1]}`), btn("לשנות", () => { openHow(st.t, n, true); }, "chip"));
 }
 /* הדוגמה הפתורה */
@@ -55,7 +55,7 @@ function howSheet(close) {
   return h("div.sheet", {}, h("h2", {}, V.now ? "איך ממשיכים" : tn(V.t, S.grade)),
     ex && h("div.exact", {}, h("p", {}, h("span.note", {}, "הנושא המדויק: "), h("b", {}, N[V.n].t), h("small", {}, ` כיתה ${N[V.n].g}`)), !V.now && L.length > 1 && btn(V.all ? "לסגור" : "להחליף", () => { V.all = !V.all; render(); }, "chip"), V.all && h("div.subs", {}, L.map((n) => btn([h("b", {}, N[n].t), h("small", {}, `כיתה ${N[n].g}${STT(S, n) ? `, ${STT(S, n)}` : ""}`)], () => { V.n = n; V.all = false; V.mt = mthOf(S, n); if (!hasSt(n) && !["chk", "ask"].includes(V.g)) V.g = "ask"; render(); }, "item sub", { "aria-pressed": String(n === V.n) })))),
     h("div.gops", { role: "radiogroup", "aria-label": "מה עושים" }, G0.map((g) => h("button.gop", { type: "button", role: "radio", "aria-checked": String(V.g === g), onclick: () => { V.g = g; render(); } }, h("b", {}, GT[g][0]), h("small", {}, GT[g][1])))),
-    ex && V.g !== "show" && segR("סוג התרגילים", Object.entries(TY).map(([k, t]) => [k, t]), V.ty, (k) => { V.ty = k; }), ex && V.g !== "show" && segR("כמה תרגילים", [[3, "3"], [5, "5"], [8, "8"], [12, "12"], [0, "בלי הגבלה"]], V.c, (k) => { V.c = k; }),
+    ex && V.g !== "show" && (canTy(V.n, "word") || canTy(V.n, "err")) && segR("סוג התרגילים", Object.entries(TY).filter(([k]) => k === "calc" || k === "mix" || canTy(V.n, k)), V.ty, (k) => { V.ty = k; }), ex && V.g !== "show" && segR("כמה תרגילים", [[3, "3"], [5, "5"], [8, "8"], [12, "12"], [0, "בלי הגבלה"]], V.c, (k) => { V.c = k; }),
     ex && MTH[V.n] && segR(`השיטה: ${MTH[V.n].t}`, MTH[V.n].o, V.mt, (k) => { V.mt = k; }),
     btn(V.now ? "להמשיך ככה" : "להתחיל", go, "primary yes"), close);
 }

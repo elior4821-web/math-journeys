@@ -128,6 +128,12 @@ DR.qd = ({ t, e, p, d, a }) => { /* e = צלעות שוות, p = מקבילות,
   if (a) for (const i of R9) { const [x, y] = V[i], [u, v] = U(i), [u2, v2] = U((i + 3) % 4); s += pth(`M${x + u * 14} ${y + v * 14}l${-u2 * 14} ${-v2 * 14}l${-u * 14} ${-v * 14}`, INK, 2.5); }
   return svg(250, 168, s, "מרובע", "pic dr");
 };
+/* כדור וקופסה, למילות מקום באנגלית */
+DR.pp = (w) => {
+  const bx = (x, y, o = 1, W = 92) => `<path d="M${x} ${y}l16 -16h${W}l-16 16z" fill="#E9C48B" fill-opacity="${o}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M${x + W} ${y}l16 -16v66l-16 16z" fill="#C99A55" fill-opacity="${o}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><rect x="${x}" y="${y}" width="${W}" height="66" fill="#DDB071" fill-opacity="${o}" stroke="${INK}" stroke-width="3"/>`, ball = (x, y, r = 19) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${RED}" stroke="${INK}" stroke-width="3"/><path d="M${x - r * .6} ${y - r * .2}q${r * .6} ${-r * .5} ${r * 1.2} 0" fill="none" stroke="#fff" stroke-width="2.5"/>`, gr = pth("M12 152H288", "#9FB4C0", 3);
+  const A = { in: bx(98, 86, .35) + ball(146, 122), on: bx(98, 86) + ball(154, 58), under: bx(98, 34) + ball(146, 131), "next to": bx(70, 86) + ball(212, 132), behind: ball(178, 62, 24) + bx(98, 86), "in front of": bx(98, 76) + ball(140, 140, 23), between: bx(22, 86, 1, 76) + bx(186, 86, 1, 76) + ball(151, 132) };
+  return svg(300, 168, gr + A[w], "כדור וקופסה. המיקום של הכדור הוא התשובה", "pic dr");
+};
 Object.assign(DR, drX);
 const pdr = picture;
 picture = function (p) { if (p && typeof p === "object") { const k = Object.keys(p).find((x) => DR[x]); if (k) { const e = DR[k](p[k]), [x, y, w, t] = e.getAttribute("viewBox").split(" ").map(Number); if (w < 260) e.setAttribute("viewBox", `${x - (260 - w) / 2} ${y} 260 ${t}`); return e; } } return pdr(p); };
