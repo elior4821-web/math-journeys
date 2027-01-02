@@ -199,7 +199,7 @@ bdi{unicode-bidi:isolate}
 
 .lvl{background:#fff;border-radius:16px;padding:12px 14px;display:grid;gap:10px;border:2px solid var(--line)}.lvl.ready{border-color:var(--green);background:#E6F4EA}.lvl .chip{min-height:40px;font-size:15px}.lvl .primary,.lvl .second{min-height:48px;padding:8px 14px}.pips{display:inline-flex;gap:5px;margin-inline-start:10px;vertical-align:middle}.pips i{width:13px;height:13px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line)}.pips .y{background:var(--green);box-shadow:none}
 .mls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ml{min-height:60px;border-radius:12px;background:#fff;border:2px solid var(--line);font-size:clamp(17px,5vw,24px);font-weight:600;overflow-wrap:anywhere;padding:2px}.ml[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-.ex0{background:#fff;border-radius:18px;padding:26px 24px;gap:18px}.exs{display:grid;grid-template-columns:1fr 1fr;gap:14px}.exs>div{display:grid;justify-items:center;gap:2px;padding:14px;border-radius:14px;background:var(--paper)}.exs b{font-size:48px;line-height:1.15}.exs span{font-size:24px;color:var(--mute)}.dots{width:auto;max-width:100%;max-height:250px}
+.ex0{background:#fff;border-radius:18px;padding:26px 24px;gap:18px}.exs{display:grid;grid-template-columns:1fr 1fr;gap:14px}.exs>div{display:grid;justify-items:center;gap:2px;padding:14px;border-radius:14px;background:var(--paper)}.exs b{font-size:48px;line-height:1.15}.exs span{font-size:24px;color:var(--mute)}.abx{align-items:start}.exs .abn{color:var(--ink);font-weight:700;font-size:22px}.exs .abp{font-size:46px;line-height:1.2;color:inherit}.exs .abp:empty{display:none}.exs u{text-decoration-thickness:3px;text-underline-offset:4px;color:var(--ink);font-weight:700}.exs small{font-size:17px;color:var(--mute)}.abr{display:flex;gap:10px;align-items:start}.abr>span{display:grid;justify-items:center;min-width:34px}.abr b{font-size:40px}.abr .dig b{border-bottom:5px solid var(--sun,#FFC91F)}.abr .mut b{opacity:.35}.abh{display:grid;gap:10px}.abh .exs>div{background:#fff}.phone .abx{gap:8px}.phone .abx>div{padding:8px 6px}.phone .abx b{font-size:28px}.phone .abx span,.phone .abx .abn{font-size:16px}.phone .abx .abp{font-size:28px}.phone .abx small{font-size:14px}.phone .abr{gap:6px}.phone .abr>span{min-width:24px}.phone .abx .abr b{font-size:23px}.dots{width:auto;max-width:100%;max-height:250px}
 
 .big.sen{font-size:30px;line-height:1.5}.roots>li.la,.pickb.la{border-color:#7B3FA0}.judge .lab{margin:4px 0 0}
 .requr{background:#fff;border-radius:16px;padding:16px;display:grid;justify-items:center;gap:10px;max-width:360px;margin:0 auto 16px;text-align:center}.requr .qr{width:210px}
@@ -480,7 +480,8 @@ const rd = (text, q, o, ev) => mc(q, o, `מצביע על המקום בטקסט: 
 const od = (q, w, why, alt) => ({ t: "order", q, w: w.split(" "), alt, why, weak: "מסדר לפי הסדר בעברית." });
 const some = (a, n) => { a = a.slice(); const o = []; while (o.length < n && a.length) o.push(a.splice(R(0, a.length - 1), 1)[0]); return o; };
 /* קודם מה שפוספס, ואז חדשים */
-const mixL = (pool, miss, n) => { const m = some(miss.filter((x) => pool.includes(x)), 2); return some([...m, ...some(pool.filter((x) => !m.includes(x)), n - m.length)], n); };
+/* most = כמה ממה שלא ידע נכנסים: בבדיקה שניים, באימון שלושה, ובדוגמה כולם */
+const mixL = (pool, miss, n, most = 2) => { const m = some(miss.filter((x) => pool.includes(x)), most); return some([...m, ...some(pool.filter((x) => !m.includes(x)), n - m.length)], n); };
 const SND = { a: "apple", b: "ball", c: "cat", d: "dog", e: "egg", f: "fish", g: "game", h: "house", i: "in", j: "jump", k: "key", l: "lion", m: "milk", n: "nose", o: "orange", p: "pen", r: "red", s: "sun", t: "ten", u: "up", v: "van", w: "water", y: "yes", z: "zoo" }, ABCL = Object.keys(SND);
 const LIKE = { a: "eou", b: "dpq", c: "gek", d: "bpq", e: "aic", f: "tvl", g: "qjc", h: "nbk", i: "ljt", j: "gyi", k: "hxc", l: "itj", m: "nwu", n: "mhu", o: "aec", p: "bqd", q: "pgd", r: "nvs", s: "zcx", t: "flj", u: "vno", v: "uwy", w: "vmu", x: "kzs", y: "vgj", z: "snx" };
 const CVC = "cat sun pen big map red fox cup hat hot hit hut jam leg box run bed dog pig net bus top sit man wet cut bag win log ten mud fan lip hop gum pet sad zip rob van".split(" ");
@@ -500,19 +501,19 @@ Object.assign(N, {
     gen(k) { const Z = Object.keys(LIKE).filter((x) => x !== "i" && x !== "l"), l = P(Z), U = l.toUpperCase(), L = LIKE[l].split("").filter((x) => x !== "i" && x !== "l"); while (L.length < 3) { const x = P(Z); if (x !== l && !L.includes(x)) L.push(x); } return k % 2 ? mc("איזו אות גדולה מתאימה?", [U, ...L.map((x) => x.toUpperCase())], `{${U}} ו-{${l}} הן אותה אות.`, "בוחר לפי צורה דומה.", {}, { x: l }) : mc("איזו אות קטנה מתאימה?", [l, ...L], `{${U}} ו-{${l}} הן אותה אות.`, "בוחר לפי צורה דומה, למשל מתבלבל בין b, d, p, q.", {}, { x: U }); } },
   lname: { s: "en", b: 1, t: "שמות האותיות", g: "ג׳", pre: ["lcase"], ask: "איך קוראים לאות הזאת?", hint: "איך קוראים לה בשיר של ה-ABC?",
     do: "שיר ה-ABC ואז הצבעה על אותיות שלא לפי הסדר. ארבע אותיות חדשות בשיעור, לא יותר.",
-    gen(k, c) { const L = mixL(ABCL, c.miss, 4); return each("איך קוראים לכל אות?", L, "אומר את השם של כל אות, גם שלא לפי הסדר.", "יודע רק אם הוא שר את ה-ABC מההתחלה."); } },
+    gen(k, c) { const L = mixL(ABCL, c.miss, 4, c.mx); return each("איך קוראים לכל אות?", L, "אומר את השם של כל אות, גם שלא לפי הסדר.", "יודע רק אם הוא שר את ה-ABC מההתחלה."); } },
   let: { s: "en", b: 1, t: "צלילי האותיות", g: "ג׳", pre: ["lcase"], ask: "איזה צליל האות עושה?", hint: "לא איך קוראים לאות, אלא איזה צליל היא עושה.",
     do: "עובדים רק על האותיות שהוא פספס, ארבע בכל פעם: צליל, תנועת יד ומילה שמתחילה בו.",
-    gen(k, c) { const L = mixL(ABCL, k ? c.miss : ["b", "d"], 4); return each("איזה צליל עושה כל אות?", L, L.map((l) => `{${l}} כמו ב-{${SND[l]}}`).join(", ") + ". הצליל, לא שם האות.", "אומר את שם האות במקום הצליל, או מחליף בין אותיות דומות."); } },
+    gen(k, c) { const L = mixL(ABCL, k || (c.mx > 2 && c.miss.length) ? c.miss : ["b", "d"], 4, c.mx); return each("איזה צליל עושה כל אות?", L, L.map((l) => `{${l}} כמו ב-{${SND[l]}}`).join(", ") + ". הצליל, לא שם האות.", "אומר את שם האות במקום הצליל, או מחליף בין אותיות דומות."); } },
   lhear: { s: "en", b: 1, t: "לשמוע צליל ולבחור אות", g: "ג׳", pre: ["let"], ask: "מה הצליל הראשון ששמעת?", hint: "המורה יגיד שוב. מקשיבים רק להתחלה.",
     do: "אתה אומר צליל או מילה, והוא מרים את כרטיס האות. מהר, כמו משחק.",
     gen(k) { const l = P(ABCL.filter((x) => !"cku".includes(x))), o = [l, ...LIKE[l].split("").filter((x) => !"cqxk".includes(x))]; while (o.length < 4) { const x = P(ABCL); if (!o.includes(x) && !"ck".includes(x)) o.push(x); } return k % 2 ? mc("המורה אומר מילה. באיזו אות היא מתחילה?", o, "אומר את הצליל הראשון לפני שהוא בוחר.", "בוחר לפי שם האות ולא לפי הצליל.", {}, { say: SND[l] }) : mc("המורה אומר צליל. איזו אות זאת?", o, `בוחר {${l}} מיד, ויודע לתת מילה שמתחילה בצליל הזה.`, "מתבלבל בין צלילים קרובים.", {}, { say: l, sl: `להגיד רק את הצליל, כמו בתחילת ${SND[l]}. לא את שם האות` }); } },
   dec1: { s: "en", b: 1, t: "קריאת מילים קצרות", g: "ג׳–ד׳", pre: ["let", "lhear"], ask: "אפשר לקרוא לי את זה צליל אחרי צליל?", hint: "אומרים כל צליל, ואז מחברים מהר.",
     do: "מחליפים אות אחת בכל פעם: cat, hat, hot, hop. קוראים צליל-צליל ומחברים.",
-    gen(k, c) { const W = mixL(CVC, c.miss, 4); return each("קוראים למורה בקול", W, `מחבר צלילים למילה אחת: ${W[0].split("").join("-")}, {${W[0]}}. לאט זה בסדר.`, "מנחש לפי האות הראשונה, או מחליף תנועה, למשל {pen} במקום {pan}."); } },
+    gen(k, c) { const W = mixL(CVC, c.miss, 4, c.mx); return each("קוראים למורה בקול", W, `מחבר צלילים למילה אחת: ${W[0].split("").join("-")}, {${W[0]}}. לאט זה בסדר.`, "מנחש לפי האות הראשונה, או מחליף תנועה, למשל {pen} במקום {pan}."); } },
   dec2: { s: "en", b: 1, t: "צירופי אותיות", g: "ד׳–ה׳", pre: ["dec1"], ask: "אילו אותיות פה עושות צליל אחד ביחד?", hint: "יש כאן שתי אותיות שעושות צליל אחד.",
     do: "צירוף אחד בכל שיעור (sh, ch, th, ee, oo, ו-e שקטה בסוף). צובעים אותו במילים וקוראים.",
-    gen(k, c) { const W = mixL(DIG, c.miss, 4), H = Object.entries(DIGW).filter(([, v]) => v.split(" ").some((w) => W.includes(w))).map(([g, v]) => `ב-{${v.split(" ").find((w) => W.includes(w))}} ${g[0] === "e" && g.length > 2 ? "ה-e בסוף לא נשמעת" : `{${g}} הוא צליל אחד`}`); return each("קוראים למורה בקול", W, (H.slice(0, 3).join(", ") || "קורא כל צירוף כצליל אחד") + ".", "קורא כל אות לבד, או קורא את ה-e שבסוף המילה."); } },
+    gen(k, c) { const W = mixL(DIG, c.miss, 4, c.mx), H = Object.entries(DIGW).filter(([, v]) => v.split(" ").some((w) => W.includes(w))).map(([g, v]) => `ב-{${v.split(" ").find((w) => W.includes(w))}} ${g[0] === "e" && g.length > 2 ? "ה-e בסוף לא נשמעת" : `{${g}} הוא צליל אחד`}`); return each("קוראים למורה בקול", W, (H.slice(0, 3).join(", ") || "קורא כל צירוף כצליל אחד") + ".", "קורא כל אות לבד, או קורא את ה-e שבסוף המילה."); } },
   flu5: { s: "en", t: "קריאת משפט בקול", g: "ה׳", pre: ["dec2"], ask: "ועכשיו, מה קראת?", hint: "קוראים ביחד קבוצות של מילים.",
     do: "קריאה חוזרת: אותו קטע קצר שלוש פעמים. קודם אתה, אחר כך ביחד, ואז הוא לבד.",
     I: [aloud("Tom has a red bike. He rides it to the park with his friends.", "קורא במילים שלמות, ועוצר בנקודה.", "עוצר כמעט בכל מילה, מנחש מילים או מדלג."), aloud("My sister likes music. She plays the piano every day after school.", "קורא במילים שלמות, ועוצר בנקודה.", "עוצר כמעט בכל מילה, מנחש מילים או מדלג."), aloud("We have a big green garden. The dog sleeps under the tree.", "קורא במילים שלמות, ועוצר בנקודה.", "עוצר כמעט בכל מילה, מנחש מילים או מדלג."), aloud("Dan and his father play chess. Dan wins and he is very happy.", "קורא במילים שלמות, ועוצר בנקודה.", "עוצר כמעט בכל מילה, מנחש מילים או מדלג."), aloud("It is a hot day. We drink cold water and swim in the pool.", "קורא במילים שלמות, ועוצר בנקודה.", "עוצר כמעט בכל מילה, מנחש מילים או מדלג."), aloud("My cat sleeps on my bed. In the morning it wants milk.", "קורא במילים שלמות, ועוצר בנקודה.", "עוצר כמעט בכל מילה, מנחש מילים או מדלג.")] },
@@ -1472,12 +1473,12 @@ const MIXUP = (l) => ("ckq".includes(l) ? "ckq" : "gj".includes(l) ? "gj" : "iey
 /* שלוש אותיות לא נכונות: אחת דומה בצורה, והשאר רחוקות. בלי אותיות עם אותו צליל */
 const letO = (l) => { const no = MIXUP(l), a = LIKE[l].split("").filter((x) => !no.includes(x)).slice(0, 1); while (a.length < 3) { const x = P(ABCL); if (!no.includes(x) && !a.includes(x)) a.push(x); } return a; };
 const LOOKP = "מסתכל על האות הראשונה בלבד, או מנחש לפי התמונה.";
-const picQ = (B, k, he) => {
-  const p = P(B), t = k % 4, near = shuffle(B.filter((x) => x.w !== p.w && x.e !== p.e)).sort((a, b) => (b.w[0] === p.w[0] || b.w.slice(-1) === p.w.slice(-1)) - (a.w[0] === p.w[0] || a.w.slice(-1) === p.w.slice(-1))), s = [...p.w].join("-");
+const picQ = (B, k, miss = []) => {
+  const M0 = B.filter((x) => miss.includes(x.w)), p = P(M0.length && k % 3 < 2 ? M0 : B), t = k % 4, near = shuffle(B.filter((x) => x.w !== p.w && x.e !== p.e)).sort((a, b) => (b.w[0] === p.w[0] || b.w.slice(-1) === p.w.slice(-1)) - (a.w[0] === p.w[0] || a.w.slice(-1) === p.w.slice(-1))), s = [...p.w].join("-");
   if (t === 0) return mc("איזו תמונה מתאימה למילה?", [p.e, ...near.slice(0, 3).map((x) => x.e)], `קורא את המילה עד הסוף: {${s}}, {${p.w}}. זה ${p.he}.`, LOOKP, {}, { x: p.w, em: true, pw: p, pt: 0, ph: near.slice(0, 2).map((x) => x.he) });
   if (t === 1) return mc(`איך כותבים ״${p.he}״ באנגלית?`, [p.w, ...p.o], `אומר את המילה לאט ובודק כל צליל: {${s}}.`, LOOKP, {}, { pic: p.e, pw: p, pt: 1 });
-  if (t === 2) { if (!p.g) return mc(`איזו אות חסרה ב״${p.he}״?`, [p.w[1], ...shuffle([..."aeiou"].filter((v) => v !== p.w[1])).slice(0, 3)], `אומר {${p.w}} ומקשיב לאמצע. הצליל הוא של {${p.w[1]}}.`, "שם תנועה בלי להגיד את המילה בקול.", {}, { x: `${p.w[0]} _ ${p.w[2]}`, pic: p.e, pw: p, pt: 2 }); if (DGC[p.g]) return mc(`איזה צירוף חסר ב״${p.he}״?`, [p.g, ...DGC[p.g]], dgW(p), "בוחר לפי אות אחת, ולא לפי הצליל של שתיהן ביחד.", {}, { x: p.w.replace(p.g, " __ ").trim(), pic: p.e, pw: p, pt: 2 }); return picQ(B, 0); }
-  if (p.w.length > 5) return picQ(B, 1);
+  if (t === 2) { if (!p.g) return mc(`איזו אות חסרה ב״${p.he}״?`, [p.w[1], ...shuffle([..."aeiou"].filter((v) => v !== p.w[1])).slice(0, 3)], `אומר {${p.w}} ומקשיב לאמצע. הצליל הוא של {${p.w[1]}}.`, "שם תנועה בלי להגיד את המילה בקול.", {}, { x: `${p.w[0]} _ ${p.w[2]}`, pic: p.e, pw: p, pt: 2 }); if (DGC[p.g]) return mc(`איזה צירוף חסר ב״${p.he}״?`, [p.g, ...DGC[p.g]], dgW(p), "בוחר לפי אות אחת, ולא לפי הצליל של שתיהן ביחד.", {}, { x: p.w.replace(p.g, " __ ").trim(), pic: p.e, pw: p, pt: 2 }); return picQ(B, 0, miss); }
+  if (p.w.length > 5) return picQ(B, 1, miss);
   return { t: "order", q: `בונים את המילה: ${p.he}`, ld: "מסדרים את האותיות משמאל לימין.", pic: p.e, w: [...p.w], why: `אומרים את המילה לאט, צליל אחרי צליל: {${s}}.${p.g ? " " + dgW(p) : ""}`, weak: "מסדר לפי מה שנראה לו, בלי להגיד את המילה.", pw: p, pt: 3 };
 };
 const spl = (p) => (p.g && !/_/.test(p.g) ? p.w.replace(p.g, `·${p.g}·`).split("·").flatMap((x) => (x === p.g ? [x] : [...x])).filter(Boolean) : [...p.w]);
@@ -1492,12 +1493,12 @@ const STEPP = (q) => {
 Object.assign(N, {
   lpic: { s: "en", b: 1, t: "האות הראשונה, לפי תמונה", g: "ג׳", pre: ["lcase"], ask: "איך אומרים את זה באנגלית? מה שמעת ראשון?", hint: "אומרים את המילה באנגלית, לאט. מקשיבים רק להתחלה.",
     do: "משחק תמונות: הוא אומר את המילה באנגלית, ומרים את כרטיס האות שבה היא מתחילה. חמש תמונות בכל פעם.",
-    gen(k) { const p = P(PICF), l = p.w[0], t = k % 3; if (t === 1) { const no = MIXUP(l), O = []; for (const x of shuffle(PICF)) if (O.length < 3 && !no.includes(x.w[0]) && !O.some((y) => y.w[0] === x.w[0])) O.push(x); return mc(`איזו תמונה מתחילה ב-{${l}}?`, [p.e, ...O.map((x) => x.e)], `{${p.w}} מתחילה ב-{${l}}.`, "בוחר לפי המילה בעברית.", {}, { x: l, em: true, pw: p, pt: 1, ph: O.slice(0, 2).map((x) => x.he) }); }
+    gen(k, c) { const M0 = PICF.filter((x) => ((c && c.miss) || []).includes(x.w[0])), p = P(M0.length && k % 4 < 3 ? M0 : PICF), l = p.w[0], t = k % 3; if (t === 1) { const no = MIXUP(l), O = []; for (const x of shuffle(PICF)) if (O.length < 3 && !no.includes(x.w[0]) && !O.some((y) => y.w[0] === x.w[0])) O.push(x); return mc(`איזו תמונה מתחילה ב-{${l}}?`, [p.e, ...O.map((x) => x.e)], `{${p.w}} מתחילה ב-{${l}}.`, "בוחר לפי המילה בעברית.", {}, { x: l, em: true, pw: p, pt: 1, ph: O.slice(0, 2).map((x) => x.he) }); }
       return mc(t ? `איזו אות חסרה ב״${p.he}״?` : `באיזו אות מתחילה ״${p.he}״ באנגלית?`, [l, ...letO(l)], `{${p.w}} מתחילה בצליל של {${l}}.`, "בוחר לפי המילה בעברית, או לפי אות שנראית דומה.", {}, { ...(t ? { x: "_" + p.w.slice(1) } : {}), pic: p.e, pw: p, pt: 0 }); } },
   cvcp: { s: "en", b: 1, t: "מילה קצרה ותמונה", g: "ג׳–ד׳", pre: ["lpic"], ask: "אפשר לקרוא לי את זה צליל אחרי צליל?", hint: "אומרים כל אות, ואז מחברים מהר.",
-    do: "שלוש אותיות: התחלה, אמצע וסוף. מחליפים רק אות אחת בכל פעם: cat, hat, hot.", gen(k) { return picQ(PIC3, k); } },
+    do: "שלוש אותיות: התחלה, אמצע וסוף. מחליפים רק אות אחת בכל פעם: cat, hat, hot.", gen(k, c) { return picQ(PIC3, k, (c && c.miss) || []); } },
   digp: { s: "en", b: 1, t: "צירופי אותיות ותמונות", g: "ד׳–ה׳", pre: ["cvcp", "dec2"], ask: "אילו אותיות פה עושות צליל אחד ביחד?", hint: "מחפשים שתי אותיות שעושות צליל אחד.",
-    do: "צירוף אחד בכל שיעור. צובעים אותו במילים, ואומרים את המילה עם התמונה.", gen(k) { return picQ(PICD, k); } }
+    do: "צירוף אחד בכל שיעור. צובעים אותו במילים, ואומרים את המילה עם התמונה.", gen(k, c) { return picQ(PICD, k, (c && c.miss) || []); } }
 });
 STP.cvcp = STP.digp = STEPP;
 STP.lpic = (q) => { const p = q.pw, l = p.w[0]; return q.pt === 1 ? [sx(`איזה צליל עושה {${l}}?`, `כמו בהתחלה של {${SND[l]}}`, "הצליל, לא השם של האות."), sx("אומרים כל תמונה באנגלית. מי מתחילה בצליל הזה?", `[${p.he}|${q.ph.join("|")}]`, `באנגלית אומרים {${p.w}}.`, null, ["כי ככה זה מתחיל בעברית", "כי זאת התמונה הכי גדולה"]), sx("איזו תמונה?", OPT(q), `{${p.w}} מתחילה ב-{${l}}.`)] : [sx(`איך אומרים ״${p.he}״ באנגלית?`, `{${p.w}}: ${p.he}`, "אומרים בקול, לאט."), sx("איזה צליל בא ראשון?", OPT(q), `{${p.w}} מתחילה בצליל של {${l}}.`, null, ["כי ככה מתחילה המילה בעברית", "כי זאת האות האחרונה"])]; };
@@ -1777,6 +1778,35 @@ TP.lang.tr[5] = [["lpos", "lroot", "lconn", "lspell", "lpunc", "lgof"], ["linf",
 TP.lang.tr[6] = [["lpos", "lfam", "lopp", "lspell", "lpunc"], ["lroot", "lconn", "linf", "lidi", "lgof", "lprp"], ["lsmi", "lsub", "lagr", "lshm", "lbin", "lpas", "lposx", "lfun"]];
 LANGT[4].push("lwdm"); UPLANG.push("lagr", "lbin", "lpas");
 TP.lang.st[5] = TP.lang.tr[5][0]; TP.lang.st[6] = TP.lang.tr[6].flat();
+/* ---------- האותיות באנגלית: צורה, שם, צליל ותמונה. לילד שעוד לא קורא מילה קצרה ----------
+   הצליל והשם כתובים באותיות עבריות, כי את המילה באנגלית הוא עוד לא יכול לקרוא */
+const SNH = { a: "בין אַ ל-אֶ", b: "בּ", c: "ק", d: "ד", e: "אֶ", f: "פ, כמו בסוף ״כף״", g: "ג", h: "ה", i: "אִי קצר", j: "ג׳", k: "ק", l: "ל", m: "מ", n: "נ", o: "אוֹ קצר", p: "פּ", q: "קְו", r: "ר באנגלית", s: "ס", t: "ט", u: "אַ קצר", v: "ב, כמו בסוף ״טוב״", w: "וּ, כמו ב״וואו״", x: "קס", y: "י", z: "ז" };
+const SN1 = { ...SNH, a: "אַ/אֶ", f: "פ", i: "אִי", o: "אוֹ", r: "ר", u: "אַ", v: "ב", w: "וּ" };
+const NMH = { a: "אֵיי", b: "בִּי", c: "סִי", d: "דִי", e: "אִי", f: "אֶף", g: "ג׳ִי", h: "אֵייץ׳", i: "אָיי", j: "ג׳ֵיי", k: "קֵיי", l: "אֶל", m: "אֶם", n: "אֶן", o: "אוֹ", p: "פִּי", q: "קְיוּ", r: "אָר", s: "אֶס", t: "טִי", u: "יוּ", v: "וִי", w: "דַאבֶּל יוּ", x: "אֶקְס", y: "וָואי", z: "זִי" };
+/* איך מזהים כל אות, במילים קצרות. L קטנה, U גדולה */
+const SHL = { a: "בטן קטנה, וקו מימין", b: "קו גבוה, ובטן מימין למטה", c: "עיגול פתוח מימין", d: "בטן למטה, וקו גבוה מימין", e: "עיגול פתוח, עם פס באמצע", f: "קו שמתכופף למעלה, עם פס", g: "עיגול, וזנב מסתובב למטה", h: "קו גבוה, ולידו גשר", i: "קו קצר עם נקודה", j: "נקודה, וקו שמתכופף למטה", k: "קו גבוה, ולידו שתי זרועות", l: "רק קו גבוה", m: "שני גשרים", n: "גשר אחד, פתוח למטה", o: "עיגול סגור", p: "קו שיורד למטה, ובטן מימין", q: "בטן, וקו ישר שיורד למטה מימין", r: "קו קצר עם זרוע אחת", s: "נחש קטן", t: "קו שמתכופף למטה, עם פס", u: "כוס, פתוחה למעלה", v: "חץ שמצביע למטה", w: "שני חצים שמצביעים למטה", x: "שני קווים שחוצים זה את זה", y: "חץ למטה, עם זנב", z: "זיג-זג" };
+const SHU = { a: "אוהל, עם פס באמצע", b: "קו, ומימין שתי בטנים", c: "עיגול פתוח מימין", d: "קו, ומימין בטן אחת גדולה", e: "קו, ומימין שלושה פסים", f: "קו, ומימין שני פסים", g: "עיגול פתוח, עם מדף קטן", h: "שני קווים, ופס ביניהם", i: "רק קו", j: "וו גדול", k: "קו, ולידו שתי זרועות", l: "קו ורצפה", m: "שני קווים, וביניהם חץ למטה", n: "שני קווים, וביניהם אלכסון", o: "עיגול סגור", p: "קו, ובטן אחת למעלה", q: "עיגול סגור, עם זנב קטן", r: "קו, בטן למעלה ורגל", s: "נחש", t: "קו, ומעליו גג", u: "כוס, פתוחה למעלה", v: "חץ שמצביע למטה", w: "שני חצים שמצביעים למטה", x: "שני קווים שחוצים זה את זה", y: "חץ קטן על רגל", z: "זיג-זג" };
+const SAMEL = "cjkopsuvwxyz";          /* הקטנה נראית כמו הגדולה */
+const LPX = Object.fromEntries(ABCL.map((l) => [l, PICF.find((p) => p.w[0] === l) || PX({ i: "insect=🐞=חרק", y: "yo-yo=🪀=יו-יו" }[l])[0]]));
+const CVH = Object.fromEntries(bank("big=גדול, hot=חם, hit=להכות, hut=בקתה, jam=ריבה, top=למעלה, sit=לשבת, wet=רטוב, cut=לחתוך, win=לנצח, log=בול עץ, mud=בוץ, fan=מאוורר, lip=שפתיים, hop=לקפוץ, gum=מסטיק, pet=חיית מחמד, zip=רוכסן, rob=לשדוד, five=חמש, game=משחק, green=ירוק, home=בית, lunch=ארוחת צהריים, make=להכין, play=לשחק, school=בית ספר, sheep=כבשה, shop=חנות, street=רחוב, teeth=שיניים, this=הזה, time=זמן, wash=לשטוף, food=אוכל, kick=לבעוט, name=שם, day=יום, snow=שלג, chair=כיסא, three=שלוש, lunch=ארוחת צהריים"));
+/* כרטיס לאות: הצליל, תמונה של מילה שמתחילה בו, והמילה עצמה */
+const abCard = (l, nm) => { const p = LPX[l]; return h("div.abc", { dir: "ltr" }, h("b", {}, nm ? `${l.toUpperCase()} ${l}` : l), h("span.abn", { dir: "rtl" }, nm ? NMH[l] : SNH[l]), !nm && p && [h("span.abp", { "aria-hidden": "true" }, p.e), h("span", {}, h("u", {}, p.w[0]), p.w.slice(1)), h("small", { dir: "rtl" }, p.he)]); };
+/* כרטיס למילה קצרה: כל צליל לבד, ואז ביחד. צירוף של שתי אותיות נשאר מחובר */
+const wdCard = (w) => {
+  const p = [...PIC3, ...PICD, ...PICF].find((x) => x.w === w), g = Object.entries(DIGW).find(([k, v]) => k.length === 2 && v.split(" ").includes(w)), se = !g && w.length > 3 && /[aeiou][^aeiou]e$/.test(w), L = g ? w.replace(g[0], `·${g[0]}·`).split("·").flatMap((x) => (x === g[0] ? [x] : [...x])).filter(Boolean) : [...w];
+  return h("div.abc", { dir: "ltr" }, h("div.abr", {}, L.map((c, i) => h("span" + (c.length > 1 ? ".dig" : se && i === L.length - 1 ? ".mut" : ""), {}, h("b", {}, c), c.length === 1 && w.length === 3 && h("small", { dir: "rtl" }, SN1[c])))), h("span.abp", { "aria-hidden": "true" }, p ? p.e : ""), h("span", {}, w), h("small", { dir: "rtl" }, p ? p.he : CVH[w] || ""));
+};
+const abExs = (n, L) => h("div.exs.abx", {}, L.map((x) => (n === "dec1" || n === "dec2" ? wdCard(x) : abCard(x, n === "lname"))));
+const ABN = new Set(["let", "lname", "lhear", "dec1", "dec2"]), ABT = { let: "ככה הן נשמעות:", lname: "ככה קוראים להן:", dec1: "צליל אחרי צליל:", dec2: "צליל אחרי צליל:" };
+/* אות גדולה ואות קטנה: השם, הצורה, ואז האות. ליד זה, האותיות שקל להתבלבל איתן */
+STP.lcase = (q) => {
+  const X = q.x, up = X === X.toUpperCase(), l = X.toLowerCase(), D = up ? SHL : SHU, W = q.o.slice(1).map((z) => D[z.toLowerCase()]), same = SAMEL.includes(l);
+  return [sx(`אומרים איך קוראים לאות {${X}}`, `{${X}}: ${NMH[l]}`, "לאות הגדולה ולאות הקטנה יש אותו שם. זאת אותה אות."),
+    sx(up ? "איך נראית הקטנה?" : "איך נראית הגדולה?", `[${[D[l], ...[...new Set(W)].filter((t) => t !== D[l]).slice(0, 2)].join("|")}]`, same ? "השתיים דומות, רק בגודל אחר." : "כאן הצורה משתנה, ולכן זוכרים את השתיים ביחד, כזוג."),
+    sx(up ? "איזו אות קטנה נראית ככה?" : "איזו אות גדולה נראית ככה?", OPT(q), `{${l.toUpperCase()}} ו-{${l}} הן אותה אות.`, { abc: q.o.slice(0, 3).map((z) => [z, D[z.toLowerCase()]]) })];
+};
+/* האותיות והמילים שלא ידע בהקראה חוזרות גם בתרגילים עם התמונות */
+const MISSOF = { lpic: "let", cvcp: "dec1", digp: "dec2" };
 /* ===== כיתות א׳–ד׳: נושאים שחסרו, לפי ״המלצות לארגון ההוראה, תשפ״ז״ של משרד החינוך =====
    סדר המספרים, עשרות ואחדות, ישר המספרים, סדרות, זוגיות, עיגול, שעון, מידות, כסף, תרשימים, חילוק עם שארית, סימני התחלקות וסוגי משולשים */
 const T2 = (a, m) => `${a}:${String(m).padStart(2, "0")}`, H12 = (x) => ((x + 11) % 12) + 1, isM = (e) => (e === 3 ? "הם" : "הן"), dgs = (n) => String(n).split("").map(Number), sumD = (n) => dgs(n).reduce((a, b) => a + b, 0), clN = (t) => nums(String(t).replace(/(\d),(\d{3})/g, "$1$2").replace(/(\d),(\d{3})/g, "$1$2"));
@@ -2841,7 +2871,7 @@ function pickQ(s, n, need) {
   const D = N[n], X = itemsOf(s, (st) => st.n === n), seen = new Set(X.map((x) => qKey(x.st.q))), k = X.length, last = new Set(X.slice(-4).map((x) => qKey(x.st.q))), near = new Set(X.slice(-2).map((x) => (x.st.q.o ? x.st.q.o[0] : x.st.q.a)));
   /* בלשון: קודם בלי מונחים. רק אחרי הצלחה שואלים עם המונח */
   const V = [...((s.re[n] == null && s.prev[n]) || []), ...X.map((x) => verdict(x.st, x.r)).filter(Boolean)], tm = !!D.tm && GOOD(V[V.length - 1]);
-  if (D.gen) { const miss = missed(s, n); let q; for (let i = 0; i < 60; i++) { q = D.gen(k, { miss, tm }); if (!(i < 45 ? seen : last).has(qKey(q)) && !(i < 30 && q.t !== "aloud" && near.has(q.o ? q.o[0] : q.a) && !(q.t === "mc" && q.o.length < 4) && D.s !== "en")) break; } return clone(q); }
+  if (D.gen) { const miss = missed(s, n), mx = { show: 4, chk: 2 }[howOf(s).g] || 3; let q; for (let i = 0; i < 60; i++) { q = D.gen(k, { miss, tm, mx }); if (!(i < 45 ? seen : last).has(qKey(q)) && !(i < 30 && q.t !== "aloud" && near.has(q.o ? q.o[0] : q.a) && !(q.t === "mc" && q.o.length < 4) && D.s !== "en")) break; } return clone(q); }
   if (D.all) {
     /* שאלות לפי הסדר של הקטע. מדלגים על מה שכבר נשאל, גם אם שימש כשאלה פתורה וגם אם נשאל בשיעור הקודם. need = רק שאלה שמתאימה */
     skOf(s, n); const was = new Set([...seen, ...taughtQ(s, n), ...(s.sk[n] || [])]), ids = () => [s.set[n], ...((s.sx || {})[n] || [])];
@@ -2858,7 +2888,7 @@ const wrEx = (s, n) => { const X = N[n].exq; return clone(X[((X.length > 1 && !p
 const pickT = (s, n) => (N[n].exq ? wrEx(s, n) : N[n].all ? pickQ(s, n, (q) => !!stepsOf({ n, q })) : pickS(s, n));
 function pickS(s, n) { let q = pickQ(s, n); for (let i = 0; i < 24 && STP[n] && !stepsOf({ n, q, mt: mthOf(s, n) }); i++) q = pickQ(s, n); return q; }
 /* אותיות או מילים שהמורה סימן שהוא לא ידע, ועדיין לא הצליח בהן אחר כך */
-function missed(s, n) { const M = new Set(s.miss0[n] || []); itemsOf(s, (st) => st.n === n && st.q.L).filter((x) => x.r.done && x.r.miss).forEach((x) => x.st.q.L.forEach((l) => (x.r.miss.includes(l) ? M.add(l) : M.delete(l)))); return [...M]; }
+function missed(s, n0) { const n = MISSOF[n0] || n0, M = new Set(s.miss0[n] || []); itemsOf(s, (st) => st.n === n && st.q.L).filter((x) => x.r.done && x.r.miss).forEach((x) => x.st.q.L.forEach((l) => (x.r.miss.includes(l) ? M.add(l) : M.delete(l)))); return [...M]; }
 const known = (s, n) => { const K = new Set(), m = new Set(missed(s, n)); itemsOf(s, (st) => st.n === n && st.q.L).filter((x) => x.r.miss).forEach((x) => x.st.q.L.forEach((l) => !m.has(l) && K.add(l))); return [...K]; };
 function push(s, t, n, x = {}) {
   const H0 = howOf(s), l = s.plan[s.plan.length - 1]; let q = l && l.er && l.n === n && l.m === s.m ? l.q0 : (["with", "own"].includes(H0.g) && !x.pr && !x.win && !N[n].all && !N[n].exq ? pickS(s, n) : pickQ(s, n)); if (s.home && q.t === "aloud") { q = { ...q, t: "write", wk: 1 }; delete q.op; } const st = { k: "it", t, n, m: s.m, q, ...x };
@@ -2973,6 +3003,8 @@ function reduce0(s, role, a) {
   switch (a.type) {
     case "meetEnd": if (run && st.k === "meet") advance(s); return;
     case "judge": if (!at || !it || !r.done) return; r.good = a.v === "good"; r.un = a.v === "un"; r.slip = a.v === "slip"; advance(s); return;
+    /* מה שהוא לא ידע מופיע אצלו עם תמונה וצליל. רק באימון */
+    case "hl": if (!at || !it || !q.L || r.done || !ABN.has(st.n)) return; r.hl = (Array.isArray(a.L) ? a.L : []).filter((x) => q.L.includes(x)).slice(0, 6); return;
     case "rate": if (!at || !it || q.t !== "aloud") return; if (q.L) { r.miss = (Array.isArray(a.miss) ? a.miss : []).filter((x) => q.L.includes(x)); r.grade = r.miss.length ? (r.miss.length < 3 ? 1 : 0) : 2; } else { r.grade = a.v; if (q.wpm && a.sec > 0) { r.sec = Math.min(3600, +a.sec); r.err = Math.max(0, +a.err || 0); } } r.done = true; r.ans = nowMs(s); advance(s); return;
     case "rub": if (!at || !it || q.t !== "write" || !Array.isArray(a.v) || a.v.length !== 4 || a.v.some((x) => !(x >= 0 && x < 4))) return; { r.rub = a.v.slice(); const n = a.v.reduce((x, y) => x + y, 0); r.grade = n >= 8 ? 2 : n >= 5 ? 1 : 0; r.done = true; if (r.ans == null) r.ans = nowMs(s); advance(s); } return;
     case "tier": { const e = tierInfo(s, a.j); if (!run || !e || e.now !== a.now) return; s.tier[a.j] = tierOf(s, a.j) + 1; if (st.k === "end" && TP[st.t].s === a.j) { st.silent = true; jump(s, st, r); begin(s, { t: e.k }); s.i++; enter(s); } else if (st.k === "choose" || st.k === "pick") { r.v = { t: e.k }; r.byT = true; advance(s); } return; }
@@ -3891,6 +3923,8 @@ const mn = (n) => String(n).replace("-", "−");
 /* סוגר מעל או מתחת, עם כיתוב */
 const brace = (x1, x2, y, t, up = 1, o = {}) => pth(`M${x1} ${y}v${-6 * up}H${x2}v${6 * up}`, o.c || "#4C5F6A", 2) + txF((x1 + x2) / 2, up > 0 ? y - 14 : y + 26, t, { s: 17, ...o });
 
+/* אותיות שקל להתבלבל ביניהן: כל אות ליד התיאור שלה. הראשונה היא הנכונה */
+DR.abc = (L) => { let s = ""; L.forEach(([l, d], i) => { const y = 6 + i * 62; s += `<rect x="4" y="${y}" width="352" height="54" rx="12" fill="${i ? "#fff" : "#FFF1BF"}" stroke="${i ? "#CFDDE6" : COL.Y}" stroke-width="2.5"/>` + tx(44, y + 38, l, { s: 36, w: 700 }) + tx(340, y + 34, d, { s: 18, a: "start", w: i ? 500 : 700 }); }); return svg(360, 8 + L.length * 62, s, L.map(([l, d]) => `${l}: ${d}`).join(", ")); };
 /* פסי שברים: [מונה, מכנה, {sub, b, x, t}]. sub = כל חלק מתחלק שוב, b = כמה מהצבועים בצבע שני, x = כמה מחוקים */
 DR.fb = (L) => {
   const X0 = 66, W = 244, H = 42, un = Math.max(1, ...L.map(([k, n]) => Math.ceil(k / n))), uw = (W - (un - 1) * 10) / un; let s = "", y = 8;
@@ -4176,11 +4210,8 @@ const readBox = (q, M) => {
 const bar0 = () => { const st = S.plan[S.i]; return h("div.prog" + (isTeen(S) ? ".tn" : ""), {}, gainV(S, progress(S)), h("p.note", {}, mark(SCOL[N[st.n].s]), " ", st.win ? "אחרונה, וממשיכים" : howOf(S).g !== "chk" && N[st.n].s === "ma" ? N[st.n].t : kidT(S, st.t).t, cntOf(S) && h("b.cnt", {}, `${N[st.n].sets ? "שאלה" : "תרגיל"} ${cntOf(S).k}${cntOf(S).c ? ` מתוך ${cntOf(S).c}` : ""}`))); };
 /* דוגמה פתורה שהמורה מסביר ממנה */
 function exLines(st) {
-  const q = st.q, D = N[st.n]; if (st.n === "let") return h("div.exs", {}, q.L.map((l) => h("div", { dir: "ltr" }, h("b", {}, l), h("span", {}, SND[l]))));
-  if (st.n === "lname" || st.n === "lcase") return h("div.exs", {}, (q.L || [q.o[0].toLowerCase()]).map((l) => h("div", { dir: "ltr" }, h("b", {}, l.toUpperCase() + " " + l), st.n === "lname" && h("span", {}, SND[l]))));
-  if (st.n === "dec1") return h("div.exs", {}, q.L.map((w) => h("div", { dir: "ltr" }, h("span", {}, w.split("").join(" · ")), h("b", {}, w))));
+  const q = st.q, D = N[st.n]; if (ABN.has(st.n)) return abExs(st.n, q.L || q.o.slice(0, 4));
   if (q.L) return h("div.exs", {}, q.L.map((w) => h("div", { dir: "ltr" }, h("b", {}, w))));
-  if (st.n === "lhear") return h("div.exs", {}, q.o.slice(0, 3).map((l) => h("div", { dir: "ltr" }, h("b", {}, l), h("span", {}, SND[l] || ""))));
   if (D.s === "ma" || D.s === "la" || KIDWHY.has(st.n)) return [h("div.fb.yes", {}, h("p", {}, "התשובה: ", h("b", {}, lat(keyText(q)))), h("p", {}, rich(q.why)))];
   return h("div.fb.yes", {}, h("p", {}, "התשובה: ", h("b", {}, lat(q.t === "aloud" ? q.x : keyText(q)))));
 }
@@ -4198,7 +4229,7 @@ const oList = (st) => { const q = st.q, W = N[st.n].s !== "la" || q.tx || (q.x &
 function kidQ(st, r, look) {
   const q = st.q; if (st.k === "teach" && stepsOf(st)) return [h("section.exq", {}, qBody(q), cmpLine(q), oList(st)), showSteps(st, r)];
   if (st.g && stepsOf(st)) return [h("section.exq", {}, qBody(q), cmpLine(q), oList(st)), st.g === "with" ? withSteps(st, r, look) : ownSteps(st, r, look)];
-  return [qBody(q), answer(st, r, look)];
+  return [qBody(q), (r.hl || []).length > 0 && !r.done && h("section.abh", {}, h("p.lab", {}, ABT[st.n]), abExs(st.n, r.hl)), answer(st, r, look)];
 }
 const cntOf = (s) => { const H0 = howOf(s), st = s.plan[s.i]; if (H0.g === "chk" || !st || st.k !== "it" || st.pr || st.win || isWr(st.n)) return null; const k = itemsOf(s, (y) => y.m === s.m && y.n === st.n && !y.er).filter((x) => x.i <= s.i).length + (st.er ? 1 : 0); return { k, c: H0.c }; };
 function vKid() {
@@ -4546,7 +4577,7 @@ function vTeach() {
   else if (st.k === "meet") { const t = Meet.tip(S.meet); body = [Meet.view(S, "host"), t && h("section.guide", {}, h("p", {}, t)), vParents(S.name), btn(S.only ? "סיימנו להכיר" : "סיימנו להכיר, למשימות", () => tact({ type: "meetEnd" }), Object.keys(S.meet.played).length ? "primary" : "second")]; }
   else if (st.k === "build") body = [h("h1", {}, "הוא בוחר מה לבנות"), h("p.lead", {}, "הבנייה מתקדמת עם כל שאלה, גם כשהוא לא יודע."), btn("לבחור במקומו", () => tact({ type: "skip", i: S.i }), "link")];
   else if (st.k === "teach" && stepsOf(st)) body = teachPanel(st, r);
-  else if (st.k === "teach") { const D = N[st.n], b = below(S, st.n, st.t), T = stayItems(S, st.n).filter((x) => !GOOD(verdict(x.st, x.r))).slice(-3), up = (S.log.filter((x) => x.k !== "teach").pop() || {}).k === "up"; body = [h("h1", {}, up && T.length ? "עליתם שלב, והוא נופל" : T.length ? "הוא תקוע. עכשיו אתה מסביר" : "עכשיו אתה מסביר"), h("p.where", {}, h("b", {}, D.t), h("small", {}, ` כיתה ${D.g}`)), T.length > 0 && h("ul.nl", {}, T.map((x) => h("li", {}, evText(x)))), h("section.guide", {}, h("div.good", {}, h("b", {}, "איך להסביר"), h("p", {}, D.do), h("p.note", {}, D.hint)), h("div", {}, h("b", {}, "הדוגמה שמופיעה אצלו"), h("p.tx", {}, st.q.x ? expr(st.q.L ? st.q.L.join("  ") : st.q.x) : rich(st.q.q)), !st.q.L && h("p", {}, rich(st.q.why)))), btn("הסברתי, ממשיכים באותו נושא", () => tact({ type: "taught", i: S.i }), "primary"), b && btn(`שאלה קלה יותר: ״${N[b].t}״`, () => tact({ type: "level", i: S.i, v: -1 }), "second down"), baseBox(st), btn("לעזוב את הנושא כרגע", () => tact({ type: "endT" }), "link")]; }
+  else if (st.k === "teach") { const D = N[st.n], b = below(S, st.n, st.t), T = stayItems(S, st.n).filter((x) => !GOOD(verdict(x.st, x.r))).slice(-3), up = (S.log.filter((x) => x.k !== "teach").pop() || {}).k === "up"; body = [h("h1", {}, up && T.length ? "עליתם שלב, והוא נופל" : T.length ? "הוא תקוע. עכשיו אתה מסביר" : "עכשיו אתה מסביר"), h("p.where", {}, h("b", {}, D.t), h("small", {}, ` כיתה ${D.g}`)), T.length > 0 && h("ul.nl", {}, T.map((x) => h("li", {}, evText(x)))), h("section.guide", {}, h("div.good", {}, h("b", {}, "איך להסביר"), h("p", {}, D.do), h("p.note", {}, D.hint)), h("div", {}, h("b", {}, "הדוגמה שמופיעה אצלו"), ABN.has(st.n) ? exLines(st) : h("p.tx", {}, st.q.x ? expr(st.q.L ? st.q.L.join("  ") : st.q.x) : rich(st.q.q)), !st.q.L && h("p", {}, rich(st.q.why)))), btn("הסברתי, ממשיכים באותו נושא", () => tact({ type: "taught", i: S.i }), "primary"), b && btn(`שאלה קלה יותר: ״${N[b].t}״`, () => tact({ type: "level", i: S.i, v: -1 }), "second down"), baseBox(st), btn("לעזוב את הנושא כרגע", () => tact({ type: "endT" }), "link")]; }
   else if (st.k === "break") { const g = r.game && ARC[r.game], v = (r.best || {})[r.game] || 0, H1 = g && !g.free ? hi0(S, r.game) : 0; body = [h("h1", {}, "הפסקה"), h("p.clock", { "data-until": r.until }, mmss(r.until - Date.now())),
     r.duo ? duoView(r.duo, "h", (x) => tact({ type: "duo", op: "put", v: x }), () => tact({ type: "duo", op: "new", k: r.duo.k })) : h("p.lead", {}, g ? `משחק עכשיו: ${g.t}${v ? `, ${v} נקודות` : ""}${H1 ? `. השיא שלו ${H1}` : ""}` : "בוחר משחק."), !r.duo && v > H1 && H1 > 0 && h("p.res.ok", {}, `שיא חדש! הקודם היה ${H1}.`),
     h("div.flags", {}, btn("עוד דקה", () => tact({ type: "more" }), "chip"), btn("לסיים את ההפסקה", () => tact({ type: "skip", i: S.i }), "chip")), h("div.flags", {}, h("span.note", {}, r.duo ? "משחק אחר ביחד:" : "לשחק איתו:"), Object.keys(ARC).filter((k) => ARC[k].duo && (!r.duo || r.duo.k !== k)).map((k) => btn(ARC[k].t, () => tact({ type: "duo", op: "new", k }), "chip")), r.duo && btn("לצאת מהמשחק", () => tact({ type: "duo", op: "quit" }), "chip")), lastRow()]; }
@@ -4580,7 +4611,9 @@ function tierBox(e) { const n = SUBJ[e.j], key = "t" + e.j + e.now; if (e.ready 
 let rd0 = { k: "", t: 0, ms: 0, err: 0 };
 function markW(st) { const k = S.id + S.i; if (rd0.k !== k) rd0 = { k, t: 0, ms: 0, err: 0 }; const n = st.q.x.split(/\s+/).length, ms = () => rd0.ms + (rd0.t ? Date.now() - rd0.t : 0), E = (d) => () => { rd0.err = Math.max(0, Math.min(n, rd0.err + d)); render(); }, save = () => { const sec = Math.round(ms() / 1000), a = (n - rd0.err) / n, w = (n - rd0.err) / (sec / 60 || 1), lo = (g) => NORM_WPM[Math.min(6, Math.max(2, g))][0]; tact({ type: "rate", i: S.i, v: a < .88 || w < lo(Math.floor(S.grade) - 1) ? 0 : a >= .95 && w >= lo(Math.floor(S.grade)) ? 2 : 1, sec, err: rd0.err }); }; return h("div.judge", {}, h("p.clk", { "data-rd": 1 }, mmss(ms())), !rd0.t && !rd0.ms ? btn("הוא מתחיל לקרוא", () => { rd0.t = Date.now(); render(); }) : rd0.t ? btn("הוא סיים", () => { rd0.ms = ms(); rd0.t = 0; render(); }) : btn("לשמור ולהמשיך", save, "primary yes"), h("div.flags", {}, btn("טעות", E(1), "chip"), h("b", {}, `${rd0.err} טעויות`), btn("לבטל אחת", E(-1), "chip")), !rd0.t && rd0.ms > 0 && btn("למדוד שוב", () => { rd0.ms = 0; rd0.err = 0; render(); }, "link")); }
 let missL = { k: "", v: [] };
-function markL(st) { const k = S.id + S.i; if (missL.k !== k) missL = { k, v: [] }; const n = missL.v.length; return h("div.judge", {}, h("p", {}, "לוחצים על מה שהוא לא ידע:"), h("div.mls", { dir: "ltr" }, st.q.L.map((l) => h("button.ml", { type: "button", "aria-pressed": String(missL.v.includes(l)), onclick: () => { missL.v = missL.v.includes(l) ? missL.v.filter((x) => x !== l) : [...missL.v, l]; render(); } }, l))), btn(n ? `לא ידע ${n} מתוך ${st.q.L.length}, הלאה` : "ידע את כולם, הלאה", () => tact({ type: "rate", i: S.i, miss: missL.v }), n ? "primary" : "primary yes")); }
+/* בבדיקה לא עוזרים. באימון, כל אות או מילה שלא ידע מופיעה אצלו עם תמונה וצליל */
+const hlOn = (st) => ABN.has(st.n) && !st.pr && (!!st.stay || howOf(S).g !== "chk");
+function markL(st) { const k = S.id + S.i; if (missL.k !== k) missL = { k, v: [] }; const n = missL.v.length; return h("div.judge", {}, h("p", {}, "לוחצים על מה שהוא לא ידע:"), h("div.mls", { dir: "ltr" }, st.q.L.map((l) => h("button.ml", { type: "button", "aria-pressed": String(missL.v.includes(l)), onclick: () => { missL.v = missL.v.includes(l) ? missL.v.filter((x) => x !== l) : [...missL.v, l]; if (hlOn(st)) tact({ type: "hl", i: S.i, L: missL.v }); render(); } }, l))), hlOn(st) && h("p.note", {}, "מה שתסמן יופיע אצלו עם תמונה וצליל."), btn(n ? `לא ידע ${n} מתוך ${st.q.L.length}, הלאה` : "ידע את כולם, הלאה", () => tact({ type: "rate", i: S.i, miss: missL.v }), n ? "primary" : "primary yes")); }
 /* הרמה הנעולה, הרצף וההמלצה */
 let buzz = "";
 function lvlBox(a) {
@@ -5176,8 +5209,8 @@ const hOkC = {}; const homeOk = (n) => { if (!N[n]) return false; if (hOkC[n] ==
 const hMin = (x) => (N[x.n].sets ? 2.5 : 0) + (isWr(x.n) ? 7 * x.c : 0) + (x.c * (STP[x.n] && N[x.n].s === "ma" ? 1.6 : .7) * (x.ty === "word" ? 1.3 : 1) + (x.ex && STP[x.n] ? 1.5 : 0)), hMins = (L) => Math.max(2, Math.round(L.reduce((m, x) => m + hMin(x), 0)));
 const TYN = { calc: "חישוב", word: "בעיות מילוליות", err: "למצוא את הטעות", mix: "מעורב" };
 /* המשימה בקישור קצר: רק קודי הנושאים והכמויות, והתרגילים נבנים אצל הילד */
-const hwPack = (name, k) => zip([1, k.hw.id, name, k.g, k.hw.at, k.hw.tr || 1, k.hw.L.map((x) => [x.n, x.c, x.ty || "calc", x.mt || 0, x.ex ? 1 : 0, ...(x.si ? [x.si] : [])]), Object.entries((disk.get("zinuk-hi") || {})[name] || {}).map(([g, v]) => [g, v[0]])]);
-function hwOpen(t) { const a = typeof t === "string" ? unzip(t) : t; if (!Array.isArray(a) || a[0] !== 1) return null; const L = (a[6] || []).filter((x) => N[x[0]] && homeOk(x[0])).map((x) => ({ n: x[0], c: Math.max(1, Math.min(30, +x[1] || 5)), ty: TYN[x[2]] ? x[2] : "calc", mt: x[3] || null, ex: !!x[4], ...(N[x[0]].sets ? { si: (Array.isArray(x[5]) ? x[5] : [0]).map(Number).filter((i) => N[x[0]].sets[i]) } : {}) })); return L.length ? { id: String(a[1]), name: clean(a[2], 14), g: GRADES[a[3]] ? a[3] : 5, at: +a[4] || Date.now(), tr: Math.max(1, Math.min(5, +a[5] || 1)), L, hi: a[7] || [] } : null; }
+const hwPack = (name, k) => zip([1, k.hw.id, name, k.g, k.hw.at, k.hw.tr || 1, k.hw.L.map((x) => [x.n, x.c, x.ty || "calc", x.mt || 0, x.ex ? 1 : 0, ...(x.si ? [x.si] : x.ms && x.ms.length ? [x.ms] : [])]), Object.entries((disk.get("zinuk-hi") || {})[name] || {}).map(([g, v]) => [g, v[0]])]);
+function hwOpen(t) { const a = typeof t === "string" ? unzip(t) : t; if (!Array.isArray(a) || a[0] !== 1) return null; const L = (a[6] || []).filter((x) => N[x[0]] && homeOk(x[0])).map((x) => ({ n: x[0], c: Math.max(1, Math.min(30, +x[1] || 5)), ty: TYN[x[2]] ? x[2] : "calc", mt: x[3] || null, ex: !!x[4], ...(N[x[0]].sets ? { si: (Array.isArray(x[5]) ? x[5] : [0]).map(Number).filter((i) => N[x[0]].sets[i]) } : Array.isArray(x[5]) ? { ms: x[5].map(String).filter((w) => /^[a-z]{1,8}$/.test(w)).slice(0, 8) } : {}) })); return L.length ? { id: String(a[1]), name: clean(a[2], 14), g: GRADES[a[3]] ? a[3] : 5, at: +a[4] || Date.now(), tr: Math.max(1, Math.min(5, +a[5] || 1)), L, hi: a[7] || [] } : null; }
 const baseUrl = () => location.href.split("#")[0].split("?")[0];
 const linkId = () => (Cloud.me() && Cloud.cfg().id !== CLOUD_ID ? "." + Cloud.cfg().id : "");
 const homeUrl = (name) => { const k = kidOf(name); return `${baseUrl()}#b=${k.id}${linkId()}${Cloud.me() || !k.hw ? "" : "~" + hwPack(name, k)}`; }, parUrl = (name) => `${baseUrl()}#h=${kidOf(name).id}${linkId()}`;
@@ -5187,7 +5220,7 @@ const hk = (c) => "derech-hw-" + c;
 function homeSave() { if (mode !== "home") return; disk.set(hk(Home.code), { a: Home.a, S, done: Home.done || [], sent: Home.sent || [], at: Date.now() }); }
 const siOf = (x, run) => { const D = N[x.n].sets, L = x.si && x.si.length ? x.si : [0]; return L[run] != null ? L[run] : (L[L.length - 1] + run - L.length + 1) % D.length; };
 function homeStart(a) {
-  const run = (Home.done || []).filter((x) => x.id === a.id).length; S = newState({ name: a.name, grade: a.g, list: [...new Set(a.L.map((x) => topicOf(x.n)))], meet: false, hi: Object.fromEntries((a.hi || []).map(([g, v]) => [g, [v, 0]])), used: Home.used || [] });
+  const run = (Home.done || []).filter((x) => x.id === a.id).length; S = newState({ name: a.name, grade: a.g, list: [...new Set(a.L.map((x) => topicOf(x.n)))], meet: false, hi: Object.fromEntries((a.hi || []).map(([g, v]) => [g, [v, 0]])), used: Home.used || [], from: { miss: Object.fromEntries(a.L.filter((x) => x.ms && MISSOF[x.n]).map((x) => [MISSOF[x.n], x.ms])) } });
   const mineHi = hiFor(a.name); for (const g of Object.keys(mineHi)) if (!S.hi[g] || S.hi[g][0] < mineHi[g][0]) S.hi[g] = mineHi[g];
   S.home = { id: a.id, run, L: a.L.map((x) => (N[x.n].sets ? { ...x, c: N[x.n].sets[siOf(x, run)].length - (x.ex && STP[x.n] ? 1 : 0) } : x)), stuck: [] }; S.plan = [{ k: "hi" }]; S.i = 0; S.r = {}; S.t0 = Date.now();
 }
@@ -5314,7 +5347,7 @@ const planNow = (name) => { const x = mode !== "desk" && planNext(name); if (!x)
 const planDone = (s) => { const x = mode !== "desk" && planNext(s.name); return x && h("section.lvl.noprint", {}, h("p", {}, h("b", {}, "מהתוכנית: "), x.t), h("div.flags", {}, btn("עשינו את זה היום", () => planMark(s.name, x.i, 1), "chip"))); };
 /* בקריאה נותנים קטע שלם, וקודם קטעים שהילד עוד לא קרא */
 const nextSets = (n, name) => { const D = N[n].sets, U = utxOf(name), A = D.map((_, i) => i), F = A.filter((i) => !U.includes(setKey(D[i]))); return [...F, ...A.filter((i) => !F.includes(i))].slice(0, 3); };
-const hwRow = (n, k) => { const w = N[n].sets ? nextSets(n, page.name) : null, wr = !w && isWr(n); return { n, c: w ? N[n].sets[w[0]].length : wr ? 1 : k.c || 5, ty: "calc", mt: (k.mth || {})[n] || null, ex: !(w || wr) || !(k.res || []).some((R0) => R0.L.some((z) => z[0] === n)), ...(w ? { si: w } : {}) }; };
+const hwRow = (n, k) => { const w = N[n].sets ? nextSets(n, page.name) : null, wr = !w && isWr(n); return { n, c: w ? N[n].sets[w[0]].length : wr ? 1 : k.c || 5, ty: "calc", mt: (k.mth || {})[n] || null, ex: !(w || wr) || !(k.res || []).some((R0) => R0.L.some((z) => z[0] === n)), ...(w ? { si: w } : {}), ...(MISSOF[n] ? (() => { const p = page.s || lessonsOf(page.name)[0], ms = p ? missed(fixOld(p), n).slice(0, 8) : []; return ms.length ? { ms } : {}; })() : {}) }; };
 function vHw() {
   const name = page.name, k = kidOf(name), g = k.g, s = page.s, S1 = hwSuggest(name, s); if (!hwD) hwD = { L: S1.slice(0, 1).map((n) => hwRow(n, { ...k, mth: (s || lessonsOf(name)[0] || {}).mth })), tr: k.tr || 1, add: !S1.length, t: null };
   const D = hwD, has = (n) => D.L.some((x) => x.n === n), tog = (n) => () => { if (has(n)) D.L = D.L.filter((x) => x.n !== n); else D.L.push(hwRow(n, { ...k, mth: (s || lessonsOf(name)[0] || {}).mth })); render(); }, seg = (x, key, O) => h("div.flags", {}, O.map(([v, t]) => btn(t, () => { x[key] = v; render(); }, "chip", { "aria-pressed": String(x[key] === v) })));

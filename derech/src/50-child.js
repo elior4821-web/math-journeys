@@ -45,11 +45,8 @@ const readBox = (q, M) => {
 const bar0 = () => { const st = S.plan[S.i]; return h("div.prog" + (isTeen(S) ? ".tn" : ""), {}, gainV(S, progress(S)), h("p.note", {}, mark(SCOL[N[st.n].s]), " ", st.win ? "אחרונה, וממשיכים" : howOf(S).g !== "chk" && N[st.n].s === "ma" ? N[st.n].t : kidT(S, st.t).t, cntOf(S) && h("b.cnt", {}, `${N[st.n].sets ? "שאלה" : "תרגיל"} ${cntOf(S).k}${cntOf(S).c ? ` מתוך ${cntOf(S).c}` : ""}`))); };
 /* דוגמה פתורה שהמורה מסביר ממנה */
 function exLines(st) {
-  const q = st.q, D = N[st.n]; if (st.n === "let") return h("div.exs", {}, q.L.map((l) => h("div", { dir: "ltr" }, h("b", {}, l), h("span", {}, SND[l]))));
-  if (st.n === "lname" || st.n === "lcase") return h("div.exs", {}, (q.L || [q.o[0].toLowerCase()]).map((l) => h("div", { dir: "ltr" }, h("b", {}, l.toUpperCase() + " " + l), st.n === "lname" && h("span", {}, SND[l]))));
-  if (st.n === "dec1") return h("div.exs", {}, q.L.map((w) => h("div", { dir: "ltr" }, h("span", {}, w.split("").join(" · ")), h("b", {}, w))));
+  const q = st.q, D = N[st.n]; if (ABN.has(st.n)) return abExs(st.n, q.L || q.o.slice(0, 4));
   if (q.L) return h("div.exs", {}, q.L.map((w) => h("div", { dir: "ltr" }, h("b", {}, w))));
-  if (st.n === "lhear") return h("div.exs", {}, q.o.slice(0, 3).map((l) => h("div", { dir: "ltr" }, h("b", {}, l), h("span", {}, SND[l] || ""))));
   if (D.s === "ma" || D.s === "la" || KIDWHY.has(st.n)) return [h("div.fb.yes", {}, h("p", {}, "התשובה: ", h("b", {}, lat(keyText(q)))), h("p", {}, rich(q.why)))];
   return h("div.fb.yes", {}, h("p", {}, "התשובה: ", h("b", {}, lat(q.t === "aloud" ? q.x : keyText(q)))));
 }
@@ -67,7 +64,7 @@ const oList = (st) => { const q = st.q, W = N[st.n].s !== "la" || q.tx || (q.x &
 function kidQ(st, r, look) {
   const q = st.q; if (st.k === "teach" && stepsOf(st)) return [h("section.exq", {}, qBody(q), cmpLine(q), oList(st)), showSteps(st, r)];
   if (st.g && stepsOf(st)) return [h("section.exq", {}, qBody(q), cmpLine(q), oList(st)), st.g === "with" ? withSteps(st, r, look) : ownSteps(st, r, look)];
-  return [qBody(q), answer(st, r, look)];
+  return [qBody(q), (r.hl || []).length > 0 && !r.done && h("section.abh", {}, h("p.lab", {}, ABT[st.n]), abExs(st.n, r.hl)), answer(st, r, look)];
 }
 const cntOf = (s) => { const H0 = howOf(s), st = s.plan[s.i]; if (H0.g === "chk" || !st || st.k !== "it" || st.pr || st.win || isWr(st.n)) return null; const k = itemsOf(s, (y) => y.m === s.m && y.n === st.n && !y.er).filter((x) => x.i <= s.i).length + (st.er ? 1 : 0); return { k, c: H0.c }; };
 function vKid() {

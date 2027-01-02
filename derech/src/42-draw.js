@@ -8,6 +8,8 @@ const mn = (n) => String(n).replace("-", "−");
 /* סוגר מעל או מתחת, עם כיתוב */
 const brace = (x1, x2, y, t, up = 1, o = {}) => pth(`M${x1} ${y}v${-6 * up}H${x2}v${6 * up}`, o.c || "#4C5F6A", 2) + txF((x1 + x2) / 2, up > 0 ? y - 14 : y + 26, t, { s: 17, ...o });
 
+/* אותיות שקל להתבלבל ביניהן: כל אות ליד התיאור שלה. הראשונה היא הנכונה */
+DR.abc = (L) => { let s = ""; L.forEach(([l, d], i) => { const y = 6 + i * 62; s += `<rect x="4" y="${y}" width="352" height="54" rx="12" fill="${i ? "#fff" : "#FFF1BF"}" stroke="${i ? "#CFDDE6" : COL.Y}" stroke-width="2.5"/>` + tx(44, y + 38, l, { s: 36, w: 700 }) + tx(340, y + 34, d, { s: 18, a: "start", w: i ? 500 : 700 }); }); return svg(360, 8 + L.length * 62, s, L.map(([l, d]) => `${l}: ${d}`).join(", ")); };
 /* פסי שברים: [מונה, מכנה, {sub, b, x, t}]. sub = כל חלק מתחלק שוב, b = כמה מהצבועים בצבע שני, x = כמה מחוקים */
 DR.fb = (L) => {
   const X0 = 66, W = 244, H = 42, un = Math.max(1, ...L.map(([k, n]) => Math.ceil(k / n))), uw = (W - (un - 1) * 10) / un; let s = "", y = 8;

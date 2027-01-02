@@ -10,12 +10,12 @@ const MIXUP = (l) => ("ckq".includes(l) ? "ckq" : "gj".includes(l) ? "gj" : "iey
 /* שלוש אותיות לא נכונות: אחת דומה בצורה, והשאר רחוקות. בלי אותיות עם אותו צליל */
 const letO = (l) => { const no = MIXUP(l), a = LIKE[l].split("").filter((x) => !no.includes(x)).slice(0, 1); while (a.length < 3) { const x = P(ABCL); if (!no.includes(x) && !a.includes(x)) a.push(x); } return a; };
 const LOOKP = "מסתכל על האות הראשונה בלבד, או מנחש לפי התמונה.";
-const picQ = (B, k, he) => {
-  const p = P(B), t = k % 4, near = shuffle(B.filter((x) => x.w !== p.w && x.e !== p.e)).sort((a, b) => (b.w[0] === p.w[0] || b.w.slice(-1) === p.w.slice(-1)) - (a.w[0] === p.w[0] || a.w.slice(-1) === p.w.slice(-1))), s = [...p.w].join("-");
+const picQ = (B, k, miss = []) => {
+  const M0 = B.filter((x) => miss.includes(x.w)), p = P(M0.length && k % 3 < 2 ? M0 : B), t = k % 4, near = shuffle(B.filter((x) => x.w !== p.w && x.e !== p.e)).sort((a, b) => (b.w[0] === p.w[0] || b.w.slice(-1) === p.w.slice(-1)) - (a.w[0] === p.w[0] || a.w.slice(-1) === p.w.slice(-1))), s = [...p.w].join("-");
   if (t === 0) return mc("איזו תמונה מתאימה למילה?", [p.e, ...near.slice(0, 3).map((x) => x.e)], `קורא את המילה עד הסוף: {${s}}, {${p.w}}. זה ${p.he}.`, LOOKP, {}, { x: p.w, em: true, pw: p, pt: 0, ph: near.slice(0, 2).map((x) => x.he) });
   if (t === 1) return mc(`איך כותבים ״${p.he}״ באנגלית?`, [p.w, ...p.o], `אומר את המילה לאט ובודק כל צליל: {${s}}.`, LOOKP, {}, { pic: p.e, pw: p, pt: 1 });
-  if (t === 2) { if (!p.g) return mc(`איזו אות חסרה ב״${p.he}״?`, [p.w[1], ...shuffle([..."aeiou"].filter((v) => v !== p.w[1])).slice(0, 3)], `אומר {${p.w}} ומקשיב לאמצע. הצליל הוא של {${p.w[1]}}.`, "שם תנועה בלי להגיד את המילה בקול.", {}, { x: `${p.w[0]} _ ${p.w[2]}`, pic: p.e, pw: p, pt: 2 }); if (DGC[p.g]) return mc(`איזה צירוף חסר ב״${p.he}״?`, [p.g, ...DGC[p.g]], dgW(p), "בוחר לפי אות אחת, ולא לפי הצליל של שתיהן ביחד.", {}, { x: p.w.replace(p.g, " __ ").trim(), pic: p.e, pw: p, pt: 2 }); return picQ(B, 0); }
-  if (p.w.length > 5) return picQ(B, 1);
+  if (t === 2) { if (!p.g) return mc(`איזו אות חסרה ב״${p.he}״?`, [p.w[1], ...shuffle([..."aeiou"].filter((v) => v !== p.w[1])).slice(0, 3)], `אומר {${p.w}} ומקשיב לאמצע. הצליל הוא של {${p.w[1]}}.`, "שם תנועה בלי להגיד את המילה בקול.", {}, { x: `${p.w[0]} _ ${p.w[2]}`, pic: p.e, pw: p, pt: 2 }); if (DGC[p.g]) return mc(`איזה צירוף חסר ב״${p.he}״?`, [p.g, ...DGC[p.g]], dgW(p), "בוחר לפי אות אחת, ולא לפי הצליל של שתיהן ביחד.", {}, { x: p.w.replace(p.g, " __ ").trim(), pic: p.e, pw: p, pt: 2 }); return picQ(B, 0, miss); }
+  if (p.w.length > 5) return picQ(B, 1, miss);
   return { t: "order", q: `בונים את המילה: ${p.he}`, ld: "מסדרים את האותיות משמאל לימין.", pic: p.e, w: [...p.w], why: `אומרים את המילה לאט, צליל אחרי צליל: {${s}}.${p.g ? " " + dgW(p) : ""}`, weak: "מסדר לפי מה שנראה לו, בלי להגיד את המילה.", pw: p, pt: 3 };
 };
 const spl = (p) => (p.g && !/_/.test(p.g) ? p.w.replace(p.g, `·${p.g}·`).split("·").flatMap((x) => (x === p.g ? [x] : [...x])).filter(Boolean) : [...p.w]);
@@ -30,12 +30,12 @@ const STEPP = (q) => {
 Object.assign(N, {
   lpic: { s: "en", b: 1, t: "האות הראשונה, לפי תמונה", g: "ג׳", pre: ["lcase"], ask: "איך אומרים את זה באנגלית? מה שמעת ראשון?", hint: "אומרים את המילה באנגלית, לאט. מקשיבים רק להתחלה.",
     do: "משחק תמונות: הוא אומר את המילה באנגלית, ומרים את כרטיס האות שבה היא מתחילה. חמש תמונות בכל פעם.",
-    gen(k) { const p = P(PICF), l = p.w[0], t = k % 3; if (t === 1) { const no = MIXUP(l), O = []; for (const x of shuffle(PICF)) if (O.length < 3 && !no.includes(x.w[0]) && !O.some((y) => y.w[0] === x.w[0])) O.push(x); return mc(`איזו תמונה מתחילה ב-{${l}}?`, [p.e, ...O.map((x) => x.e)], `{${p.w}} מתחילה ב-{${l}}.`, "בוחר לפי המילה בעברית.", {}, { x: l, em: true, pw: p, pt: 1, ph: O.slice(0, 2).map((x) => x.he) }); }
+    gen(k, c) { const M0 = PICF.filter((x) => ((c && c.miss) || []).includes(x.w[0])), p = P(M0.length && k % 4 < 3 ? M0 : PICF), l = p.w[0], t = k % 3; if (t === 1) { const no = MIXUP(l), O = []; for (const x of shuffle(PICF)) if (O.length < 3 && !no.includes(x.w[0]) && !O.some((y) => y.w[0] === x.w[0])) O.push(x); return mc(`איזו תמונה מתחילה ב-{${l}}?`, [p.e, ...O.map((x) => x.e)], `{${p.w}} מתחילה ב-{${l}}.`, "בוחר לפי המילה בעברית.", {}, { x: l, em: true, pw: p, pt: 1, ph: O.slice(0, 2).map((x) => x.he) }); }
       return mc(t ? `איזו אות חסרה ב״${p.he}״?` : `באיזו אות מתחילה ״${p.he}״ באנגלית?`, [l, ...letO(l)], `{${p.w}} מתחילה בצליל של {${l}}.`, "בוחר לפי המילה בעברית, או לפי אות שנראית דומה.", {}, { ...(t ? { x: "_" + p.w.slice(1) } : {}), pic: p.e, pw: p, pt: 0 }); } },
   cvcp: { s: "en", b: 1, t: "מילה קצרה ותמונה", g: "ג׳–ד׳", pre: ["lpic"], ask: "אפשר לקרוא לי את זה צליל אחרי צליל?", hint: "אומרים כל אות, ואז מחברים מהר.",
-    do: "שלוש אותיות: התחלה, אמצע וסוף. מחליפים רק אות אחת בכל פעם: cat, hat, hot.", gen(k) { return picQ(PIC3, k); } },
+    do: "שלוש אותיות: התחלה, אמצע וסוף. מחליפים רק אות אחת בכל פעם: cat, hat, hot.", gen(k, c) { return picQ(PIC3, k, (c && c.miss) || []); } },
   digp: { s: "en", b: 1, t: "צירופי אותיות ותמונות", g: "ד׳–ה׳", pre: ["cvcp", "dec2"], ask: "אילו אותיות פה עושות צליל אחד ביחד?", hint: "מחפשים שתי אותיות שעושות צליל אחד.",
-    do: "צירוף אחד בכל שיעור. צובעים אותו במילים, ואומרים את המילה עם התמונה.", gen(k) { return picQ(PICD, k); } }
+    do: "צירוף אחד בכל שיעור. צובעים אותו במילים, ואומרים את המילה עם התמונה.", gen(k, c) { return picQ(PICD, k, (c && c.miss) || []); } }
 });
 STP.cvcp = STP.digp = STEPP;
 STP.lpic = (q) => { const p = q.pw, l = p.w[0]; return q.pt === 1 ? [sx(`איזה צליל עושה {${l}}?`, `כמו בהתחלה של {${SND[l]}}`, "הצליל, לא השם של האות."), sx("אומרים כל תמונה באנגלית. מי מתחילה בצליל הזה?", `[${p.he}|${q.ph.join("|")}]`, `באנגלית אומרים {${p.w}}.`, null, ["כי ככה זה מתחיל בעברית", "כי זאת התמונה הכי גדולה"]), sx("איזו תמונה?", OPT(q), `{${p.w}} מתחילה ב-{${l}}.`)] : [sx(`איך אומרים ״${p.he}״ באנגלית?`, `{${p.w}}: ${p.he}`, "אומרים בקול, לאט."), sx("איזה צליל בא ראשון?", OPT(q), `{${p.w}} מתחילה בצליל של {${l}}.`, null, ["כי ככה מתחילה המילה בעברית", "כי זאת האות האחרונה"])]; };

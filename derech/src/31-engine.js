@@ -151,7 +151,7 @@ function pickQ(s, n, need) {
   const D = N[n], X = itemsOf(s, (st) => st.n === n), seen = new Set(X.map((x) => qKey(x.st.q))), k = X.length, last = new Set(X.slice(-4).map((x) => qKey(x.st.q))), near = new Set(X.slice(-2).map((x) => (x.st.q.o ? x.st.q.o[0] : x.st.q.a)));
   /* בלשון: קודם בלי מונחים. רק אחרי הצלחה שואלים עם המונח */
   const V = [...((s.re[n] == null && s.prev[n]) || []), ...X.map((x) => verdict(x.st, x.r)).filter(Boolean)], tm = !!D.tm && GOOD(V[V.length - 1]);
-  if (D.gen) { const miss = missed(s, n); let q; for (let i = 0; i < 60; i++) { q = D.gen(k, { miss, tm }); if (!(i < 45 ? seen : last).has(qKey(q)) && !(i < 30 && q.t !== "aloud" && near.has(q.o ? q.o[0] : q.a) && !(q.t === "mc" && q.o.length < 4) && D.s !== "en")) break; } return clone(q); }
+  if (D.gen) { const miss = missed(s, n), mx = { show: 4, chk: 2 }[howOf(s).g] || 3; let q; for (let i = 0; i < 60; i++) { q = D.gen(k, { miss, tm, mx }); if (!(i < 45 ? seen : last).has(qKey(q)) && !(i < 30 && q.t !== "aloud" && near.has(q.o ? q.o[0] : q.a) && !(q.t === "mc" && q.o.length < 4) && D.s !== "en")) break; } return clone(q); }
   if (D.all) {
     /* שאלות לפי הסדר של הקטע. מדלגים על מה שכבר נשאל, גם אם שימש כשאלה פתורה וגם אם נשאל בשיעור הקודם. need = רק שאלה שמתאימה */
     skOf(s, n); const was = new Set([...seen, ...taughtQ(s, n), ...(s.sk[n] || [])]), ids = () => [s.set[n], ...((s.sx || {})[n] || [])];
@@ -168,7 +168,7 @@ const wrEx = (s, n) => { const X = N[n].exq; return clone(X[((X.length > 1 && !p
 const pickT = (s, n) => (N[n].exq ? wrEx(s, n) : N[n].all ? pickQ(s, n, (q) => !!stepsOf({ n, q })) : pickS(s, n));
 function pickS(s, n) { let q = pickQ(s, n); for (let i = 0; i < 24 && STP[n] && !stepsOf({ n, q, mt: mthOf(s, n) }); i++) q = pickQ(s, n); return q; }
 /* אותיות או מילים שהמורה סימן שהוא לא ידע, ועדיין לא הצליח בהן אחר כך */
-function missed(s, n) { const M = new Set(s.miss0[n] || []); itemsOf(s, (st) => st.n === n && st.q.L).filter((x) => x.r.done && x.r.miss).forEach((x) => x.st.q.L.forEach((l) => (x.r.miss.includes(l) ? M.add(l) : M.delete(l)))); return [...M]; }
+function missed(s, n0) { const n = MISSOF[n0] || n0, M = new Set(s.miss0[n] || []); itemsOf(s, (st) => st.n === n && st.q.L).filter((x) => x.r.done && x.r.miss).forEach((x) => x.st.q.L.forEach((l) => (x.r.miss.includes(l) ? M.add(l) : M.delete(l)))); return [...M]; }
 const known = (s, n) => { const K = new Set(), m = new Set(missed(s, n)); itemsOf(s, (st) => st.n === n && st.q.L).filter((x) => x.r.miss).forEach((x) => x.st.q.L.forEach((l) => !m.has(l) && K.add(l))); return [...K]; };
 function push(s, t, n, x = {}) {
   const H0 = howOf(s), l = s.plan[s.plan.length - 1]; let q = l && l.er && l.n === n && l.m === s.m ? l.q0 : (["with", "own"].includes(H0.g) && !x.pr && !x.win && !N[n].all && !N[n].exq ? pickS(s, n) : pickQ(s, n)); if (s.home && q.t === "aloud") { q = { ...q, t: "write", wk: 1 }; delete q.op; } const st = { k: "it", t, n, m: s.m, q, ...x };
@@ -283,6 +283,8 @@ function reduce0(s, role, a) {
   switch (a.type) {
     case "meetEnd": if (run && st.k === "meet") advance(s); return;
     case "judge": if (!at || !it || !r.done) return; r.good = a.v === "good"; r.un = a.v === "un"; r.slip = a.v === "slip"; advance(s); return;
+    /* מה שהוא לא ידע מופיע אצלו עם תמונה וצליל. רק באימון */
+    case "hl": if (!at || !it || !q.L || r.done || !ABN.has(st.n)) return; r.hl = (Array.isArray(a.L) ? a.L : []).filter((x) => q.L.includes(x)).slice(0, 6); return;
     case "rate": if (!at || !it || q.t !== "aloud") return; if (q.L) { r.miss = (Array.isArray(a.miss) ? a.miss : []).filter((x) => q.L.includes(x)); r.grade = r.miss.length ? (r.miss.length < 3 ? 1 : 0) : 2; } else { r.grade = a.v; if (q.wpm && a.sec > 0) { r.sec = Math.min(3600, +a.sec); r.err = Math.max(0, +a.err || 0); } } r.done = true; r.ans = nowMs(s); advance(s); return;
     case "rub": if (!at || !it || q.t !== "write" || !Array.isArray(a.v) || a.v.length !== 4 || a.v.some((x) => !(x >= 0 && x < 4))) return; { r.rub = a.v.slice(); const n = a.v.reduce((x, y) => x + y, 0); r.grade = n >= 8 ? 2 : n >= 5 ? 1 : 0; r.done = true; if (r.ans == null) r.ans = nowMs(s); advance(s); } return;
     case "tier": { const e = tierInfo(s, a.j); if (!run || !e || e.now !== a.now) return; s.tier[a.j] = tierOf(s, a.j) + 1; if (st.k === "end" && TP[st.t].s === a.j) { st.silent = true; jump(s, st, r); begin(s, { t: e.k }); s.i++; enter(s); } else if (st.k === "choose" || st.k === "pick") { r.v = { t: e.k }; r.byT = true; advance(s); } return; }

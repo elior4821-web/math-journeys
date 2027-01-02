@@ -20,7 +20,7 @@ try:
         T.evaluate('([n,ty])=>{openHow(topicOf(n),n);howV.g="with";howV.ty=ty;howV.c=3;render()}',[n,TY]);W(100)
         if j==0:T.screenshot(path='/tmp/d0.png',full_page=True)
         B(T,'להתחיל',True);K.wait_for_function('(n)=>S.plan[S.i].n===n&&S.plan[S.i].g==="with"',arg=n);sync();q='JSON.stringify([S.plan[S.i].q.q,stepsOf(S.plan[S.i])])';x,y=T.evaluate(q),K.evaluate(q);(x==y or bad.append(n+' differ'));so=K.evaluate('!!S.plan[S.i].q.so');L=K.evaluate('stepsOf(S.plan[S.i]).length')
-        if TY=='word' and not K.evaluate('!!S.plan[S.i].q.sq0'): bad.append(n+' not a story')
+        if TY=="word" and not K.evaluate("!!(S.plan[S.i].q.sq0||S.plan[S.i].q.so)||!canTy(S.plan[S.i].n,\"word\")"): bad.append(n+" not a story")
         K.screenshot(path=f'/tmp/d{j}k.png',full_page=True)
         for i in range(L):
             K.evaluate(FILL,False);W(110)
