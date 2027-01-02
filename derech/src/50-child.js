@@ -54,6 +54,7 @@ function vKid() {
   if (S.paused) return h("main.mid", {}, h("h1", {}, "עצרנו רגע"), h("p.lead", {}, "ממשיכים כשמוכנים."));
   if (st.k === "meet") return Meet.view(S, "guest");
   if (st.k === "build") return h("main.mid", {}, h("h1", {}, "מה בונים היום?"), h("div.gpick.bpick", {}, Object.entries(BUILDS).map(([k, b]) => h("button", { type: "button", onclick: () => send("build", { v: k }) }, cubes(k, 1), h("b", {}, b.t)))), h("p.lead", {}, "כל שאלה מוסיפה קוביות, גם כשלא יודעים. אין ציון."), h("p.note", {}, "המורה רואה אצלו את התשובות, את הזמן ואת ההערות שלו, כדי לבנות שיעורים שמתאימים לך."));
+  if (st.k === "sheet") return vSheetKid(st, r);
   if (st.k === "break") return arcSync({ i: S.i, left: Math.max(0, (r.until || 0) - Date.now()) });
   if (st.k === "pick") { const O = choicesOf(S); return h("main.mid", {}, h("h1", {}, O.length > 1 ? (doneT(S).length ? "מה עושים עכשיו?" : "במה מתחילים?") : "המשימה הבאה"), h("div.picks", {}, O.map((k) => h("button.pickb." + TP[k].s, { type: "button", onclick: () => send("pick", { v: k }) }, h("small", {}, SUBJ[TP[k].s]), h("b", {}, kidT(S, k).t), h("span", {}, kidT(S, k).d))))); }
   if (st.k === "choose") return h("main.mid", {}, gainV(S, progress(S), true), h("h1", {}, S.plan.some((x) => x.k === "it") ? "יפה מאוד" : "מתחילים"), h("p.lead", {}, "המורה בוחר מה עושים עכשיו."));

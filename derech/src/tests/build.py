@@ -10,3 +10,4 @@ print('built',len(out))
 import shutil
 for f in ('icon.svg','icon.png'): shutil.copy('/home/claude/derech/pub/'+f,'/home/claude/derech/dt/'+f); shutil.copy('/home/claude/derech/pub/'+f,'/home/claude/derech/'+f)
 for d in ('/home/claude/derech/','/home/claude/derech/dt/'): os.makedirs(d+'google',exist_ok=True); shutil.copy('/home/claude/derech/gas/Code.gs',d+'google/Code.gs')
+for d in ('/home/claude/derech/','/home/claude/derech/dt/'): shutil.copytree('/home/claude/derech/pub/pdf',d+'pdf',dirs_exist_ok=True)

@@ -1,16 +1,17 @@
 /* ---------- ציור המסך ---------- */
 const app = $("#app"); let lastKey = "", drawer = false;
 function render() {
+  if (WS.busy && Date.now() - WS.busy < 900) { clearTimeout(WS.rt); WS.rt = setTimeout(render, 350); return; }   /* באמצע קו: לא מציירים את המסך מחדש */
   const f = document.activeElement, keep = f && f.id && app.contains(f) && /^(TEXTAREA|INPUT)$/.test(f.tagName) ? { id: f.id, k: f.dataset.k, s: f.selectionStart, e: f.selectionEnd } : null;
   let v, cls = "";
-  if (page && mode !== "desk" && mode !== "home" && mode !== "par") v = vPage(); else if (!mode) v = vHome(); else if (mode === "home") { v = vHome1(); cls = "desk"; } else if (mode === "par") v = vPar(); else if (mode === "file") { v = vReport(); cls = "rep"; } else if (mode === "remote") { v = vRemote(); cls = S && S.screen === "report" ? "rep" : "phone"; }
-  else if (S.screen === "lobby") v = vLobbyDesk(); else { v = vKid(); cls = "desk"; }
+  if (page && (mode !== "desk" || page.k === "ws") && mode !== "home" && mode !== "par") v = vPage(); else if (!mode) v = vHome(); else if (mode === "home") { v = vHome1(); cls = "desk"; } else if (mode === "par") v = vPar(); else if (mode === "file") { v = vReport(); cls = "rep"; } else if (mode === "remote") { v = vRemote(); cls = S && S.screen === "report" ? "rep" : "phone"; }
+  else if (S.screen === "lobby") v = vLobbyDesk(); else { v = vKid(); cls = "desk"; if (bdOn()) v = h("div.bdw", {}, v, bdBox("g")); }
   const solo = mode === "desk" && S && (S.screen === "run" || S.screen === "report") && S.solo;
   const off = mode === "desk" && S && S.screen === "run" && !S.solo && link !== "on" ? (far ? h("p.offl", { role: "status" }, "החיבור למורה נפל לרגע. אפשר להמשיך לענות, והתשובות יישלחו כשהוא יחזור.") : h("p.offl", { role: "status" }, "הפלאפון של המורה לא מחובר. אפשר להמשיך לענות. ", qrBtn("link"), " ", btn("להמשיך בלי פלאפון", () => tact({ type: "solo", v: true }), "link"))) : null;
   if (link === "on") showQR = false;
   const qrp = mode === "desk" && S && S.screen === "run" && link !== "on" && !far ? [S.solo && qrBtn("link"), qrPanel()] : [];
   const dr = solo ? (S.screen === "report" ? h("div.drawer", {}, btn(drawer ? "להסתיר" : "למורה: הדוח", () => { drawer = !drawer; render(); }, "chip"), drawer && vReport()) : h("div.drawer", {}, btn(drawer ? "להסתיר" : "למורה", () => { drawer = !drawer; render(); }, "chip"), (drawer || needsT()) && vTeach())) : null;
-  document.documentElement.dataset.look = lookOf(); const kd = lookOf() === "kid" && (mode !== "home" || Home.a) && S && (S.screen === "report" || S.plan[S.i].k !== "break"); scn.f = kd ? (S.screen === "report" ? 1 : S.home ? (S.plan[S.i].k === "hend" ? 1 : hDone(S) / hTotal(S)) : progress(S)) : null; scene(scn.f);
+  document.documentElement.dataset.look = lookOf(); const kd = lookOf() === "kid" && (mode !== "home" || Home.a) && S && (S.screen === "report" || !["break", "sheet"].includes(S.plan[S.i].k)); scn.f = kd ? (S.screen === "report" ? 1 : S.home ? (S.plan[S.i].k === "hend" ? 1 : hDone(S) / hTotal(S)) : progress(S)) : null; scene(scn.f);
   app.className = cls; const arcLive = arc.i != null && S && S.i === arc.i;
   app.replaceChildren(...[off, ...qrp, v, dr].filter(Boolean));
   if (keep) { const n = document.getElementById(keep.id); if (n && n.dataset.k === keep.k) { n.focus({ preventScroll: true }); try { n.setSelectionRange(keep.s, keep.e); } catch {} } }

@@ -72,7 +72,7 @@ const net = {
     direct(); RELAYS.forEach((_, i) => relay(i));
   },
   heard(c, m) {
-    if (!m || typeof m !== "object") return;
+    if (!m || typeof m !== "object") return; if (c === this.conn && wsMsg(m, (x) => c.send(x))) { this.last = Date.now(); return; }
     if (m.t === "hello") {
       const alive = this.conn && this.conn !== c && this.conn.open && Date.now() - this.last < 9000;
       if (alive && this.token !== m.token) { c.send({ t: "busy" }); return; }
@@ -96,10 +96,10 @@ const net = {
     const add = (c) => { if (!live() || got) return; ready.push(c); if (!this.conn) next(); };
     const lost = (c) => { if (!live()) return; if (got) { if (this.conn === c) again(300); } else if (this.conn === c) { this.conn = null; next(); } };
     const onData = (c, m) => {
-      if (!live() || !m || c !== this.conn) return; this.last = Date.now();
+      if (!live() || !m || c !== this.conn) return; this.last = Date.now(); if (got && wsMsg(m, (x) => this.send(x))) return;
       if (m.t === "who") { this.send({ t: "hello", token: this.token }); if (m.a) this.send({ t: "act", a: m.a }); return; }
       if (m.t === "busy") { this.stop(); disk.del("zinuk-remote"); setLink("busy"); return; }
-      if (m.t === "rec" && S && S.id === m.id && S.r) { kidLive.at = Date.now(); kidLive.hid = 0; S.r[m.i] = m.r; if (m.r && m.r.best) hiSave(S); render(); return; } if (m.t === "live") { if (m.hid != null) kidLive.hid = m.hid ? Date.now() : 0; if (m.on) kidLive.at = Date.now(); return; }
+      if (m.t === "rec" && S && S.id === m.id && S.r) { kidLive.at = Date.now(); kidLive.hid = 0; S.r[m.i] = m.r; if (m.r && m.r.best) hiSave(S); if (!wsLive(m.i)) render(); return; } if (m.t === "live") { if (m.hid != null) kidLive.hid = m.hid ? Date.now() : 0; if (m.on) kidLive.at = Date.now(); return; }
       if (m.t === "state") { if (!got) { got = true; clearTimeout(trial); this.relays.filter((r) => r !== c.relay).forEach((r) => r.end()); if (!c.direct && this.peer) { const p = this.peer; this.peer = null; p.destroy(); } } this.tries = 0; S = m.s; if (S.screen !== "lobby") { archive(); hiSave(S); if (S.screen === "report") { /* נשמר גם כאן */ } } if (link !== "on") setLink("on"); else render(); netFlush(); }
     };
     try {
@@ -119,7 +119,7 @@ const net = {
     }, 2500);
   }
 };
-function setLink(v) { if (link !== v) { link = v; render(); } }
+function setLink(v) { if (link !== v) { link = v; render(); if (v === "on") wsBack(); } }
 const ABC = "23456789ABCDEFGHJKMNPQRSTUVWXYZ", CODE = /^[2-9A-HJKMNP-Z]{8}$/;
 const newCode = () => { let s = ""; while (s.length < 8) { const b = crypto.getRandomValues(new Uint8Array(1))[0]; if (b < 248) s += ABC[b % 31]; } return s; };
 let hidAt = 0, lock = null;

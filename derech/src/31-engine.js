@@ -202,7 +202,7 @@ function follow(s) { /* מה הצעד הבא */
   else if (st.k === "build") menu();
   else if (st.k === "it" || st.k === "teach") on(st.t);
   else if (st.k === "end") { let c = 0; for (const x of P1) { if (x.k === "break") c = 0; if (x.k === "end" && !x.silent) c++; } if (c >= EVERY) P1.push({ k: "break" }); else menu(); }
-  else if (st.k === "break") { if (st.back) on(st.back.t); else menu(); }
+  else if (st.k === "break" || st.k === "sheet") { if (st.back) on(st.back.t); else menu(); }
   else if (st.k === "pick" || st.k === "choose") begin(s, rec(s).v);
 }
 function begin(s, v) { if (!v || !TP[v.t]) { s.plan.push({ k: "choose" }); return; } s.m = s.plan.length; s.pr = null; let n = v.n && N[v.n] && famOf(v.t).has(v.n) ? v.n : null; if (!n && v.how && v.how.g !== "chk") n = targetOf(s, v.t); if (v.how) { s.how[s.m] = { g: v.how.g === "show" ? "with" : v.how.g, ty: v.how.ty || "calc", c: v.how.c || null }; if (v.mt && MTH[n || ""]) s.mth[n] = v.mt; } s.mi[s.m] = n; if (n && TP[v.t].s !== "he") { s.cur[v.t] = n; s.an[n] = s.plan.length; delete s.hold[n]; } if (v.how && v.how.g === "show" && n) { s.plan.push({ k: "teach", t: v.t, n, m: s.m, q: pickQ(s, n), mt: mthOf(s, n) }); return; } if (!pushNext(s, v.t)) s.plan.push({ k: "end", t: v.t, cut: true }); }
@@ -225,6 +225,7 @@ const jump = (s, st, r) => { stamp(s); if (st.k === "it" && !r.done) r.skip = r.
 function reduce(s, role, a) { if (!s.home) return reduce0(s, role, a); if (hReduce(s, a)) return; const q = reduce0(s, role, a); hAfter(s, a); return q; }
 function reduce0(s, role, a) {
   if (s.screen === "lobby") return; const T = role === "h", st = s.plan[s.i], r = rec(s), run = s.screen === "run", at = a.i === s.i && run && !s.paused, it = st.k === "it", q = st.q;
+  if (WSA.has(a.type)) return wsReduce(s, st, r, role, a, at);
   switch (a.type) {
     case "meet": if (run && st.k === "meet") Meet.reduce(s.meet, s.solo && (a.who === "h" || a.who === "g") ? a.who : role, a.a, s.solo); return;
     case "build": if (run && st.k === "build" && Object.hasOwn(BUILDS, a.v)) { s.build = a.v; advance(s); } return;
