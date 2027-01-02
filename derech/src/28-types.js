@@ -21,6 +21,8 @@ function storyOf(q, n) {
   if (o === "×") return S3([`באולם ${a} שורות, ובכל שורה ${b} כיסאות. כמה כיסאות יש באולם?`, `קנו ${a} קופסאות, ובכל קופסה ${b} עפרונות. כמה עפרונות קנו?`, `כרטיס לסרט עולה ${b} שקלים. כמה שקלים עולים ${a} כרטיסים?`], [X, `${a} + ${b}`, `${a} − ${b}`], `${a} קבוצות שוות של ${b}, אז כופלים.`);
   return S3([`${a} תפוחים מתחלקים שווה בשווה ל-${b} שקיות. כמה תפוחים יש בכל שקית?`, `${a} ילדים מסתדרים ב-${b} קבוצות שוות. כמה ילדים יש בכל קבוצה?`, `שילמו ${a} שקלים על ${b} משחקים באותו מחיר. כמה שקלים עולה משחק אחד?`], [X, `${a} × ${b}`, `${a} − ${b}`], `מחלקים ל-${b} חלקים שווים.`);
 }
+/* כשהמספרים נמצאים רק באפשרויות, מציגים אותם גם בשאלה של ״תלמיד אחר״ */
+const optLine = (q) => { if (q.t !== "mc" || q.x || q.pic || !/^איזה (מספר|שבר)/.test(q.q) || / זה[:?]/.test(q.q)) return null; const O = q.o.filter((o) => !/[א-ת]/.test(o)); return O.length > 1 && O.length >= q.o.length - 1 ? O.map((o) => [hashT(o + q.q), o]).sort((a, b) => a[0] - b[0]).map((x) => x[1]).join("  ,  ") : null; };
 /* תלמיד אחר פתר וטעה. בונים מהטעויות המוכרות של השאלה */
 /* למצוא את הטעות. אחת לארבע פעמים אין טעות, כדי שבאמת יבדקו. okv: הפתרון שהוצג נכון, ואז בסוף פותרים תרגיל אחר */
 const NOER = ["לא טעה, התשובה נכונה", "אין טעות, המשפט נכון"], noEn = (t) => t.replace(/[a-z']+/gi, "#");
@@ -36,5 +38,5 @@ function errOf(q, n) {
   if (n && N[n].s !== "ma") return errLang(q, n);
   const D = Object.entries(q.diag || {}).filter(([k, t]) => t && k !== "" && k !== String(q.a) && !(q.t === "num" && !isFinite(+k))); if (!D.length || q.t === "aloud" || q.t === "write" || q.t === "order") return null;
   const okv = R(0, 3) === 0, key = String(q.t === "num" ? q.a : q.o[0]), [w, d] = okv ? [key, NOER[0]] : P(D), W = mn(w), all = [...new Set(D.map((x) => x[1]))].filter((t) => t !== d), O = [...new Set([d, ...shuffle(all).slice(0, 2), "העתיק מספר לא נכון", NOER[0]])].slice(0, 4);
-  return { t: "mc", q: q.x ? "תלמיד אחר פתר ככה. יש כאן טעות?" : `${q.q} תלמיד אחר ענה ${/[א-ת]/.test(W) ? `״${W}״` : `{${W}}`}. יש כאן טעות?`, x: q.x ? (/\?/.test(q.x) ? q.x.replace("?", W) : /\{x = \?\}/.test(q.q) ? `${q.x}  ,  x = ${W}` : / = /.test(q.x) || /[א-ת]/.test(q.x) ? `${q.x}  :  ${W}` : `${q.x} = ${W}`) : null, pic: q.pic || undefined, o: O, why: `${q.why}`, weak: "מסתכל רק על התשובה, ולא על הדרך.", diag: okv ? Object.fromEntries(O.slice(1).map((t) => [t, "חיפש טעות גם כשהתשובה נכונה"])) : { [NOER[0]]: "לא בדק את החישוב" }, okv };
+  return { t: "mc", q: q.x ? "תלמיד אחר פתר ככה. יש כאן טעות?" : `${q.q} תלמיד אחר ענה ${/[א-ת]/.test(W) ? `״${W}״` : `{${W}}`}. יש כאן טעות?`, x: q.x ? (/\?/.test(q.x) ? q.x.replace("?", W) : /\{x = \?\}/.test(q.q) ? `${q.x}  ,  x = ${W}` : / = /.test(q.x) || /[א-ת]/.test(q.x) ? `${q.x}  :  ${W}` : `${q.x} = ${W}`) : optLine(q), pic: q.pic || undefined, o: O, why: `${q.why}`, weak: "מסתכל רק על התשובה, ולא על הדרך.", diag: okv ? Object.fromEntries(O.slice(1).map((t) => [t, "חיפש טעות גם כשהתשובה נכונה"])) : { [NOER[0]]: "לא בדק את החישוב" }, okv };
 }

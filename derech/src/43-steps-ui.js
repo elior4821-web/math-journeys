@@ -30,6 +30,14 @@ function showSteps(st, r) {
   const L = stepsOf(st), n = r.sh || 0; if (!n) return h("p.lead", {}, "קודם מסתכלים על התרגיל. מה צריך לעשות כאן?");
   const O = h("ol.sxs", {}, L.slice(0, n).map((p, i) => { const last = i === n - 1; return stepRow(i, p, { s0: last ? "now" : "ok", small: !last, lines: stepLines(p, (k, a) => cellDone(a.split("|")[0], ".f")), pic: last, why: !last || (r.yy || [])[i] }); })); return st.q.ex && n === L.length ? [O, h("section.wfull", {}, h("p.lab", {}, "הטקסט השלם"), h("p.live", {}, wFull(st.q)))] : O;
 }
+/* ציורים שבהם הילד עצמו סופר או קורא את המספר */
+const PCNT = new Set(["gs", "bc", "pg", "tb", "clk", "rul", "mny", "nl", "bar", "bars", "poly"]);
+/* כשכמה שלבים או שורות מוצגים יחד, תוצאה שהילד עוד לא כתב לא מופיעה בהמשך. במקומה יש סימן שאלה, עד שהוא כותב משהו במשבצת שלה */
+function hideAns(st, L, B, more = []) {
+  const q = st.q, kn = new Set(more.map(Number)), pend = new Set(); for (const t of JSON.stringify([q.q, q.x, q.sq0, q.sx, ...[q.pic, q.spc].filter((y) => y && !Object.keys(y).some((z) => PCNT.has(z)))]).match(/\d+(\.\d+)?/g) || []) { kn.add(+t); for (const c of t) if (c !== ".") kn.add(+c); }
+  const cov = (t) => String(t).replace(/\d+(\.\d+)?/g, (m) => (pend.has(+m) && !kn.has(+m) ? "?" : m));
+  return L.map((p, i) => { let k = 0; const d = cov(p.d), x = p.x.map((t) => t.split(/(\[[^\]]+\])/).map((z) => { if (z[0] !== "[") return cov(z); const a = z.slice(1, -1).split("|")[0], v = ((B || [])[i] || [])[k++], n = parseNum(a); if (n != null && String(v ?? "").trim() === "") pend.add(Math.abs(n)); return z; }).join("")); return { ...p, d, x }; });
+}
 const kbBtn = (id) => h("button.chip.neg", { type: "button", tabindex: -1, "aria-label": "מינוס", onclick: () => { const e = document.getElementById(id); if (e) { e.value = /^[-−]/.test(e.value) ? e.value.slice(1) : "-" + e.value; e.dispatchEvent(new Event("input", { bubbles: true })); e.focus(); } } }, "−");
 /* משבצת לכתיבה. אצל המורה (look) רואים את מה שהילד כותב, באותו מקום בדיוק */
 function cellAsk(st, r, i, k, a, o) {
@@ -37,7 +45,7 @@ function cellAsk(st, r, i, k, a, o) {
   if (O.length > 1) return h("span.cho" + (O.some((t) => t.length > 18) ? ".lng" : ""), { role: "group", "aria-label": "בוחרים" }, optOrd(O).map((t) => h("button.co", { type: "button", disabled: !!o.look || o.lock, "aria-pressed": String(v === t), onclick: () => { setCell(i, k, t); send("draft", { b: local.b }); render(); } }, lat(t))));
   if (o.look || o.lock) return h("b.bv.ty" + (v ? "" : ".em") + (o.look && v && okBlank(a, v) ? ".gd" : ""), { dir: "ltr", style: `min-width:${Math.max(2, a.length) + 1.4}ch` }, v || "\u00a0");
   const num0 = parseNum(a) != null, id = `bx-${i}-${k}`, neg = N[st.n] && GR(st.n)[1] >= 7;
-  const inp = h("input.bx", { id, inputmode: num0 ? "decimal" : "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", maxlength: 24, dir: HEB.test(a) ? "rtl" : "ltr", style: `width:${Math.max(2, a.length) + 2.2}ch`, "aria-label": `שלב ${i + 1}, משבצת ${k + 1}`, "data-k": local.i, value: v, oninput: (e) => { setCell(i, k, e.target.value); const no = r.no; later(() => ({ b: local.b }), 90); if (no) { send("draft", { b: local.b }); render(); } else stepBtn(st); }, onkeydown: (e) => { if (e.key !== "Enter") return; e.preventDefault(); const E = [...document.querySelectorAll("input.bx")], n = E.slice(E.indexOf(e.target) + 1).find((z) => !z.value); if (n) n.focus(); else { const b = $("#sub"); if (b && !b.disabled) b.click(); } } });
+  const inp = h("input.bx", { id, inputmode: num0 ? "decimal" : "text", autocomplete: "off", autocapitalize: "off", spellcheck: "false", maxlength: 24, dir: HEB.test(a) ? "rtl" : "ltr", style: `width:${Math.max(2, a.length) + 2.2}ch`, "aria-label": `שלב ${i + 1}, משבצת ${k + 1}`, "data-k": local.i, value: v, oninput: (e) => { const was = String(((mine().b || [])[i] || [])[k] || "").trim() !== ""; setCell(i, k, e.target.value); const no = r.no; later(() => ({ b: local.b }), 90); if (no) { send("draft", { b: local.b }); render(); } else if (was !== (e.target.value.trim() !== "")) render(); else stepBtn(st); }, onkeydown: (e) => { if (e.key !== "Enter") return; e.preventDefault(); const E = [...document.querySelectorAll("input.bx")], n = E.slice(E.indexOf(e.target) + 1).find((z) => !z.value); if (n) n.focus(); else { const b = $("#sub"); if (b && !b.disabled) b.click(); } } });
   return neg && matchMedia("(pointer:coarse)").matches ? h("span.ng", {}, inp, kbBtn(id)) : inp;
 }
 const setCell = (i, k, v) => { const L = local; L.b = L.b || []; L.b[i] = (L.b[i] || []).slice(); L.b[i][k] = String(v).slice(0, 240); };
@@ -52,7 +60,8 @@ function withSteps(st, r, look) {
     if (past || (done && r.done && i < L.length - 1)) { rows.push(stepRow(i, p, { s0: sv[i] === "ok" ? "ok" : "fix", small: true, lines: stepLines(p, (k, a) => cellDone(((r.b || [])[i] || [])[k] || a.split("|")[0], ".f")) })); continue; }
     if (done) { rows.push(stepRow(i, p, { s0: sv[i] === "ok" ? "ok" : "fix", lines: stepLines(p, (k, a) => cellDone(((r.b || [])[i] || [])[k] || a.split("|")[0], ".f")), pic: true, why: (r.yy || [])[i], extra: !look && h("div.fb.yes", { role: "status" }, h("b", {}, blanks(p).length ? "נכון." : "קראתם?"), !(r.yy || [])[i] && p.y && h("p", {}, alone() ? "למה עשינו את זה? חושבים, ואז פותחים." : "למה עושים את זה? מספרים למורה."), alone() && h("div.row", {}, !(r.yy || [])[i] && p.y && btn("להראות למה", () => send("why", { k: i }), "second"), !r.done && btn("לשלב הבא", () => send("open", { alone: true }), "primary"))) })); continue; }
     const q = blanks(p).length, hn = (r.hn || [])[i] || 0;
-    rows.push(stepRow(i, p, { s0: r.no ? "now bad" : "now", ask: true, lines: stepLines(p, (k, a) => cellAsk(st, r, i, k, a, { look })), pic: hn > 0, why: hn > 0, extra: [
+    const hp = hideAns(st, [p], [((look ? r.b : mine().b) || [])[i]], L.slice(0, i).flatMap((z) => blanks(z)).map((a) => parseNum(a.split("|")[0])).filter((v) => v != null).map(Math.abs))[0];
+    rows.push(stepRow(i, hp, { s0: r.no ? "now bad" : "now", ask: true, lines: stepLines(hp, (k, a) => cellAsk(st, r, i, k, a, { look })), pic: hn > 0, why: hn > 0, extra: [
       r.no && h("p.no0", { role: "status" }, h("b", {}, "עוד לא. "), (r.w || [])[i] > 1 ? (N[st.n].s === "ma" ? "מסתכלים שוב על הציור ועל ההסבר." : "קוראים שוב את ההסבר.") : N[st.n].s === "ma" ? "בודקים שוב את החישוב." : "קוראים שוב את המשפט."),
       !look && (q ? btn("בדיקה", () => { clearTimeout(draftT); send("chk", { b: local.b }); focusBox(); }, "primary", { id: "sub", disabled: !canSub(st) }) : alone() && btn("לשלב הבא", () => send("open", { alone: true }), "primary")),
       !look && h("div.row", {}, !hn && btn("רמז", () => send("hint", { k: i }), "link"), alone() && (r.w || [])[i] > 1 && btn("להראות לי את השלב", () => send("reveal", { alone: true }), "link"))] }));
@@ -62,7 +71,7 @@ function withSteps(st, r, look) {
 const focusBox = () => setTimeout(() => { if (!matchMedia("(pointer:fine)").matches) return; const e = [...document.querySelectorAll("input.bx")].find((z) => !z.value) || document.querySelector("input.bx"); if (e) e.focus({ preventScroll: true }); }, 30);
 /* לבד, עם משבצת לכל שלב */
 function ownSteps(st, r, look) {
-  const L = stepsOf(st), done = r.done, mk = done ? r.bk : r.mk;
+  const L0 = stepsOf(st), done = r.done, L = done ? L0 : hideAns(st, L0, look ? r.b : mine().b), mk = done ? r.bk : r.mk;
   return [h("ol.sxs.own", {}, L.map((p, i) => { const q = blanks(p).length, good = mk && mk[i], bad = mk && mk[i] === false, hn = (r.hn || [])[i], lock = done || (good && !!r.mk); return stepRow(i, p, { s0: done || r.mk ? (good ? "ok" : bad && i === r.bad ? "bad" : bad ? "bad2" : "") : "", lines: stepLines(p, (k, a) => (done && q ? cellDone(((r.b || [])[i] || [])[k] || "", okBlank(a, ((r.b || [])[i] || [])[k]) ? ".f" : ".x") : lock ? cellDone(((r.b || [])[i] || [])[k] || "", ".f") : cellAsk(st, r, i, k, a, { look }))), pic: !!hn, why: !!hn }); })),
     !done && !look && btn("סיימתי", () => { clearTimeout(draftT); send("submit", { b: local.b }); }, "primary", { id: "sub", disabled: !canSub(st) })];
 }

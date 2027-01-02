@@ -1,7 +1,7 @@
 # סיפורים בז׳ ומעלה, בשני מכשירים ובבית: ביחד שלב אחרי שלב, לבד, ורק תשובה
 import subprocess,time,sys
 from playwright.sync_api import sync_playwright
-nodes=(sys.argv[1] if len(sys.argv)>1 else 'eqa,pyt,lin,ari,der,order').split(',');gr=float(sys.argv[2]) if len(sys.argv)>2 else 8
+nodes=(sys.argv[1] if len(sys.argv)>1 else 'eqa,pyt,lin,ari,der,order').split(',');gr=float(sys.argv[2]) if len(sys.argv)>2 else 8;TY=sys.argv[3] if len(sys.argv)>3 else 'word'
 srv=subprocess.Popen(['python3','-m','http.server','8285','-d','/home/claude/derech/dt'],stdout=-3,stderr=-3);ps=subprocess.Popen(['node','ps.js'],cwd='/home/claude/mesimot',stdout=-3,stderr=-3);time.sleep(2.5);er=[];bad=[]
 try:
   with sync_playwright() as p:
@@ -17,10 +17,10 @@ try:
             W(60)
         W(120)
     for j,n in enumerate(nodes):
-        T.evaluate('(n)=>{openHow(topicOf(n),n);howV.g="with";howV.ty="word";howV.c=3;render()}',n);W(100)
+        T.evaluate('([n,ty])=>{openHow(topicOf(n),n);howV.g="with";howV.ty=ty;howV.c=3;render()}',[n,TY]);W(100)
         if j==0:T.screenshot(path='/tmp/d0.png',full_page=True)
         B(T,'להתחיל',True);K.wait_for_function('(n)=>S.plan[S.i].n===n&&S.plan[S.i].g==="with"',arg=n);sync();q='JSON.stringify([S.plan[S.i].q.q,stepsOf(S.plan[S.i])])';x,y=T.evaluate(q),K.evaluate(q);(x==y or bad.append(n+' differ'));so=K.evaluate('!!S.plan[S.i].q.so');L=K.evaluate('stepsOf(S.plan[S.i]).length')
-        if not K.evaluate('!!S.plan[S.i].q.sq0'): bad.append(n+' not a story')
+        if TY=='word' and not K.evaluate('!!S.plan[S.i].q.sq0'): bad.append(n+' not a story')
         K.screenshot(path=f'/tmp/d{j}k.png',full_page=True)
         for i in range(L):
             K.evaluate(FILL,False);W(110)

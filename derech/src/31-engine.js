@@ -191,7 +191,7 @@ function pushNext(s, t) {
   const l = W[W.length - 1]; if (!he && l && !l.st.win && !GOOD(verdict(l.st, l.r)) && easy()) return push(s, t, easy(), { win: true });
   return false;
 }
-const tn = (k, g) => (g >= 7 && TP[k].t8) || TP[k].t;
+const tn = (k, g) => (g >= 7 && TP[k].t8) || (g < 5 && TP[k].t4) || TP[k].t;
 const doneT = (s) => [...new Set(s.plan.filter((x) => x.k === "end" && x.t).map((x) => x.t))];
 const leftT = (s) => { const d = new Set(s.plan.filter((x) => (x.k === "it" || x.k === "end") && x.t).map((x) => x.t)); return s.list.filter((k) => !d.has(k)); };
 /* העברית היא המשימה השלישית: לשון, ומיד אחריה קטע. בשיעור המשך הסדר הוא מה שנשאר */
@@ -202,7 +202,7 @@ function choicesOf(s) {
 /* מה נשאר לשיעור הבא: קודם מה שנעצר באמצע */
 function leftOf(s) { const fin = new Set(s.plan.filter((x) => x.k === "end" && !x.cut && !(TP[x.t].tr && startsOf(s, x.t).some((n) => status(s, n) === undefined))).map((x) => x.t)), on = [...new Set(s.plan.filter((x) => x.k === "it" && x.t && !TP[x.t].hid && !fin.has(x.t)).map((x) => x.t))]; return [...on, ...s.list.filter((k) => TP[k] && !fin.has(k) && !on.includes(k))]; }
 const lowT = (s, t) => !!s.cur[t] && oneOf(s) !== s.cur[t];
-const kidT = (s, t) => ({ t: tn(t, s.grade), d: (s.grade >= 7 && TP[t].d8) || TP[t].d });
+const kidT = (s, t) => ({ t: tn(t, s.grade), d: (s.grade >= 7 && TP[t].d8) || (s.grade < 5 && TP[t].d4) || TP[t].d });
 /* לדוח */
 const tested = (s) => Object.keys(N).filter((n) => status(s, n) !== undefined || curHas(s, n));
 const expected = (s) => { const L = new Set(); Object.values(TP).filter((t) => !t.hid).forEach((t) => t.st[s.grade].forEach((n) => clo(n).forEach((x) => L.add(x)))); return L; };
