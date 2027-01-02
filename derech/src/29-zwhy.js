@@ -1,6 +1,6 @@
 /* ---------- השלמה לשלבים במתמטיקה: ״למה״ וציור בכל נושא ----------
    WHY: [שם השלב, הסיבה]. נכנס רק לשלב שאין לו סיבה משלו.
-   PCS: ציור לכל שלב, לפי הסדר. נכנס רק לשלב שאין לו ציור. */
+   PCS: ציור לכל שלב, לפי הסדר. נכנס רק לשלב שאין לו ציור. { ask, done } = ציור לפני התשובה, וציור אחריה. */
 const WHY180 = "כך יודעים כמה כבר יש, וכמה עוד חסר עד 180.", WHYPAR = "מה שבסוגריים הוא מספר אחד, וצריך לדעת אותו לפני שממשיכים.", WHYONE = "הבודדות הן האחדות: מה שלא הספיק לעמודה שלמה.";
 const WHY = {
   half: [[/חלקים צבועים/, "הצבועים הם החלק ששואלים עליו."]], ang: [[/^מחברים את שתי/, WHY180]], iso: [[/^מחברים את שתי/, WHY180]],
@@ -25,7 +25,7 @@ const PCS = {
   like: (q) => { const m = /^(\d+)x \+ (\d+) ([+−]) (\d+)x − (\d+)$/.exec(q.x), [a, b, c, d] = [+m[1], +m[2], +m[4], +m[5]]; return [m[3] === "+" ? { tc: { L: [["", [[a, `${a}x`], [c, `${c}x`, "y"]]]] } } : { tc: { L: [["", [[a - c, `${a - c}x`], [c, `${c}x`, "w"]]]] } }, { tc: { L: [["", [[b - d, b - d], [d, d, "w"]]]] } }]; },
   exp: (q) => { const D0 = "⁰¹²³⁴⁵⁶⁷⁸⁹", un = (t) => +[...t].map((c) => D0.indexOf(c)).join(""), b = nums(q.x)[0], E = [...q.x.matchAll(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g)].map((m) => m[0]), [m, n] = E.map(un), R0 = / · /.test(q.x) ? [[m, 0, b + E[0]], [n, 0, b + E[1]]] : / : /.test(q.x) ? [[m, n, b + E[0]], [n, n, b + E[1]]] : Array.from({ length: n }, () => [m, 0, b + E[0]]); return [{ pwr: { b, R: R0 } }, { pwr: { b, R: R0 } }]; },
   grw: (q) => { const up = /גדל/.test(q.q), [n, p] = nums(q.q), f = 1 + (up ? 1 : -1) * p / 100, a = rq6(n * f), z = rq6(a * f), row = (t, u, v) => [t, up ? [[u, v], [v - u, "", "y"]] : [[v, v], [u - v, "", "w"]]]; return [{ tc: { L: [["", up ? [[100, "100%"], [p, "", "y"]] : [[100 - p, "?"], [p, `${p}%`, "w"]]]] } }, { tc: { L: [["בהתחלה", [[n, n]]], row("אחרי שנה", n, a)] } }, { tc: { L: [["אחרי שנה", [[a, D2(a)]]], row("אחרי שנתיים", a, z)] } }]; },
-  med: (q) => { const Z = nums(q.x).sort((a, b) => a - b), d = Z.find((v, i) => v === Z[i + 1]); return /שכיח/.test(q.q) ? [{ ls: { L: Z } }, { ls: { L: Z, hi: Z.map((v, i) => (v === d ? i : -1)).filter((i) => i >= 0) } }] : [{ ls: { L: nums(q.x) } }, { ls: { L: Z, hi: [2], sd: 2 } }]; },
+  med: (q) => { const Z = nums(q.x).sort((a, b) => a - b), d = Z.find((v, i) => v === Z[i + 1]); return /שכיח/.test(q.q) ? [{ ls: { L: Z } }, { ls: { L: Z, hi: Z.map((v, i) => (v === d ? i : -1)).filter((i) => i >= 0) } }] : [{ done: { ls: { L: Z } }, ask: { ls: { L: nums(q.x) } } }, { ls: { L: Z, hi: [2], sd: 2 } }]; },
   cosl: (q) => { const [a, b] = nums(q.q), P0 = { gt: { a: Math.min(a, b), b: Math.max(a, b), t: 60 } }; return [P0, null, null, { gt: { ...P0.gt, C: String(Math.sqrt(a * a + b * b - a * b)) } }]; },
   idn: () => [{ rt: { o: "sin α", a: "cos α", c: "1" } }],
   gse: (q) => { const V = nums(q.x), k = V[1] / V[0]; if (/מנה/.test(q.q)) return [{ ch: { L: V.slice(0, 3), op: "× ?" } }]; const n = nums(q.q)[0], L = Array.from({ length: n }, (_, i) => (i < 3 ? V[i] : "?")), W = { ch: { L, op: `×${k}`, hi: [n - 1] } }; return [{ ch: { L: V.slice(0, 3), op: "× ?" } }, W, null, W]; },
@@ -52,4 +52,4 @@ const ONEW = { "עשרות": "עשרת אחת", "מאות": "מאה אחת", "א
 const oneT = (t) => (t ? t.replace(/(^|[^\d.,/−:+×·=])(ב-|ל-|מ-|ו-|ה-)?1 (עשרות|מאות|אלפים|אחדות|חלקים|קבוצות|שורות|פעמים|קפיצות|ילדים|ציורים)(?![א-ת])/g, (m, a, p, w) => (p ? m : a + ONEW[w])) : t);
 const zedAdd = (n, L) => { if (ZED[n] && L && !L.some((s) => s.z)) for (const [r, z] of ZED[n]) { const s = L.find((x) => x.y && r.test(x.d)); if (s) { s.z = z; break; } } return L; };
 for (const n of Object.keys(ZED)) if (STP[n] && N[n].s !== "ma") { const f = STP[n]; STP[n] = (q, m) => zedAdd(n, f(q, m)); }
-for (const n of Object.keys(STP)) if (N[n] && N[n].s === "ma") { const f = STP[n]; STP[n] = (q, m) => { const L = f(q, m); if (!L) return L; let P0 = []; try { P0 = PCS[n] ? PCS[n](q) : []; } catch { P0 = []; } L.forEach((s, i) => { if (!s.y) { const w = (WHY[n] || []).find(([r]) => r.test(s.d)); if (w) s.y = w[1]; } if (!s.p && P0[i]) s.p = P0[i]; s.d = oneT(s.d); s.y = oneT(s.y); }); return zedAdd(n, L); }; }
+for (const n of Object.keys(STP)) if (N[n] && N[n].s === "ma") { const f = STP[n]; STP[n] = (q, m) => { const L = f(q, m); if (!L) return L; let P0 = []; try { P0 = PCS[n] ? PCS[n](q) : []; } catch { P0 = []; } L.forEach((s, i) => { if (!s.y) { const w = (WHY[n] || []).find(([r]) => r.test(s.d)); if (w) s.y = w[1]; } if (!s.p && P0[i]) { if (P0[i].done) { s.p = P0[i].done; s.pb = P0[i].ask; } else s.p = P0[i]; } s.d = oneT(s.d); s.y = oneT(s.y); }); return zedAdd(n, L); }; }
