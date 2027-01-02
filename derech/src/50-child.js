@@ -57,7 +57,7 @@ function vKid() {
   if (st.k === "sheet") return vSheetKid(st, r);
   if (st.k === "break") return arcSync({ i: S.i, left: Math.max(0, (r.until || 0) - Date.now()) });
   if (st.k === "pick") { const O = choicesOf(S); return h("main.mid", {}, h("h1", {}, O.length > 1 ? (doneT(S).length ? "מה עושים עכשיו?" : "במה מתחילים?") : "המשימה הבאה"), h("div.picks", {}, O.map((k) => h("button.pickb." + TP[k].s, { type: "button", onclick: () => send("pick", { v: k }) }, h("small", {}, SUBJ[TP[k].s]), h("b", {}, kidT(S, k).t), h("span", {}, kidT(S, k).d))))); }
-  if (st.k === "choose") return h("main.mid", {}, gainV(S, progress(S), true), h("h1", {}, S.plan.some((x) => x.k === "it") ? "יפה מאוד" : "מתחילים"), h("p.lead", {}, "המורה בוחר מה עושים עכשיו."));
+  if (st.k === "choose") return h("main.mid", {}, gainV(S, progress(S), true), h("h1", {}, S.plan.some((x) => x.k === "it") ? "יפה מאוד" : "מתחילים"), partPath(), h("p.lead", {}, S.pl ? "עוד רגע ממשיכים." : "המורה בוחר מה עושים עכשיו."));
   if (st.k === "end") return h("main.mid", {}, h("h1", {}, "משימה הושלמה"), gainV(S, progress(S), true), btn("ממשיכים", () => send("go")));
   if (st.k === "teach") return vExample(st);
   const q = st.q, wait = r.done, gd = st.g && stepsOf(st), tell = gated(S, st) && !r.dk;

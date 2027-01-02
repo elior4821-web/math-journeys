@@ -13,7 +13,7 @@ const ord = (o) => shuffle(o.map((_, i) => i));
 function newState(o) {
   const g = GRADES[o.grade] ? o.grade : 5, name = clean(o.name, 14) || "הילד";
   const old = (disk.get("zinuk-history") || []).find((x) => x.name === name), from = o.from || {};
-  return { id: Date.now().toString(36), date: Date.now(), grade: g, name, len: o.len || 50, list: (o.list || DEF[g]).filter((k) => TP[k]), screen: "run", plan: o.meet === false ? [{ k: g >= 7 ? "choose" : "build" }] : [{ k: "meet" }], i: 0, r: {}, m: 0, ov: {}, base: from.base || {}, prev: from.prev || {}, tier: from.tier || {}, cur: curNew(from.cur), miss0: from.miss || {}, todo: (from.todo || []).filter((n) => N[n]), pr: null, mi: {}, how: {}, hi: o.hi || hiFor(name), brk: o.brk || null, mth: { ...from.mth }, re: {}, an: {}, hold: {}, log: [], from: from.date || null, set: { ...from.set }, build: null, t0: Date.now(), paused: null, begun: Date.now(), ended: null, foc: [], nl: [], end: null, solo: !!o.solo, only: !!o.only, used: o.used && o.used.length ? o.used : old ? old.plan.filter((x) => x.k === "it").map((x) => qKey(x.q)) : [], meet: Meet.fresh(name, o.solo, g) };
+  return { id: Date.now().toString(36), date: Date.now(), grade: g, name, len: o.len || 50, list: (o.list || DEF[g]).filter((k) => TP[k]), screen: "run", plan: o.meet === false ? [{ k: g >= 7 ? "choose" : "build" }] : [{ k: "meet" }], i: 0, r: {}, m: 0, ov: {}, base: from.base || {}, prev: from.prev || {}, tier: from.tier || {}, cur: curNew(from.cur), miss0: from.miss || {}, todo: (from.todo || []).filter((n) => N[n]), pr: null, mi: {}, how: {}, hi: o.hi || hiFor(name), brk: o.brk || null, mth: { ...from.mth }, re: {}, an: {}, hold: {}, log: [], from: from.date || null, set: { ...from.set }, build: null, t0: Date.now(), paused: null, begun: Date.now(), ended: null, foc: [], nl: [], end: null, solo: !!o.solo, only: !!o.only, ...(o.pl && o.pl.length ? { pl: o.pl, pi: 0, pa: Date.now(), pt: {} } : {}), used: o.used && o.used.length ? o.used : old ? old.plan.filter((x) => x.k === "it").map((x) => qKey(x.q)) : [], meet: Meet.fresh(name, o.solo, g) };
 }
 /* מזהה של שאלה, כדי שלא תחזור. בשאלות השוואה ובשאלות עם ציור המספרים הם בתשובות או בציור */
 const qKey = (q) => [q.q, q.x || "", q.text || "", q.say || ""].join("|") + (q.pic && typeof q.pic === "object" ? JSON.stringify(q.pic) : "") + (q.t === "mc" && !q.x && !q.text && !q.say && !/[0-9A-Za-z]/.test(q.q) && q.o.filter((o) => !HEB.test(o)).length > 1 ? q.o.slice().sort().join("/") : "");
@@ -201,7 +201,7 @@ function follow(s) { /* מה הצעד הבא */
   if (st.k === "meet") if (s.only || s.grade >= 7) P1.push({ k: "choose" }); else P1.push({ k: "build" });
   else if (st.k === "build") menu();
   else if (st.k === "it" || st.k === "teach") on(st.t);
-  else if (st.k === "end") { let c = 0; for (const x of P1) { if (x.k === "break") c = 0; if (x.k === "end" && !x.silent) c++; } if (c >= EVERY) P1.push({ k: "break" }); else menu(); }
+  else if (st.k === "end") { let c = 0; for (const x of P1) { if (x.k === "break") c = 0; if (x.k === "end" && !x.silent) c++; } if (c >= EVERY && !s.pl) P1.push({ k: "break" }); else menu(); }
   else if (st.k === "break" || st.k === "sheet") { if (st.back) on(st.back.t); else menu(); }
   else if (st.k === "pick" || st.k === "choose") begin(s, rec(s).v);
 }
@@ -210,7 +210,7 @@ function stamp(s) { const r = rec(s); if (s.t0 != null) { r.ms = (r.ms || 0) + M
 const nowMs = (s) => (rec(s).ms || 0) + Math.max(0, (s.paused || Date.now()) - s.t0);
 function enter(s) { const st = s.plan[s.i]; if (st && st.k === "break") rec(s).until = Date.now() + (st.ms || s.brk || BREAK_MS); }
 function advance(s) { stamp(s); follow(s); s.i++; enter(s); }
-function finish(s) { if (s.screen === "report") return; if (s.plan[s.i] && rec(s).ms == null) stamp(s); s.ended = Date.now(); s.screen = "report"; }
+function finish(s) { if (s.screen === "report") return; if (s.plan[s.i] && rec(s).ms == null) stamp(s); partStamp(s, Date.now()); if (s.pl) s.pa = null; s.ended = Date.now(); s.screen = "report"; }
 /* הסבר אחרי תשובה: רק במתמטיקה, ולא ברמות הבסיסיות. בטעימה תמיד */
 const gated = (s, st) => subj(st.n) === "ma" && !st.win && !s.solo && !st.er && st.g !== "with" && (!N[st.n].b || !!st.taste || st.g === "own");
 /* נושאים שנעצרו באמצע: התשובות שכבר ענה, והקטע שכבר קרא */
@@ -284,8 +284,8 @@ function reduce0(s, role, a) {
     case "endT": if (!run || !(it || st.k === "teach")) return; jump(s, st, r); s.plan.push({ k: "end", t: st.t, cut: true }); s.i++; return;
     case "goto": if (!run || st.k === "meet") return; if (st.k === "choose" || st.k === "pick") { r.v = a.v; r.byT = true; advance(s); return; } jump(s, st, r); if ((it || st.k === "teach") && st.t) s.plan.push({ k: "end", t: st.t, cut: true, silent: true }), s.i++, rec(s).ms = 0; begin(s, a.v); s.i++; enter(s); return;
     case "more": if (st.k === "break") r.until = Math.max(r.until || 0, Date.now()) + 60000; return;
-    case "back": if (s.screen === "report") { s.screen = "run"; s.ended = null; s.t0 = Date.now(); s.paused = null; return; } if (s.i > 0) { let j = s.i - 1; while (j > 0 && s.plan[j].k !== "it") j--; if (s.plan[j].k !== "it") return; for (let k = j; k <= s.i; k++) delete s.r[k]; s.foc = s.foc.filter((f) => f.i < j); if (!s.plan[j].stay && s.r[j] === undefined && !s.log.some((x) => x.i >= j)) delete s.ov[s.plan[j].n]; for (const m of Object.keys(s.mi)) if (+m > j) { const t = s.plan[m] && s.plan[m].t; if (t && s.cur[t] === s.mi[m] && !stayItems(s, s.cur[t]).length) delete s.cur[t]; delete s.mi[m]; } s.plan.length = j + 1; s.i = j; s.m = s.plan[j].m || 0; s.pr = null; s.t0 = Date.now(); s.paused = null; } return;
-    case "pause": if (!run) return; if (s.paused) { const off = Date.now() - s.paused; r.ms = (r.ms || 0) + (s.paused - s.t0); r.rest = (r.rest || 0) + off; s.t0 = Date.now(); if (r.until) r.until += off; s.paused = null; } else s.paused = Date.now(); return;
+    case "back": if (s.screen === "report") { s.screen = "run"; s.ended = null; s.t0 = Date.now(); s.paused = null; if (s.pl) s.pa = Date.now(); return; } if (s.i > 0) { let j = s.i - 1; while (j > 0 && s.plan[j].k !== "it") j--; if (s.plan[j].k !== "it") return; for (let k = j; k <= s.i; k++) delete s.r[k]; s.foc = s.foc.filter((f) => f.i < j); if (!s.plan[j].stay && s.r[j] === undefined && !s.log.some((x) => x.i >= j)) delete s.ov[s.plan[j].n]; for (const m of Object.keys(s.mi)) if (+m > j) { const t = s.plan[m] && s.plan[m].t; if (t && s.cur[t] === s.mi[m] && !stayItems(s, s.cur[t]).length) delete s.cur[t]; delete s.mi[m]; } s.plan.length = j + 1; s.i = j; s.m = s.plan[j].m || 0; s.pr = null; s.t0 = Date.now(); s.paused = null; } return;
+    case "pause": if (!run) return; if (s.paused) { const off = Date.now() - s.paused; r.ms = (r.ms || 0) + (s.paused - s.t0); r.rest = (r.rest || 0) + off; s.t0 = Date.now(); if (r.until) r.until += off; if (s.pa) s.pa += off; s.paused = null; } else s.paused = Date.now(); return;
     case "foc": if (run && st.k !== "break") s.foc.push({ i: s.i, at: nowMs(s), k: null }); return;
     case "fock": if (s.foc.length) s.foc[s.foc.length - 1].k = Object.hasOwn(FK, a.v) ? a.v : null; return;
     case "unfoc": s.foc.pop(); return;
@@ -295,11 +295,14 @@ function reduce0(s, role, a) {
     case "txt": if (["msg", "plan4", "plan8"].includes(a.k)) (s.txt = s.txt || {})[a.k] = String(a.v || "").slice(0, 6000); return "quiet";
     case "mom": s.mom = String(a.v || "").slice(0, 4000); return "quiet";
     case "solo": s.solo = !!a.v; return;
+    case "part": case "parts": partReduce(s, st, r, a); return;
     case "finish": finish(s); return;
   }
 }
 const okSeq = (q, v) => Array.isArray(v) && v.length <= q.w.length && new Set(v).size === v.length && v.every((x) => Number.isInteger(x) && x >= 0 && x < q.w.length);
-const progress = (s) => { const D = doneT(s).filter((t) => s.list.includes(t)), st = s.plan[s.i], c = st && st.t && !D.includes(st.t) && s.list.includes(st.t) ? Math.min(.9, itemsOf(s, (x) => x.t === st.t).filter((x) => x.r.done).length / 7) : 0; return s.list.length ? Math.min(1, (D.length + c) / s.list.length) : 1; };
+/* בשיעור מסודר כל תרגיל מקדם, לפי מה שאפשר להספיק בזמן שתוכנן */
+const progP = (s) => { const n = s.plan.reduce((a, st, i) => { const r = s.r[i] || {}; return a + (st.k === "it" && r.done && !r.skip ? 1 : st.k === "teach" && r.sh ? 1 : st.k === "sheet" ? Object.values(r.v || {}).filter((v) => String(v).trim()).length / 3 : 0); }, 0), w = s.pl.reduce((a, p) => a + (["game", "sum"].includes(p.k) ? 0 : p.m), 0); return Math.min(.97, Math.max(n / Math.max(8, w / 2.5), (s.pgm || 0) * .9)); };
+const progress = (s) => { if (s.pl) return progP(s); const D = doneT(s).filter((t) => s.list.includes(t)), st = s.plan[s.i], c = st && st.t && !D.includes(st.t) && s.list.includes(st.t) ? Math.min(.9, itemsOf(s, (x) => x.t === st.t).filter((x) => x.r.done).length / 7) : 0; return s.list.length ? Math.min(1, (D.length + c) / s.list.length) : 1; };
 const FK = { up: "קם מהמקום", talk: "דיבר על משהו אחר", mad: "התעצבן", room: "משהו בחדר" };
 const ansText = (st, r) => { const q = st.q; return st.g === "with" ? `פתרתם ביחד${(r.sv || []).some((x) => x !== "ok") ? ", עם עזרה בשלב " + (r.sv || []).map((x, i) => (x !== "ok" ? i + 1 : 0)).filter(Boolean).join(" ו-") : ", בלי עזרה"}` : st.g === "own" && r.o1 && !r.dk ? `${((r.o1.b || []).filter((x) => x && x.length).pop() || []).join("/")}${r.o1.bad >= 0 ? `, נפל בשלב ${r.o1.bad + 1}${r.okb && r.bad < 0 ? " ותיקן" : ""}` : ""}` : r.dk ? "לא יודע" : r.skip ? "דילגנו" : q.t === "mc" ? q.o[r.sel] ?? "" : q.t === "order" ? joinW(q, r.seq || []) : q.wpm && r.sec ? `${wpmOf(st, r).w} מילים בדקה, דיוק ${wpmOf(st, r).a}%` : q.t === "write" ? (r.text || "") + (r.rub ? ` (${RUB.map(([t], i) => `${t} ${r.rub[i]}/3`).join(", ")})` : "") : q.L ? (!r.miss ? "" : r.miss.length ? `לא ידע: ${r.miss.join(", ")}` : "ידע את כולם") : q.t === "aloud" ? q.r[r.grade] ?? "" : r.text || ""; };
 const keyText = (q) => (q.t === "mc" ? q.o[0] : q.t === "num" ? TH3(q.a) : q.t === "order" ? q.w.join(" ") : "");
