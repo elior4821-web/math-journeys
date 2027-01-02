@@ -71,7 +71,7 @@ function kidQ(st, r, look) {
 }
 const cntOf = (s) => { const H0 = howOf(s), st = s.plan[s.i]; if (H0.g === "chk" || !st || st.k !== "it" || st.pr || st.win || isWr(st.n)) return null; const k = itemsOf(s, (y) => y.m === s.m && y.n === st.n && !y.er).filter((x) => x.i <= s.i).length + (st.er ? 1 : 0); return { k, c: H0.c }; };
 function vKid() {
-  if (S.screen === "report") return h("main.mid", {}, h("h1", {}, "סיימנו להיום!"), gainV(S, 1, true), h("p.lead", {}, isTeen(S) ? "תודה על ההשקעה." : `${BUILDS[S.build || "ball"].d}. תודה על ההשקעה.`));
+  if (S.screen === "report") return h("main.mid", {}, h("h1", {}, "סיימנו להיום!"), gainV(S, 1, true), h("p.lead", {}, isTeen(S) ? "תודה על ההשקעה." : `${BUILDS[S.build || "ball"].d}. תודה על ההשקעה.`), mode === "desk" && !far && !S.solo && link !== "on" && btn("למורה: שיעור חדש", reset, "link"));
   const st = S.plan[S.i], r = S.r[S.i] || {};
   if (S.paused) return h("main.mid", {}, h("h1", {}, "עצרנו רגע"), h("p.lead", {}, "ממשיכים כשמוכנים."));
   if (st.k === "meet") return Meet.view(S, "guest");

@@ -22,7 +22,7 @@ function h(tag, props, ...kids) {
     if (v == null || v === false) continue;
     if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else if (k === "value") el.value = v; else if (k === "svg") el.innerHTML = v; else el.setAttribute(k, v === true ? "" : v);
   }
-  for (const k of kids.flat(9)) if (k != null && k !== false) el.append(k);
+  for (const k of kids.flat(9)) if (k != null && k !== false) el.append(typeof k === "string" ? k.replace(/([?!.])״/g, "$1\u2060״") : k);   /* הגרש הסוגר לא יורד לבד לשורה הבאה */
   return el;
 }
 const mk = (area) => ({ get(k) { try { return JSON.parse(area().getItem(k)); } catch { return null; } }, set(k, v) { try { area().setItem(k, JSON.stringify(v)); return true; } catch { return false; } }, del(k) { try { area().removeItem(k); } catch {} } });

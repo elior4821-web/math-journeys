@@ -50,7 +50,7 @@ function vTeach() {
   else if (st.k === "sheet") body = wsPanel(st, r);
   else if (st.k === "pick") body = [h("h1", {}, "הוא בוחר משימה"), h("p.lead", {}, choicesOf(S).map((k) => tn(k, (S && S.grade) || form.grade)).join(" או ")), btn("לבחור במקומו את הראשונה", () => tact({ type: "skip", i: S.i }), "link"), lastRow()];
   else if (st.k === "choose" && S.pl) body = partBody(left);
-  else if (st.k === "choose") body = [h("h1", {}, S.plan.some((x) => x.k === "it") ? "מה עכשיו?" : "במה מתחילים?"), h("p.lead", {}, left > 0 ? `נשארו בערך ${Math.max(1, Math.round(left / 60000))} דקות. הוא מחכה לבחירה שלך.` : "הזמן נגמר. אפשר לסיים."), planNow(S.name), wsBox(), gotoList(), btn(sure === "fin" ? "בטוח? לסיים ולראות דוח" : "לסיים ולראות דוח", () => arm("fin", () => tact({ type: "finish" })), "primary")];
+  else if (st.k === "choose") body = [h("h1", {}, S.plan.some((x) => x.k === "it") ? "מה עכשיו?" : "במה מתחילים?"), h("p.lead", {}, left > 0 ? `נשארו בערך ${Math.max(1, Math.round(left / 60000))} דקות. הוא מחכה לבחירה שלך.` : "הזמן נגמר. אפשר לסיים."), planNow(S.name), gotoList(), wsBox(), btn(sure === "fin" ? "בטוח? לסיים ולראות דוח" : "לסיים ולראות דוח", () => arm("fin", () => tact({ type: "finish" })), left > 300000 ? "second" : "primary")];
   else if (st.k === "end") body = [h("h1", {}, `סיים: ${tn(st.t, S.grade)}`), h("p.lead", {}, "הוא לוחץ ״ממשיכים״ במחשב."), btn("להמשיך במקומו", () => tact({ type: "skip", i: S.i }), "link"), lastRow()];
   else {
     const q = st.q, D = N[st.n], g = r.done, ok = right(q, r), one = oneOf(S), chal = !st.win && !st.stay && !st.pr && !one && (TP[st.t].up || {})[S.grade]?.includes(st.n), easier = !st.win && !st.stay && !st.pr && !chal && !(one ? [one] : startsOf(S, st.t)).includes(st.n);

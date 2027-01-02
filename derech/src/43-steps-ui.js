@@ -27,7 +27,7 @@ function stepRow(i, p, { s0 = "", lines, pic, why, small, extra, ask, head = tru
 }
 /* הדוגמה הפתורה: שלבים שנפתחו עד עכשיו */
 function showSteps(st, r) {
-  const L = stepsOf(st), n = r.sh || 0; if (!n) return h("p.lead", {}, "קודם מסתכלים על התרגיל. מה צריך לעשות כאן?");
+  const L = stepsOf(st), n = r.sh || 0; if (!n) return h("p.lead", {}, st.q.tx ? "קודם קוראים את הקטע, ואחר כך את השאלה. מה היא מבקשת?" : isWr(st.n) ? "קודם קוראים את המשימה. מה צריך לכתוב?" : "קודם מסתכלים על התרגיל. מה צריך לעשות כאן?");
   const O = h("ol.sxs", {}, L.slice(0, n).map((p, i) => { const last = i === n - 1; return stepRow(i, p, { s0: last ? "now" : "ok", small: !last, lines: stepLines(p, (k, a) => cellDone(a.split("|")[0], ".f")), pic: last, why: !last || (r.yy || [])[i] }); })); return st.q.ex && n === L.length ? [O, h("section.wfull", {}, h("p.lab", {}, "הטקסט השלם"), h("p.live", {}, wFull(st.q)))] : O;
 }
 /* ציורים שבהם הילד עצמו סופר או קורא את המספר */
