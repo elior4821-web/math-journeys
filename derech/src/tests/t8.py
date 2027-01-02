@@ -9,7 +9,7 @@ try:
     def dev(w,h):
         g=b.new_context(viewport={'width':w,'height':h},reduced_motion='reduce').new_page();g.set_default_timeout(9000);g.on('pageerror',lambda e:er.append(str(e)[:400]));return g
     U='http://127.0.0.1:8232/';T=dev(390,800);K=dev(1100,800);B=lambda g,n,e=False:g.get_by_role('button',name=n,exact=e).first.click();W=lambda ms=250:T.wait_for_timeout(ms)
-    K.goto(U);B(K,'לפתוח שיעור',True);T.goto(U+'#'+K.locator('.code b').inner_text().replace(' ',''));T.wait_for_selector('#nm');T.fill('#nm','נועם');B(T,gr,True);B(T,'רק בדיקה');K.locator('.bpick button').first.click();W()
+    K.goto(U);B(K,'לפתוח שיעור',True);T.goto(U+'#'+K.locator('.code b').inner_text().replace(' ',''));T.wait_for_selector('#nm');T.fill('#nm','נועם');B(T,gr,True);B(T,'רק בדיקה');(K.wait_for_timeout(300),K.locator('.bpick button').count() and K.locator('.bpick button').first.click());W()
     T.evaluate('([t,n])=>openHow(t,n)',[topic,node]);W();T.screenshot(path='/tmp/s0.png',full_page=True);B(T,'להתחיל',True);W()
     print('teach',K.evaluate('S.plan[S.i].k+" "+S.plan[S.i].n+" "+(S.plan[S.i].q.x||S.plan[S.i].q.q)'));T.screenshot(path='/tmp/s1.png',full_page=True)
     n=T.evaluate('stepsOf(S.plan[S.i]).length')

@@ -42,7 +42,7 @@ try:
     K.locator('.game',has_text='הצוות שלנו').click();K.wait_for_selector('.shop')
     for j in range(3): (K if j%2 else T).locator('.item:not([disabled])[aria-pressed=false]').nth(j).click();T.wait_for_timeout(200)
     T.screenshot(path='/tmp/x5.png',full_page=True);B(K,'יוצאים לדרך');T.wait_for_timeout(200);B(T,'יוצאים לדרך');mis();print('team',K.locator('h1').first.inner_text());B(T,'לתפריט המשחקים')
-    B(T,'סיימנו להכיר');K.locator('.bpick button').first.click();T.wait_for_timeout(300);print('kid waits:',K.locator('h1').inner_text(),K.locator('button').count(),'| teacher:',T.locator('h1').first.inner_text());T.screenshot(path='/tmp/x6.png',full_page=True)
+    B(T,'סיימנו להכיר');(K.wait_for_timeout(300),K.locator('.bpick button').count() and K.locator('.bpick button').first.click());T.wait_for_timeout(300);print('kid waits:',K.locator('h1').inner_text(),K.locator('button').count(),'| teacher:',T.locator('h1').first.inner_text());T.screenshot(path='/tmp/x6.png',full_page=True)
     T.locator('.thead .item',has_text='גאומטריה').first.click();T.locator('.gop').first.click();B(T,'להתחיל',True);K.wait_for_selector('#ans');i0=T.evaluate('S.i');K.fill('#ans',T.locator('.keyl bdi').inner_text());K.locator('#sub').click();T.wait_for_timeout(300);K.screenshot(path='/tmp/x7.png');print('waits for teacher',T.evaluate('S.i')==i0,K.locator('.fb').inner_text().replace('\n',' '));B(T,'הסבר משכנע');T.wait_for_timeout(300)
     def goto(n):
         T.get_by_role('button',name='עוד',exact=True).click();T.wait_for_timeout(100);T.locator('.sheet .thead .item',has_text=n).first.click();T.wait_for_timeout(150);

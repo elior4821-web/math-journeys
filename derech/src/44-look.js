@@ -1,0 +1,32 @@
+/* ---------- המראה: לוגו, סימוני שביל, הנוף של היסודי והקו העולה של הגדולים ---------- */
+const SCOL = { ma: "#0F6FC4", en: "#E8694F", la: "#7B3FA0", he: "#0B8043" };
+/* סימון שביל: לבן, צבע, לבן, עם פנייה למעלה. כל מקצוע בצבע שלו */
+const mark = (c) => { const e = h("span.mk", { "aria-hidden": "true" }); e.innerHTML = `<svg viewBox="0 0 40 40" style="display:block;width:100%;height:100%"><rect width="40" height="40" rx="11" fill="#9AABB6"/><rect x="6" y="7" width="28" height="7" fill="#fff"/><rect x="6" y="16.500" width="28" height="7" fill="${c}"/><rect x="6" y="26" width="28" height="7" fill="#fff"/></svg>`; return e; };
+const LOGO = `<svg viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="lgc"><rect width="40" height="40" rx="10"/></clipPath></defs><g clip-path="url(#lgc)"><rect width="40" height="40" fill="#0F6FC4"/><g fill="none" stroke-linejoin="round"><path d="M44 29H25L10 4" stroke="#fff" stroke-width="18"/><path d="M44 29H25L10 4" stroke="#FFC91F" stroke-width="6.500"/></g></g></svg>`;
+const logo = (size = "") => { const e = h("span.logo" + size); e.innerHTML = LOGO.replace(/lgc/g, "lg" + Math.random().toString(36).slice(2, 7)); e.append("הדרך להצלחה"); return e; };
+const lookOf = () => (typeof Home !== "undefined" && mode === "home" ? (Home.grade() < 7 ? "kid" : "teen") : mode === "desk" && S && S.screen !== "lobby" ? (S.grade < 7 ? "kid" : "teen") : "pro");
+const isTeen = (s) => s.grade >= 7;
+/* השביל: נקודות על עקומה, מימין לשמאל ולמעלה */
+const ROAD = [[1, 178], [.9, 150, .84, 192, .75, 170], [.66, 148, .62, 118, .53, 146], [.45, 172, .38, 160, .33, 120], [.29, 92, .22, 96, .135, 62]];
+const roadPts = (W) => { const P = []; let [x0, y0] = ROAD[0]; for (const [a, b, c, d, x, y] of ROAD.slice(1)) { for (let i = 0; i < 16; i++) { const t = i / 16, u = 1 - t; P.push([(u * u * u * x0 + 3 * u * u * t * a + 3 * u * t * t * c + t * t * t * x) * W, u * u * u * y0 + 3 * u * u * t * b + 3 * u * t * t * d + t * t * t * y]); } x0 = x; y0 = y; } P.push([x0 * W, y0]); return P; };
+const roadAt = (P, f) => { let L = 0; const S0 = P.map((p, i) => (i ? (L += Math.hypot(p[0] - P[i - 1][0], p[1] - P[i - 1][1])) : 0)), w = Math.max(0, Math.min(1, f)) * L, i = Math.max(1, S0.findIndex((v) => v >= w)), k = (w - S0[i - 1]) / (S0[i] - S0[i - 1] || 1); return [P[i - 1][0] + (P[i][0] - P[i - 1][0]) * k, P[i - 1][1] + (P[i][1] - P[i - 1][1]) * k]; };
+const scn = { k: "" };
+function scene(f) {
+  const el = $("#scene"); if (!el) return; if (f == null) { if (scn.k) { el.replaceChildren(); scn.k = ""; } return; }
+  const H = innerHeight > 760 ? 168 : 120, W = Math.round(innerWidth / H * 200), k = W + "/" + H, P = roadPts(W);
+  if (scn.k !== k) {
+    const d = "M" + P.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L"), X = (v) => (v * W).toFixed(0);
+    const tree = (x, y, s, c = "#2F8F57") => `<g transform="translate(${X(x)} ${y}) scale(${s})"><rect x="-3" y="-8" width="6" height="12" fill="#8A6239"/><path d="M0 -46L17 -8H-17Z" fill="${c}"/><path d="M0 -58L12 -30H-12Z" fill="${c}"/></g>`, bush = (x, y, s) => `<g transform="translate(${X(x)} ${y}) scale(${s})" fill="#3FA266"><circle r="9"/><circle cx="11" cy="2" r="7"/><circle cx="-10" cy="3" r="7"/></g>`, post = (f0) => { const [x, y] = roadAt(P, f0); return `<g transform="translate(${(x + 2).toFixed(0)} ${(y - 15).toFixed(0)})"><rect x="-9" y="-11" width="18" height="17" rx="5" fill="#8FA0AA"/><path d="M-7 -6.500H7" stroke="#fff" stroke-width="3"/><path d="M-7 -2.500H7" stroke="#0F6FC4" stroke-width="3.500"/><path d="M-7 1.500H7" stroke="#fff" stroke-width="3"/></g>`; };
+    el.innerHTML = `<svg viewBox="0 0 ${W} 200" height="${H}" style="height:${H}px"><circle cx="${X(.86)}" cy="34" r="24" fill="#FFC91F"/><path d="M0 200V84C${X(.1)} 34 ${X(.2)} 40 ${X(.32)} 92S${X(.55)} 128 ${X(.7)} 92S${X(.92)} 84 ${W} 112V200Z" fill="#A9DDB6"/><path d="M0 200V98C${X(.08)} 50 ${X(.2)} 54 ${X(.32)} 108S${X(.5)} 150 ${X(.64)} 122S${X(.88)} 128 ${W} 150V200Z" fill="#74C48A"/>${tree(.06, 104, .8)}${tree(.24, 84, .62, "#3FA266")}${tree(.44, 132, .8)}<path d="${d}" fill="none" stroke="#E8C98F" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="2.500" stroke-dasharray="9 11" opacity=".85"/>${tree(.6, 190, 1.05)}${bush(.69, 190, 1)}${tree(.95, 142, .7, "#3FA266")}${bush(.4, 186, 1.1)}${tree(.1, 186, 1.1)}${bush(.2, 178, .9)}${[.2, .5, .78].map(post).join("")}<g transform="translate(${X(.135) - 16} 60)"><path d="M0 4V-44" stroke="#12212B" stroke-width="4" stroke-linecap="round"/><path d="M0 -44L-30 -34L0 -23Z" fill="#E8694F"/></g><g id="walker"><g class="b"><rect x="6" y="-30" width="13" height="20" rx="5" fill="#E8694F"/><rect x="-15" y="-36" width="25" height="30" rx="8" fill="#0F6FC4"/><circle cx="-8" cy="-25" r="3.600" fill="#fff"/><circle cx="1" cy="-25" r="3.600" fill="#fff"/><circle cx="-9" cy="-25" r="1.700" fill="#12212B"/><circle cx="0" cy="-25" r="1.700" fill="#12212B"/><path d="M-8 -17q3.500 3 7 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="M-9 -6V1M4 -6V1" stroke="#12212B" stroke-width="4" stroke-linecap="round"/></g></g></svg>`; scn.k = k;
+  }
+  const [x, y] = roadAt(P, .05 + f * .935); const w = $("#walker"); if (w) w.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+}
+addEventListener("resize", () => { if (scn.k && S) scene(scn.f); });
+/* הקו העולה: חתך גובה של מסלול, והחלק שכבר עברו */
+const PRF = [[0, 52], [26, 46], [48, 49], [82, 34], [108, 38], [142, 26], [170, 30], [204, 17], [232, 21], [262, 9], [300, 5]];
+function profile(f, big) {
+  const P = PRF.map(([x, y]) => [10 + x, y]), [cx, cy] = roadAt(P, .02 + f * .98), L = P.filter((p) => p[0] <= cx), d = (A) => "M" + A.map((p) => p.map((v) => v.toFixed(1)).join(" ")).join("L");
+  return svg(320, 62, `<path d="${d(P)}L310 60H10Z" fill="#F1F4F6"/><path d="${d(P)}" fill="none" stroke="#B9C5CD" stroke-width="2.500" stroke-linejoin="round" stroke-linecap="round"/><path d="${d([...L, [cx, cy]])}" fill="none" stroke="#0F6FC4" stroke-width="3.500" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="6" fill="#fff" stroke="#0F6FC4" stroke-width="3.500"/><path d="M10 60H310" stroke="#DBE2E7" stroke-width="1.500"/>`, `התקדמות בשיעור: ${Math.round(f * 100)} אחוז`, "prof" + (big ? " big" : ""));
+}
+/* מה מראים כהתקדמות: קוביות ביסודי, קו עולה מכיתה ז׳ */
+const gainV = (s, f, big) => (isTeen(s) ? profile(f, big) : cubes(s.build, f, big));

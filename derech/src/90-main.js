@@ -3,13 +3,14 @@ const app = $("#app"); let lastKey = "", drawer = false;
 function render() {
   const f = document.activeElement, keep = f && f.id && app.contains(f) && /^(TEXTAREA|INPUT)$/.test(f.tagName) ? { id: f.id, k: f.dataset.k, s: f.selectionStart, e: f.selectionEnd } : null;
   let v, cls = "";
-  if (!mode) v = vHome(); else if (mode === "file") { v = vReport(); cls = "rep"; } else if (mode === "remote") { v = vRemote(); cls = S && S.screen === "report" ? "rep" : "phone"; }
+  if (page && mode !== "desk" && mode !== "home") v = vPage(); else if (!mode) v = vHome(); else if (mode === "home") { v = vHome1(); cls = "desk"; } else if (mode === "file") { v = vReport(); cls = "rep"; } else if (mode === "remote") { v = vRemote(); cls = S && S.screen === "report" ? "rep" : "phone"; }
   else if (S.screen === "lobby") v = vLobbyDesk(); else { v = vKid(); cls = "desk"; }
   const solo = mode === "desk" && S && (S.screen === "run" || S.screen === "report") && S.solo;
   const off = mode === "desk" && S && S.screen === "run" && !S.solo && link !== "on" ? (far ? h("p.offl", { role: "status" }, "החיבור למורה נפל לרגע. אפשר להמשיך לענות, והתשובות יישלחו כשהוא יחזור.") : h("p.offl", { role: "status" }, "הפלאפון של המורה לא מחובר. אפשר להמשיך לענות. ", qrBtn("link"), " ", btn("להמשיך בלי פלאפון", () => tact({ type: "solo", v: true }), "link"))) : null;
   if (link === "on") showQR = false;
   const qrp = mode === "desk" && S && S.screen === "run" && link !== "on" && !far ? [S.solo && qrBtn("link"), qrPanel()] : [];
   const dr = solo ? (S.screen === "report" ? h("div.drawer", {}, btn(drawer ? "להסתיר" : "למורה: הדוח", () => { drawer = !drawer; render(); }, "chip"), drawer && vReport()) : h("div.drawer", {}, btn(drawer ? "להסתיר" : "למורה", () => { drawer = !drawer; render(); }, "chip"), (drawer || needsT()) && vTeach())) : null;
+  document.documentElement.dataset.look = lookOf(); const kd = lookOf() === "kid" && (mode !== "home" || Home.a) && S && (S.screen === "report" || S.plan[S.i].k !== "break"); scn.f = kd ? (S.screen === "report" ? 1 : S.home ? (S.plan[S.i].k === "hend" ? 1 : hDone(S) / hTotal(S)) : progress(S)) : null; scene(scn.f);
   app.className = cls; const arcLive = arc.i != null && S && S.i === arc.i;
   app.replaceChildren(...[off, ...qrp, v, dr].filter(Boolean));
   if (keep) { const n = document.getElementById(keep.id); if (n && n.dataset.k === keep.k) { n.focus({ preventScroll: true }); try { n.setSelectionRange(keep.s, keep.e); } catch {} } }
@@ -18,8 +19,8 @@ function render() {
 }
 const needsT = () => { const st = S.plan[S.i]; return st.k === "choose" || st.k === "teach" || (st.k === "it" && (st.q.t === "aloud" || st.q.t === "write")); };
 setInterval(() => { document.querySelectorAll("[data-rd]").forEach((e) => { e.textContent = mmss(rd0.ms + (rd0.t ? Date.now() - rd0.t : 0)); }); document.querySelectorAll("[data-until]").forEach((e) => { e.textContent = mmss(+e.dataset.until - Date.now()); }); document.querySelectorAll("[data-left]").forEach((e) => { e.textContent = tl(+e.dataset.left - Date.now()); }); }, 1000);
-addEventListener("hashchange", () => { const c = location.hash.slice(1); if (CODE.test(c) && mode !== "desk") openRemote(c); else if (FAR.test(c)) location.reload(); });
-(() => { const c = location.hash.slice(1); const o = disk.get("zinuk-active"); if (CODE.test(c)) openRemote(c); else if (FAR.test(c)) openFar(FAR.exec(c)[1]); else if (o && o.S && store.get("zinuk-tab") === o.code) openDesk(o); else render(); })();
+addEventListener("hashchange", () => { const c = location.hash.slice(1); if (/^[brh]=/.test(c)) location.reload(); else if (CODE.test(c) && mode !== "desk") openRemote(c); else if (FAR.test(c)) location.reload(); });
+(() => { const c = location.hash.slice(1); const o = disk.get("zinuk-active"); const B = /^b=([2-9A-HJKMNP-Z]{8})(?:~(.+))?$/.exec(c), R1 = /^r=(.+)$/.exec(c); if (B) return openHome(B[1], B[2]); if (R1) { const n = resTake(unzip(R1[1])); history.replaceState(null, "", location.pathname + location.search); page = n ? { k: "kid", name: n } : null; return render(); } const me = disk.get("derech-me"); if (!c && me && !disk.get("derech-kids") && !disk.get("zinuk-history")) return openHome(me.code); if (CODE.test(c)) openRemote(c); else if (FAR.test(c)) openFar(FAR.exec(c)[1]); else if (o && o.S && store.get("zinuk-tab") === o.code) openDesk(o); else render(); })();
 
 </script>
 </body>

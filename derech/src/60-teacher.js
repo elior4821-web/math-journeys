@@ -63,7 +63,7 @@ function vTeach() {
   const ad = !S.paused && st.k === "it" && !st.pr ? advice(S) : null; if (ad) body = st.g && !ad.ready ? [body, lvlBox(ad)] : [lvlBox(ad), body]; const tj = st.t && TP[st.t].tr ? TP[st.t].s : null, ti = !S.paused && ["it", "end", "choose", "pick"].includes(st.k) ? (tj ? [tierInfo(S, tj)] : []).filter(Boolean) : []; if (ti.length && !ad) body = [ti.map(tierBox), body];
   const tool = (t, fn, cls = "") => h("button.tool" + cls, { type: "button", onclick: fn }, t), onBreak = st.k === "break" || st.k === "meet";
   return h("div.teach", {}, h("header.tbar0", {}, h("b", {}, S.name), h("span.dot" + (link === "on" || mode === "desk" ? ".on" : ""), {}, link === "on" ? "מחובר" : mode === "desk" ? "בלי פלאפון" : "מתחבר…"), h("span.note" + (left < 6e5 ? ".late" : ""), {}, h("span", { "data-left": S.begun + S.len * 60000 }, tl(left)))),
-    h("main", {}, body), vSheet(),
+    mode !== "desk" && kidsRaw()[S.name]?.goal && h("p.goal1", {}, h("b", {}, "המטרה: "), kidsRaw()[S.name].goal), h("main", {}, body), vSheet(),
     h("nav.tools", {}, tool(S.foc.length ? `הוסח (${S.foc.length})` : "הוסח", () => { tact({ type: "foc" }); sheet = "foc"; render(); clearTimeout(focT); focT = setTimeout(() => { if (sheet === "foc") { sheet = null; render(); } }, 9000); }, onBreak && st.k !== "meet" ? ".dim" : ""), tool(S.nl.length ? `הערה (${S.nl.length})` : "הערה", () => { sheet = sheet === "note" ? null : "note"; render(); if (sheet) $("#nt")?.focus(); }), tool("הפסקה", () => { if (onBreak) return; sheet = sheet === "brk" ? null : "brk"; render(); }, onBreak ? ".dim" : ""), tool("עוד", () => { sheet = sheet === "more" ? null : "more"; render(); })));
 }
 let rubV = { k: "", v: [] };

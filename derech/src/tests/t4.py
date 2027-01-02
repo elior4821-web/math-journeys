@@ -8,7 +8,7 @@ try:
     def dev(w,h):
         g=b.new_context(viewport={'width':w,'height':h},reduced_motion='reduce').new_page();g.set_default_timeout(9000);g.on('pageerror',lambda e:er.append(str(e)[:300]));return g
     U='http://127.0.0.1:8218/';T=dev(390,800);K=dev(1200,760);B=lambda g,n,e=False:g.get_by_role('button',name=n,exact=e).first.click();W=lambda:T.wait_for_timeout(300)
-    K.goto(U);B(K,'לפתוח שיעור',True);T.goto(U+'#'+K.locator('.code b').inner_text().replace(' ',''));T.wait_for_selector('#nm');T.fill('#nm','נועם');B(T,'ו׳',True);B(T,'רק בדיקה');K.locator('.bpick button').first.click();W()
+    K.goto(U);B(K,'לפתוח שיעור',True);T.goto(U+'#'+K.locator('.code b').inner_text().replace(' ',''));T.wait_for_selector('#nm');T.fill('#nm','נועם');B(T,'ו׳',True);B(T,'רק בדיקה');(K.wait_for_timeout(300),K.locator('.bpick button').count() and K.locator('.bpick button').first.click());W()
     T.screenshot(path='/tmp/y1.png',full_page=True);T.locator('.trow',has_text='שברים').locator('.tog').first.click();W();T.screenshot(path='/tmp/y2.png',full_page=True)
     T.locator('.thead .item',has_text='שברים').first.click();W()
     def ans(ok,j=None):

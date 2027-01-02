@@ -7,3 +7,5 @@ for a,b in [('["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/m
     assert a in s,a[:40]; s=s.replace(a,b)
 open('/home/claude/derech/dt/index.html','w',encoding='utf8').write(s)
 print('built',len(out))
+import shutil
+for f in ('icon.svg','icon.png'): shutil.copy('/home/claude/derech/pub/'+f,'/home/claude/derech/dt/'+f); shutil.copy('/home/claude/derech/pub/'+f,'/home/claude/derech/'+f)

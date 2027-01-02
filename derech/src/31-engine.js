@@ -13,9 +13,10 @@ const ord = (o) => shuffle(o.map((_, i) => i));
 function newState(o) {
   const g = GRADES[o.grade] ? o.grade : 5, name = clean(o.name, 14) || "הילד";
   const old = (disk.get("zinuk-history") || []).find((x) => x.name === name), from = o.from || {};
-  return { id: Date.now().toString(36), date: Date.now(), grade: g, name, len: o.len || 50, list: (o.list || DEF[g]).filter((k) => TP[k]), screen: "run", plan: o.meet === false ? [{ k: "build" }] : [{ k: "meet" }], i: 0, r: {}, m: 0, ov: {}, base: from.base || {}, prev: from.prev || {}, tier: from.tier || {}, cur: curNew(from.cur), miss0: from.miss || {}, todo: (from.todo || []).filter((n) => N[n]), pr: null, mi: {}, how: {}, hi: o.hi || hiFor(name), brk: o.brk || null, mth: { ...from.mth }, re: {}, an: {}, hold: {}, log: [], from: from.date || null, set: { ...from.set }, build: null, t0: Date.now(), paused: null, begun: Date.now(), ended: null, foc: [], nl: [], end: null, solo: !!o.solo, only: !!o.only, used: o.used && o.used.length ? o.used : old ? old.plan.filter((x) => x.k === "it").map((x) => qKey(x.q)) : [], meet: Meet.fresh(name, o.solo, g) };
+  return { id: Date.now().toString(36), date: Date.now(), grade: g, name, len: o.len || 50, list: (o.list || DEF[g]).filter((k) => TP[k]), screen: "run", plan: o.meet === false ? [{ k: g >= 7 ? "choose" : "build" }] : [{ k: "meet" }], i: 0, r: {}, m: 0, ov: {}, base: from.base || {}, prev: from.prev || {}, tier: from.tier || {}, cur: curNew(from.cur), miss0: from.miss || {}, todo: (from.todo || []).filter((n) => N[n]), pr: null, mi: {}, how: {}, hi: o.hi || hiFor(name), brk: o.brk || null, mth: { ...from.mth }, re: {}, an: {}, hold: {}, log: [], from: from.date || null, set: { ...from.set }, build: null, t0: Date.now(), paused: null, begun: Date.now(), ended: null, foc: [], nl: [], end: null, solo: !!o.solo, only: !!o.only, used: o.used && o.used.length ? o.used : old ? old.plan.filter((x) => x.k === "it").map((x) => qKey(x.q)) : [], meet: Meet.fresh(name, o.solo, g) };
 }
-const qKey = (q) => [q.q, q.x || "", q.text || "", q.say || ""].join("|");
+/* מזהה של שאלה, כדי שלא תחזור. בשאלות השוואה ובשאלות עם ציור המספרים הם בתשובות או בציור */
+const qKey = (q) => [q.q, q.x || "", q.text || "", q.say || ""].join("|") + (q.pic && typeof q.pic === "object" ? JSON.stringify(q.pic) : "") + (q.t === "mc" && !q.x && !q.text && !q.say && !/[0-9A-Za-z]/.test(q.q) && q.o.filter((o) => !HEB.test(o)).length > 1 ? q.o.slice().sort().join("/") : "");
 const parseNum = (t) => { let x = String(t == null ? "" : t).replace(/[\s\u200e\u200f\u2066-\u2069]/g, ""); x = /^\d{1,3}(,\d{3})+$/.test(x) ? x.replace(/,/g, "") : x.replace(",", "."); x = x.replace(/^[−–]/, "-"); return /^-?(\d+(\.\d+)?|\.\d+)$/.test(x) ? Number(x) : null; };
 const joinW = (q, v) => v.map((i) => q.w[i]).join(" ");
 function right(q, r) { /* true, false, או null אם אין תשובה */
@@ -195,8 +196,9 @@ const below = (s, f, t = topicOf(f)) => famPre(t, f)[0] || null;
 function lower(s, f, t = topicOf(f)) { const p = below(s, f, t); if (!p) return false; s.ov[p] = "no"; if (!s.ov[f]) s.ov[f] = "no"; s.cur[t] = p; s.an[p] = s.i + 1; delete s.hold[p]; if (oneOf(s) === f) s.mi[s.m] = p; s.log.push({ k: "fall", n: p, i: s.i }); return true; }
 
 function follow(s) { /* מה הצעד הבא */
+  if (s.home) return hFollow(s);
   const st = s.plan[s.i]; s.plan.length = s.i + 1; const P1 = s.plan, menu = () => P1.push({ k: "choose" }), on = (t) => { if (!pushNext(s, t)) P1.push({ k: "end", t }); };
-  if (st.k === "meet") P1.push(s.only ? { k: "choose" } : { k: "build" });
+  if (st.k === "meet") if (s.only || s.grade >= 7) P1.push({ k: "choose" }); else P1.push({ k: "build" });
   else if (st.k === "build") menu();
   else if (st.k === "it" || st.k === "teach") on(st.t);
   else if (st.k === "end") { let c = 0; for (const x of P1) { if (x.k === "break") c = 0; if (x.k === "end" && !x.silent) c++; } if (c >= EVERY) P1.push({ k: "break" }); else menu(); }
@@ -219,7 +221,9 @@ const carry = (s) => ({ date: s.date, grade: s.grade, cur: s.cur, todo: s.todo, 
 const swap = (s, st, r, fix) => { if (st.k !== "it" || r.done || r.text || r.sel != null || (r.seq || []).length) return false; const ms = r.ms; s.plan.length = s.i; delete s.r[s.i]; if (fix) fix(); if (!pushNext(s, st.t)) s.plan.push({ k: "end", t: st.t }); s.r[s.i] = { ms }; return true; };
 const jump = (s, st, r) => { stamp(s); if (st.k === "it" && !r.done) r.skip = r.done = true; s.plan.length = s.i + 1; };
 
-function reduce(s, role, a) {
+/* בבית יש כמה פעולות משלו, וכל השאר זהה לשיעור */
+function reduce(s, role, a) { if (!s.home) return reduce0(s, role, a); if (hReduce(s, a)) return; const q = reduce0(s, role, a); hAfter(s, a); return q; }
+function reduce0(s, role, a) {
   if (s.screen === "lobby") return; const T = role === "h", st = s.plan[s.i], r = rec(s), run = s.screen === "run", at = a.i === s.i && run && !s.paused, it = st.k === "it", q = st.q;
   switch (a.type) {
     case "meet": if (run && st.k === "meet") Meet.reduce(s.meet, s.solo && (a.who === "h" || a.who === "g") ? a.who : role, a.a, s.solo); return;
