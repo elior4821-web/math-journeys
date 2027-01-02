@@ -1,0 +1,27 @@
+/* ---------- ציור המסך ---------- */
+const app = $("#app"); let lastKey = "", drawer = false;
+function render() {
+  const f = document.activeElement, keep = f && f.id && app.contains(f) && /^(TEXTAREA|INPUT)$/.test(f.tagName) ? { id: f.id, k: f.dataset.k, s: f.selectionStart, e: f.selectionEnd } : null;
+  let v, cls = "";
+  if (!mode) v = vHome(); else if (mode === "file") { v = vReport(); cls = "rep"; } else if (mode === "remote") { v = vRemote(); cls = S && S.screen === "report" ? "rep" : "phone"; }
+  else if (S.screen === "lobby") v = vLobbyDesk(); else { v = vKid(); cls = "desk"; }
+  const solo = mode === "desk" && S && (S.screen === "run" || S.screen === "report") && S.solo;
+  const off = mode === "desk" && S && S.screen === "run" && !S.solo && link !== "on" ? (far ? h("p.offl", { role: "status" }, "החיבור למורה נפל לרגע. אפשר להמשיך לענות, והתשובות יישלחו כשהוא יחזור.") : h("p.offl", { role: "status" }, "הפלאפון של המורה לא מחובר. אפשר להמשיך לענות. ", qrBtn("link"), " ", btn("להמשיך בלי פלאפון", () => tact({ type: "solo", v: true }), "link"))) : null;
+  if (link === "on") showQR = false;
+  const qrp = mode === "desk" && S && S.screen === "run" && link !== "on" && !far ? [S.solo && qrBtn("link"), qrPanel()] : [];
+  const dr = solo ? (S.screen === "report" ? h("div.drawer", {}, btn(drawer ? "להסתיר" : "למורה: הדוח", () => { drawer = !drawer; render(); }, "chip"), drawer && vReport()) : h("div.drawer", {}, btn(drawer ? "להסתיר" : "למורה", () => { drawer = !drawer; render(); }, "chip"), (drawer || needsT()) && vTeach())) : null;
+  app.className = cls; const arcLive = arc.i != null && S && S.i === arc.i;
+  app.replaceChildren(...[off, ...qrp, v, dr].filter(Boolean));
+  if (keep) { const n = document.getElementById(keep.id); if (n && n.dataset.k === keep.k) { n.focus({ preventScroll: true }); try { n.setSelectionRange(keep.s, keep.e); } catch {} } }
+  if (arc.i != null && !(arc.root && arc.root.isConnected) && !(S && S.paused && arcLive)) arcStop();
+  const key = S && S.plan ? S.screen + S.i + (S.plan[S.i].k === "meet" ? Meet.key(S.meet) : "") + (mode === "remote" ? !!S.r[S.i]?.done : "") : "home" + (S ? S.screen : ""); if (key !== lastKey) { lastKey = key; if (mode === "remote" && sheet !== "note" && sheet !== "foc") { if (sheet && !(sheet === "how" && howV && !howV.now && ["choose", "pick"].includes(S.plan[S.i].k))) { sheet = null; render(); } } scrollTo(0, 0); if ($("input.bx")) focusBox(); const a = $("#ans"); if (a && matchMedia("(pointer:fine)").matches) a.focus({ preventScroll: true }); }
+}
+const needsT = () => { const st = S.plan[S.i]; return st.k === "choose" || st.k === "teach" || (st.k === "it" && (st.q.t === "aloud" || st.q.t === "write")); };
+setInterval(() => { document.querySelectorAll("[data-rd]").forEach((e) => { e.textContent = mmss(rd0.ms + (rd0.t ? Date.now() - rd0.t : 0)); }); document.querySelectorAll("[data-until]").forEach((e) => { e.textContent = mmss(+e.dataset.until - Date.now()); }); document.querySelectorAll("[data-left]").forEach((e) => { e.textContent = tl(+e.dataset.left - Date.now()); }); }, 1000);
+addEventListener("hashchange", () => { const c = location.hash.slice(1); if (CODE.test(c) && mode !== "desk") openRemote(c); else if (FAR.test(c)) location.reload(); });
+(() => { const c = location.hash.slice(1); const o = disk.get("zinuk-active"); if (CODE.test(c)) openRemote(c); else if (FAR.test(c)) openFar(FAR.exec(c)[1]); else if (o && o.S && store.get("zinuk-tab") === o.code) openDesk(o); else render(); })();
+
+</script>
+</body>
+</html>
+

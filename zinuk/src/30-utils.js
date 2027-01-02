@@ -1,0 +1,34 @@
+/* ---------- משפחות הנושאים, מהקל לקשה ---------- */
+const FAMX = {
+  cnt: ["add10", "add20", "add", "place", "avert"], big: ["mulm", "mul1", "mul", "divm", "div1", "div", "mul21", "mul22", "divl", "order"],
+  frac: ["half", "frm", "frc", "frq", "frb", "fre", "fra", "frd", "frd2", "frx", "frxx"], dec: ["decm", "decc", "deca", "dec10", "decx"], pct: ["prc", "dsc", "grw"],
+  word: ["w0", "w1", "w2", "w3", "scl", "wq", "spd", "lnm", "lpr"], geo: ["shp", "angt", "per", "area", "tri", "trp", "cmp", "crc", "angv", "ang", "iso", "para", "pyt", "cong", "sim", "quadr"],
+  alg: ["sqr", "sgn", "subs", "like", "eqa", "dis", "eqb", "eqc", "lin", "sys", "exp", "sqe", "fac", "bin", "trin", "quad", "parab", "slp", "lne", "dst", "qmd", "cir", "lgm", "vec"],
+  data: ["chart", "avg", "med", "wavg", "sdv", "prb", "prb2", "prd", "cnd", "brn", "nrm"], sol3: ["solm", "sol", "net", "vol", "sur", "latr", "vcyl", "vpyr", "sp3", "vec"],
+  trig: ["pyt", "trg", "trs", "elv", "sinl", "cosl", "unt", "idn", "teq", "sp3"], seq: ["ari", "gse", "grw", "lgm"], calc: ["der", "ext", "inv", "tng", "chn", "itg", "dfi"],
+  eread: ["lcase", "lname", "let", "lhear", "dec1", "dec2", "s1", "flu5", "s2", "s3", "flu6", "s4", "s5", "s9", "s10"], eword: ["ear", "v1", "v2", "v3", "v7", "v4", "v5", "v9", "v10"],
+  egram: ["pron", "be", "ps", "pc", "past", "comp", "fut", "mod", "pcs", "con", "prf", "rel", "pas", "con2"], eord: ["ord"], talk: ["spk1", "spk2", "spk3"],
+  lang: Object.keys(N).filter((n) => N[n].s === "la"), heb: ["hflu", "h3", "h4", "h5", "h6", "h7", "h8", "h9"], wr: ["lwrite", "lw7", "lw8", "lw9"], rate: ["rt3", "rt4", "rt5", "rt6", "rt7", "rt9"]
+};
+/* ---------- עזרים ---------- */
+const $ = (s) => document.querySelector(s);
+function h(tag, props, ...kids) {
+  const [head, ...cls] = tag.split("."); const [name, id] = head.split("#");
+  const el = document.createElement(name || "div");
+  if (id) el.id = id; if (cls.length) el.className = cls.filter(Boolean).join(" ");
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v); else if (k === "value") el.value = v; else if (k === "svg") el.innerHTML = v; else el.setAttribute(k, v === true ? "" : v);
+  }
+  for (const k of kids.flat(9)) if (k != null && k !== false) el.append(k);
+  return el;
+}
+const mk = (area) => ({ get(k) { try { return JSON.parse(area().getItem(k)); } catch { return null; } }, set(k, v) { try { area().setItem(k, JSON.stringify(v)); return true; } catch { return false; } }, del(k) { try { area().removeItem(k); } catch {} } });
+const store = mk(() => sessionStorage), disk = mk(() => localStorage);
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const clean = (t, n = 40) => String(t == null ? "" : t).replace(/\s+/g, " ").trim().slice(0, n);
+const btn = (label, onclick, cls = "primary", props = {}) => h("button." + cls.split(" ").join("."), { onclick, type: "button", ...props }, label);
+const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clone = (x) => JSON.parse(JSON.stringify(x));
+
