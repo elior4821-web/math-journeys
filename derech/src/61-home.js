@@ -4,10 +4,14 @@ const oldR = () => { const has = (k) => { try { return Object.keys(localStorage)
 let copied = "", form = { name: "", grade: 5, list: null, len: 50, join: "", meet: true };
 function copyBtn(label, text, key, cls = "second") { return btn(copied === key ? "הועתק" : label, async () => { try { await navigator.clipboard.writeText(text()); } catch { const t = h("textarea", { value: text() }); document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); } copied = key; render(); setTimeout(() => { copied = ""; render(); }, 1800); }, cls); }
 const hist = () => { const L = disk.get("zinuk-history") || []; return L.length ? h("section", {}, h("h2", {}, "דוחות קודמים"), h("p.note", {}, "שמורים רק במכשיר הזה."), L.map((x) => h("div", {}, btn(`${x.name}, כיתה ${GRADES[x.grade]}, ${new Date(x.date).toLocaleDateString("he-IL")}`, () => { S = fixOld(clone(x)); if (S.screen !== "report") { S.screen = "report"; S.ended = S.ended || S.t0; } mode = "file"; render(); }, "link")))) : null; };
-function openDesk(old) { mode = "desk"; code = old ? old.code : newCode(); S = old ? fixOld(old.S) : lobby(); if (S.screen === "run" && !S.paused && Date.now() - (old.at || 0) > 60000) S.paused = Math.max(S.t0, old.at || S.t0); store.set("zinuk-tab", code); wake(); net.host(); render(); }
+function openDesk(old) { mode = "desk"; code = old ? old.code : newCode(); S = old ? fixOld(old.S) : lobby(); keptBy = (old && old.kept) || ""; if (S.screen === "run" && !S.paused && Date.now() - (old.at || 0) > 60000) S.paused = Math.max(S.t0, old.at || S.t0); store.set("zinuk-tab", code); wake(); net.host(); render(); }
 function openRemote(c) { code = c; mode = "remote"; const o = disk.get("zinuk-remote"); net.token = o && o.code === c ? o.token : newCode() + newCode(); disk.set("zinuk-remote", { code: c, token: net.token, zoom: !!(o && o.code === c && o.zoom) }); net.tries = 0; S = null; wake(); net.join(); render(); }
-let kidNew = "";
+let kidNew = "", gate = null;
+const kidDev = () => { const m = disk.get("derech-me"); return m && m.code && !disk.get("derech-kids") && !disk.get("zinuk-history") ? m : null; };
+const toPrac = (m) => { gate = null; history.replaceState(null, "", location.pathname + location.search + "#b=" + m.code); openHome(m.code); };
+const vGate = () => h("main.mid", {}, logo(".s"), h("h1", {}, `היי ${gate.name}!`), btn("לתרגול שלי", () => toPrac(gate)), btn("לדף של המורה", () => { gate = null; render(); }, "second"));
 function vHome() {
+  if (gate) return vGate();
   const act0 = disk.get("zinuk-active"), rem = disk.get("zinuk-remote"), phone = matchMedia("(pointer:coarse) and (max-width:700px)").matches, K = kidNames();
   const codeBox = h("details", {}, h("summary", {}, "להקליד קוד במקום לסרוק"), h("input#cd", { dir: "ltr", maxlength: 9, autocomplete: "off", "aria-label": "הקוד, שמונה תווים", value: form.join, oninput: (e) => (form.join = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "")) }), btn("להתחבר", () => { if (CODE.test(form.join)) location.hash = form.join; }, "second"));
   const near = h("section.way", {}, h("h2", {}, "ליד הילד"), phone ? [h("p", {}, "פותחים את הדף הזה במחשב של הילד, וסורקים עם המצלמה את הקוד שמופיע שם."), rem && !rem.zoom && btn("לחזור לשיעור האחרון", () => openRemote(rem.code), "second"), codeBox] : [h("p", {}, "זה המחשב שהילד יעבוד עליו. אחר כך סורקים עם הפלאפון."), btn("לפתוח שיעור", () => openDesk(null))]);
@@ -64,7 +68,7 @@ function vRemote() {
   if (S.screen === "lobby") return h("main", {}, h("h1", {}, "מי לומד עכשיו?"), vSetup(false), hist());
   return S.screen === "report" ? vReport() : vTeach();
 }
-function reset() { net.stop(); if (mode === "desk") delActive(); store.del("zinuk-tab"); S = null; mode = null; link = "off"; sheet = null; sure = ""; form.solo = false; if (location.hash) history.replaceState(null, "", location.pathname + location.search); render(); }
+function reset() { net.stop(); if (mode === "desk") delActive(); store.del("zinuk-tab"); S = null; mode = null; link = "off"; sheet = null; sure = ""; form.solo = false; if (location.hash) history.replaceState(null, "", location.pathname + location.search); gate = kidDev(); render(); }
 
 
 let ac = null;

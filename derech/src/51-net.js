@@ -97,10 +97,10 @@ const net = {
     const lost = (c) => { if (!live()) return; if (got) { if (this.conn === c) again(300); } else if (this.conn === c) { this.conn = null; next(); } };
     const onData = (c, m) => {
       if (!live() || !m || c !== this.conn) return; this.last = Date.now(); if (got && wsMsg(m, (x) => this.send(x))) return;
-      if (m.t === "who") { this.send({ t: "hello", token: this.token }); if (m.a) this.send({ t: "act", a: m.a }); return; }
+      if (m.t === "who") { keptTo = ""; this.send({ t: "hello", token: this.token }); if (m.a) this.send({ t: "act", a: m.a }); return; }
       if (m.t === "busy") { this.stop(); disk.del("zinuk-remote"); setLink("busy"); return; }
       if (m.t === "rec" && S && S.id === m.id && S.r) { kidLive.at = Date.now(); kidLive.hid = 0; S.r[m.i] = m.r; if (m.r && m.r.best) hiSave(S); if (!wsLive(m.i)) render(); return; } if (m.t === "live") { if (m.hid != null) kidLive.hid = m.hid ? Date.now() : 0; if (m.on) kidLive.at = Date.now(); return; }
-      if (m.t === "state") { if (!got) { got = true; clearTimeout(trial); this.relays.filter((r) => r !== c.relay).forEach((r) => r.end()); if (!c.direct && this.peer) { const p = this.peer; this.peer = null; p.destroy(); } } this.tries = 0; S = m.s; if (S.screen !== "lobby") { archive(); hiSave(S); if (S.screen === "report") { /* נשמר גם כאן */ } } if (link !== "on") setLink("on"); else render(); netFlush(); }
+      if (m.t === "state") { const first = !got; if (first) { got = true; clearTimeout(trial); this.relays.filter((r) => r !== c.relay).forEach((r) => r.end()); if (!c.direct && this.peer) { const p = this.peer; this.peer = null; p.destroy(); } } this.tries = 0; S = m.s; if (S.screen !== "lobby") { archive(); hiSave(S); if (S.screen === "report" && (first || keptTo !== S.id)) { keptTo = S.id; this.send({ t: "act", a: { type: "kept", id: S.id } }); } } if (link !== "on") setLink("on"); else render(); netFlush(); }
     };
     try {
       const p = this.peer = new Peer(PEER_OPTS);

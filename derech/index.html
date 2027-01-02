@@ -3032,6 +3032,7 @@ const diagOf = (st, r) => { const q = st.q; if (!q.diag || !r.done || right(q, r
 let queue = [];
 const netFlush = () => { const q = queue; queue = []; q.forEach((a) => net.send({ t: "act", a })); };
 function dispatch(role, a) {
+  if (a.type === "kept") return role === "h" ? kept(a.id) : undefined;
   if (role === "h" && a.type === "setup") { S = newState(a.o); commit(); return; }
   if (role === "h" && a.type === "lobby") { S = lobby(); delActive(); commit(); return; }
   const q = reduce(S, role, a); if (q === "quiet") { save(); if (a.type === "score") hiSave(S); if (role === "g") net.send({ t: "rec", i: S.i, r: S.r[S.i], id: S.id }); return; } commit();
@@ -3046,7 +3047,11 @@ function tact(a) {                                          /* המורה, מה�
 /* שתי לשוניות פתוחות: לשונית של שיעור ישן לא שומרת מעל שיעור חדש שעוד פתוח */
 function ownsActive() { const a = disk.get("zinuk-active"); return !a || a.code === code || !a.S || a.S.screen !== "run" || !S || !S.date || a.S.date <= S.date; }
 const delActive = () => { const a = disk.get("zinuk-active"); if (!a || a.code === code) disk.del("zinuk-active"); };
-function save() { if (mode === "home") return homeSave(); if (mode !== "desk" || !S || S.screen === "lobby") return; if (S.screen === "report" && !far) archive(); if (ownsActive()) disk.set("zinuk-active", { code, S, at: Date.now() }); }
+function save() { if (mode === "home") return homeSave(); if (mode !== "desk" || !S || S.screen === "lobby") return; if (S.screen === "report" && !far && (S.solo || keptBy !== S.id)) archive(); if (ownsActive()) disk.set("zinuk-active", { code, S, at: Date.now(), kept: keptBy }); }
+/* הדוח הגיע לפלאפון של המורה: לא משאירים אותו במחשב של הילד. במכשיר שיש בו את הרשימה של המורה הוא נשאר */
+let keptBy = "", keptTo = "";
+const teachDev = () => !!disk.get("derech-kids") || Cloud.me();
+function kept(id) { if (!S || S.id !== id || S.screen !== "report" || S.solo || teachDev()) return; keptBy = id; const L = (disk.get("zinuk-history") || []).filter((x) => x.id !== id); if (L.length) disk.set("zinuk-history", L); else disk.del("zinuk-history"); save(); }
 function commit() { save(); hiSave(S); if (mode === "home") return render(); net.send({ t: "state", s: S }); render(); }
 function archive() { if (!S || !S.id) return; Cloud.lesson(S); const L = (disk.get("zinuk-history") || []).filter((x) => x.id !== S.id); L.unshift(clone(S)); let k = 40; while (k > 1 && !disk.set("zinuk-history", L.slice(0, k))) k = Math.floor(k / 2); }
 /* ---------- החיבור לגוגל של המורה ----------
@@ -4309,10 +4314,10 @@ const net = {
     const lost = (c) => { if (!live()) return; if (got) { if (this.conn === c) again(300); } else if (this.conn === c) { this.conn = null; next(); } };
     const onData = (c, m) => {
       if (!live() || !m || c !== this.conn) return; this.last = Date.now(); if (got && wsMsg(m, (x) => this.send(x))) return;
-      if (m.t === "who") { this.send({ t: "hello", token: this.token }); if (m.a) this.send({ t: "act", a: m.a }); return; }
+      if (m.t === "who") { keptTo = ""; this.send({ t: "hello", token: this.token }); if (m.a) this.send({ t: "act", a: m.a }); return; }
       if (m.t === "busy") { this.stop(); disk.del("zinuk-remote"); setLink("busy"); return; }
       if (m.t === "rec" && S && S.id === m.id && S.r) { kidLive.at = Date.now(); kidLive.hid = 0; S.r[m.i] = m.r; if (m.r && m.r.best) hiSave(S); if (!wsLive(m.i)) render(); return; } if (m.t === "live") { if (m.hid != null) kidLive.hid = m.hid ? Date.now() : 0; if (m.on) kidLive.at = Date.now(); return; }
-      if (m.t === "state") { if (!got) { got = true; clearTimeout(trial); this.relays.filter((r) => r !== c.relay).forEach((r) => r.end()); if (!c.direct && this.peer) { const p = this.peer; this.peer = null; p.destroy(); } } this.tries = 0; S = m.s; if (S.screen !== "lobby") { archive(); hiSave(S); if (S.screen === "report") { /* נשמר גם כאן */ } } if (link !== "on") setLink("on"); else render(); netFlush(); }
+      if (m.t === "state") { const first = !got; if (first) { got = true; clearTimeout(trial); this.relays.filter((r) => r !== c.relay).forEach((r) => r.end()); if (!c.direct && this.peer) { const p = this.peer; this.peer = null; p.destroy(); } } this.tries = 0; S = m.s; if (S.screen !== "lobby") { archive(); hiSave(S); if (S.screen === "report" && (first || keptTo !== S.id)) { keptTo = S.id; this.send({ t: "act", a: { type: "kept", id: S.id } }); } } if (link !== "on") setLink("on"); else render(); netFlush(); }
     };
     try {
       const p = this.peer = new Peer(PEER_OPTS);
@@ -4587,10 +4592,14 @@ const oldR = () => { const has = (k) => { try { return Object.keys(localStorage)
 let copied = "", form = { name: "", grade: 5, list: null, len: 50, join: "", meet: true };
 function copyBtn(label, text, key, cls = "second") { return btn(copied === key ? "הועתק" : label, async () => { try { await navigator.clipboard.writeText(text()); } catch { const t = h("textarea", { value: text() }); document.body.append(t); t.select(); document.execCommand("copy"); t.remove(); } copied = key; render(); setTimeout(() => { copied = ""; render(); }, 1800); }, cls); }
 const hist = () => { const L = disk.get("zinuk-history") || []; return L.length ? h("section", {}, h("h2", {}, "דוחות קודמים"), h("p.note", {}, "שמורים רק במכשיר הזה."), L.map((x) => h("div", {}, btn(`${x.name}, כיתה ${GRADES[x.grade]}, ${new Date(x.date).toLocaleDateString("he-IL")}`, () => { S = fixOld(clone(x)); if (S.screen !== "report") { S.screen = "report"; S.ended = S.ended || S.t0; } mode = "file"; render(); }, "link")))) : null; };
-function openDesk(old) { mode = "desk"; code = old ? old.code : newCode(); S = old ? fixOld(old.S) : lobby(); if (S.screen === "run" && !S.paused && Date.now() - (old.at || 0) > 60000) S.paused = Math.max(S.t0, old.at || S.t0); store.set("zinuk-tab", code); wake(); net.host(); render(); }
+function openDesk(old) { mode = "desk"; code = old ? old.code : newCode(); S = old ? fixOld(old.S) : lobby(); keptBy = (old && old.kept) || ""; if (S.screen === "run" && !S.paused && Date.now() - (old.at || 0) > 60000) S.paused = Math.max(S.t0, old.at || S.t0); store.set("zinuk-tab", code); wake(); net.host(); render(); }
 function openRemote(c) { code = c; mode = "remote"; const o = disk.get("zinuk-remote"); net.token = o && o.code === c ? o.token : newCode() + newCode(); disk.set("zinuk-remote", { code: c, token: net.token, zoom: !!(o && o.code === c && o.zoom) }); net.tries = 0; S = null; wake(); net.join(); render(); }
-let kidNew = "";
+let kidNew = "", gate = null;
+const kidDev = () => { const m = disk.get("derech-me"); return m && m.code && !disk.get("derech-kids") && !disk.get("zinuk-history") ? m : null; };
+const toPrac = (m) => { gate = null; history.replaceState(null, "", location.pathname + location.search + "#b=" + m.code); openHome(m.code); };
+const vGate = () => h("main.mid", {}, logo(".s"), h("h1", {}, `היי ${gate.name}!`), btn("לתרגול שלי", () => toPrac(gate)), btn("לדף של המורה", () => { gate = null; render(); }, "second"));
 function vHome() {
+  if (gate) return vGate();
   const act0 = disk.get("zinuk-active"), rem = disk.get("zinuk-remote"), phone = matchMedia("(pointer:coarse) and (max-width:700px)").matches, K = kidNames();
   const codeBox = h("details", {}, h("summary", {}, "להקליד קוד במקום לסרוק"), h("input#cd", { dir: "ltr", maxlength: 9, autocomplete: "off", "aria-label": "הקוד, שמונה תווים", value: form.join, oninput: (e) => (form.join = e.target.value.toUpperCase().replace(/[^0-9A-Z]/g, "")) }), btn("להתחבר", () => { if (CODE.test(form.join)) location.hash = form.join; }, "second"));
   const near = h("section.way", {}, h("h2", {}, "ליד הילד"), phone ? [h("p", {}, "פותחים את הדף הזה במחשב של הילד, וסורקים עם המצלמה את הקוד שמופיע שם."), rem && !rem.zoom && btn("לחזור לשיעור האחרון", () => openRemote(rem.code), "second"), codeBox] : [h("p", {}, "זה המחשב שהילד יעבוד עליו. אחר כך סורקים עם הפלאפון."), btn("לפתוח שיעור", () => openDesk(null))]);
@@ -4647,7 +4656,7 @@ function vRemote() {
   if (S.screen === "lobby") return h("main", {}, h("h1", {}, "מי לומד עכשיו?"), vSetup(false), hist());
   return S.screen === "report" ? vReport() : vTeach();
 }
-function reset() { net.stop(); if (mode === "desk") delActive(); store.del("zinuk-tab"); S = null; mode = null; link = "off"; sheet = null; sure = ""; form.solo = false; if (location.hash) history.replaceState(null, "", location.pathname + location.search); render(); }
+function reset() { net.stop(); if (mode === "desk") delActive(); store.del("zinuk-tab"); S = null; mode = null; link = "off"; sheet = null; sure = ""; form.solo = false; if (location.hash) history.replaceState(null, "", location.pathname + location.search); gate = kidDev(); render(); }
 
 
 let ac = null;
@@ -5759,7 +5768,7 @@ function render() {
 const needsT = () => { const st = S.plan[S.i]; return st.k === "choose" || st.k === "teach" || (st.k === "it" && (st.q.t === "aloud" || st.q.t === "write")); };
 setInterval(() => { document.querySelectorAll("[data-rd]").forEach((e) => { e.textContent = mmss(rd0.ms + (rd0.t ? Date.now() - rd0.t : 0)); }); document.querySelectorAll("[data-until]").forEach((e) => { e.textContent = mmss(+e.dataset.until - Date.now()); }); document.querySelectorAll("[data-left]").forEach((e) => { e.textContent = tl(+e.dataset.left - Date.now()); }); }, 1000);
 addEventListener("hashchange", () => { const c = location.hash.slice(1); if (/^[brhkt]=/.test(c)) location.reload(); else if (CODE.test(c) && mode !== "desk") openRemote(c); else if (FAR.test(c)) location.reload(); });
-(() => { const c = location.hash.slice(1); const o = disk.get("zinuk-active"); const B = /^([bh])=([2-9A-HJKMNP-Z]{8})(?:\.([\w-]{20,200}))?(?:~(.+))?$/.exec(c), K1 = /^k=(.+)$/.exec(c), R1 = /^r=(.+)$/.exec(c), T1 = /^t=(.+)$/.exec(c); if (B) { if (B[3] && !Cloud.me()) disk.set("derech-cloud", { id: B[3] }); return B[1] === "h" ? openPar(B[2]) : openHome(B[2], B[4]); } if (K1) { const k = unzip(K1[1]); history.replaceState(null, "", location.pathname + location.search); if (k && k.id && k.key) { disk.set("derech-cloud", { id: k.id, key: k.key }); page = { k: "conn", just: 1 }; Cloud.pull(); } return render(); } if (T1) { const n = planTake(unzip(T1[1])); history.replaceState(null, "", location.pathname + location.search); page = n ? { k: "kid", name: n, got: 1 } : null; render(); if (Cloud.me()) Cloud.pull(); return; } if (R1) { const n = resTake(unzip(R1[1])); history.replaceState(null, "", location.pathname + location.search); page = n ? { k: "kid", name: n } : null; return render(); } const me = disk.get("derech-me"); if (!c && me && !disk.get("derech-kids") && !disk.get("zinuk-history")) return openHome(me.code); if (CODE.test(c)) openRemote(c); else if (FAR.test(c)) openFar(FAR.exec(c)[1]); else if (o && o.S && store.get("zinuk-tab") === o.code) openDesk(o); else { render(); if (Cloud.me()) Cloud.pull(); } })();
+(() => { const c = location.hash.slice(1); const o = disk.get("zinuk-active"); const B = /^([bh])=([2-9A-HJKMNP-Z]{8})(?:\.([\w-]{20,200}))?(?:~(.+))?$/.exec(c), K1 = /^k=(.+)$/.exec(c), R1 = /^r=(.+)$/.exec(c), T1 = /^t=(.+)$/.exec(c); if (B) { if (B[3] && !Cloud.me()) disk.set("derech-cloud", { id: B[3] }); return B[1] === "h" ? openPar(B[2]) : openHome(B[2], B[4]); } if (K1) { const k = unzip(K1[1]); history.replaceState(null, "", location.pathname + location.search); if (k && k.id && k.key) { disk.set("derech-cloud", { id: k.id, key: k.key }); page = { k: "conn", just: 1 }; Cloud.pull(); } return render(); } if (T1) { const n = planTake(unzip(T1[1])); history.replaceState(null, "", location.pathname + location.search); page = n ? { k: "kid", name: n, got: 1 } : null; render(); if (Cloud.me()) Cloud.pull(); return; } if (R1) { const n = resTake(unzip(R1[1])); history.replaceState(null, "", location.pathname + location.search); page = n ? { k: "kid", name: n } : null; return render(); } if (!c && !(o && o.S && store.get("zinuk-tab") === o.code)) { gate = kidDev(); if (gate) return render(); } if (CODE.test(c)) openRemote(c); else if (FAR.test(c)) openFar(FAR.exec(c)[1]); else if (o && o.S && store.get("zinuk-tab") === o.code) openDesk(o); else { render(); if (Cloud.me()) Cloud.pull(); } })();
 
 </script>
 </body>
