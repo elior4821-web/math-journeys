@@ -23,7 +23,7 @@ const stepLines = (p, mk) => { let k = 0; return p.x.map((x) => { const [n, e] =
 const cellDone = (v, cls = "") => h("b.bv" + cls, { dir: HEB.test(v) ? "rtl" : "ltr" }, lat(v));
 /* שורת שלב. s0 = now | ok | fix | bad | shown | wait */
 function stepRow(i, p, { s0 = "", lines, pic, why, small, extra, ask, head = true } = {}) {
-  return h("li.sr" + (s0 ? "." + s0 : "") + (small ? ".sm" : ""), { "aria-current": s0.startsWith("now") ? "step" : null }, h("span.sn", { "aria-hidden": "true" }, s0 === "ok" ? "✓" : i + 1), h("div.sb", {}, head && h("p.sd", {}, rich(p.d)), lines, pic && p.p ? picture(p.p) : ask && p.pb && picture(p.pb), why && p.y && h("p.sy", {}, h("b", {}, `${p.yl || "למה?"} `), rich(p.y)), extra));
+  return h("li.sr" + (s0 ? "." + s0 : "") + (small ? ".sm" : ""), { "aria-current": s0.startsWith("now") ? "step" : null }, h("span.sn", { "aria-hidden": "true" }, s0 === "ok" ? "✓" : i + 1), h("div.sb", {}, head && h("p.sd", {}, rich(p.d)), lines, (ask || (pic && p.un)) && p.pb ? picture(p.pb) : pic && p.p && maskPic(picture(p.p), p.p, p.hd), why && p.y && h("p.sy", {}, h("b", {}, `${p.yl || "למה?"} `), rich(p.y)), extra));
 }
 /* הדוגמה הפתורה: שלבים שנפתחו עד עכשיו */
 function showSteps(st, r) {
@@ -32,11 +32,19 @@ function showSteps(st, r) {
 }
 /* ציורים שבהם הילד עצמו סופר או קורא את המספר */
 const PCNT = new Set(["gs", "bc", "pg", "tb", "clk", "rul", "mny", "nl", "bar", "bars", "poly"]);
+/* רמז לא מגלה את התשובה: מספר שהילד עוד צריך למצוא מופיע בציור כסימן שאלה. מספרים שקוראים מהציור עצמו נשארים */
+const PREAD = new Set(["pv", "gs", "bc", "pg", "tb", "clk", "rul", "mny", "bar", "bars", "poly", "deg", "d66", "oc"]);
+function maskPic(e, p, hd) {
+  const k = typeof p === "object" ? Object.keys(p)[0] : ""; if (!hd || !hd.size || !k || PREAD.has(k) || p[k].keep || !e || !e.querySelectorAll) return e; const axis = k === "nl" ? INK : k === "ax" ? "#4C5F6A" : "";   /* המספרים שעל הצירים נשארים */
+  for (const t of e.querySelectorAll("text")) { if (axis && t.getAttribute("fill") === axis) continue; const a = t.textContent, b = a.replace(/\d+(\.\d+)?/g, (m) => (hd.has(+m) ? "?" : m)); if (a !== b) t.textContent = b; }
+  return e;
+}
 /* כשכמה שלבים או שורות מוצגים יחד, תוצאה שהילד עוד לא כתב לא מופיעה בהמשך. במקומה יש סימן שאלה, עד שהוא כותב משהו במשבצת שלה */
 function hideAns(st, L, B, more = []) {
-  const q = st.q, kn = new Set(more.map(Number)), pend = new Set(); for (const t of JSON.stringify([q.q, q.x, q.sq0, q.sx, ...[q.pic, q.spc].filter((y) => y && !Object.keys(y).some((z) => PCNT.has(z)))]).match(/\d+(\.\d+)?/g) || []) { kn.add(+t); for (const c of t) if (c !== ".") kn.add(+c); }
+  const q = st.q, kn = new Set(more.map(Number)), pend = new Set(), wait = new Set(); for (const t of JSON.stringify([q.q, q.x, q.sq0, q.sx, ...[q.pic, q.spc].filter((y) => y && !Object.keys(y).some((z) => PCNT.has(z)))]).match(/\d+(\.\d+)?/g) || []) { kn.add(+t); for (const c of t) if (c !== ".") kn.add(+c); }
+  for (const c of `${q.q || ""}${q.x || ""}`) { const i = "⁰¹²³⁴⁵⁶⁷⁸⁹".indexOf(c), j = "₀₁₂₃₄₅₆₇₈₉".indexOf(c); if (i >= 0) kn.add(i); if (j >= 0) kn.add(j); }
   const cov = (t) => String(t).replace(/\d+(\.\d+)?/g, (m) => (pend.has(+m) && !kn.has(+m) ? "?" : m));
-  return L.map((p, i) => { let k = 0; const d = cov(p.d), x = p.x.map((t) => t.split(/(\[[^\]]+\])/).map((z) => { if (z[0] !== "[") return cov(z); const a = z.slice(1, -1).split("|")[0], v = ((B || [])[i] || [])[k++], n = parseNum(a); if (n != null && String(v ?? "").trim() === "") pend.add(Math.abs(n)); return z; }).join("")); return { ...p, d, x }; });
+  return L.map((p, i) => { let k = 0, un = false; const d = cov(p.d), x = p.x.map((t) => t.split(/(\[[^\]]+\])/).map((z) => { if (z[0] !== "[") return cov(z); const a = z.slice(1, -1).split("|")[0], v = ((B || [])[i] || [])[k++], n = parseNum(a); if (!okBlank(z.slice(1, -1), v)) { un = true; if (n != null) wait.add(Math.abs(n)); } if (n != null && String(v ?? "").trim() === "") pend.add(Math.abs(n)); return z; }).join("")), vis = new Set((d + " " + x.join(" ").replace(/\[[^\]]*\]/g, " ")).match(/\d+(\.\d+)?/g)?.map(Number) || []), hd = new Set([...wait].filter((v) => !kn.has(v) && !vis.has(v))), y = p.y && hd.size ? p.y.replace(/\d+(\.\d+)?/g, (m) => (hd.has(+m) ? "?" : m)) : p.y; return { ...p, d, x, y, hd, un }; });
 }
 const kbBtn = (id) => h("button.chip.neg", { type: "button", tabindex: -1, "aria-label": "מינוס", onclick: () => { const e = document.getElementById(id); if (e) { e.value = /^[-−]/.test(e.value) ? e.value.slice(1) : "-" + e.value; e.dispatchEvent(new Event("input", { bubbles: true })); e.focus(); } } }, "−");
 /* משבצת לכתיבה. אצל המורה (look) רואים את מה שהילד כותב, באותו מקום בדיוק */
