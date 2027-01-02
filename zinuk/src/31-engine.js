@@ -13,7 +13,7 @@ const ord = (o) => shuffle(o.map((_, i) => i));
 function newState(o) {
   const g = GRADES[o.grade] ? o.grade : 5, name = clean(o.name, 14) || "הילד";
   const old = (disk.get("zinuk-history") || []).find((x) => x.name === name), from = o.from || {};
-  return { id: Date.now().toString(36), date: Date.now(), grade: g, name, len: o.len || 50, list: (o.list || DEF[g]).filter((k) => TP[k]), screen: "run", plan: o.meet === false ? [{ k: "build" }] : [{ k: "meet" }], i: 0, r: {}, m: 0, ov: {}, base: from.base || {}, prev: from.prev || {}, tier: from.tier || {}, cur: curNew(from.cur), miss0: from.miss || {}, todo: (from.todo || []).filter((n) => N[n]), pr: null, mi: {}, how: {}, mth: { ...from.mth }, re: {}, an: {}, hold: {}, log: [], from: from.date || null, set: { ...from.set }, build: null, t0: Date.now(), paused: null, begun: Date.now(), ended: null, foc: [], nl: [], end: null, solo: !!o.solo, only: !!o.only, used: o.used && o.used.length ? o.used : old ? old.plan.filter((x) => x.k === "it").map((x) => qKey(x.q)) : [], meet: Meet.fresh(name, o.solo, g) };
+  return { id: Date.now().toString(36), date: Date.now(), grade: g, name, len: o.len || 50, list: (o.list || DEF[g]).filter((k) => TP[k]), screen: "run", plan: o.meet === false ? [{ k: "build" }] : [{ k: "meet" }], i: 0, r: {}, m: 0, ov: {}, base: from.base || {}, prev: from.prev || {}, tier: from.tier || {}, cur: curNew(from.cur), miss0: from.miss || {}, todo: (from.todo || []).filter((n) => N[n]), pr: null, mi: {}, how: {}, hi: o.hi || hiFor(name), brk: o.brk || null, mth: { ...from.mth }, re: {}, an: {}, hold: {}, log: [], from: from.date || null, set: { ...from.set }, build: null, t0: Date.now(), paused: null, begun: Date.now(), ended: null, foc: [], nl: [], end: null, solo: !!o.solo, only: !!o.only, used: o.used && o.used.length ? o.used : old ? old.plan.filter((x) => x.k === "it").map((x) => qKey(x.q)) : [], meet: Meet.fresh(name, o.solo, g) };
 }
 const qKey = (q) => [q.q, q.x || "", q.text || "", q.say || ""].join("|");
 const parseNum = (t) => { let x = String(t == null ? "" : t).replace(/[\s\u200e\u200f\u2066-\u2069]/g, ""); x = /^\d{1,3}(,\d{3})+$/.test(x) ? x.replace(/,/g, "") : x.replace(",", "."); x = x.replace(/^[−–]/, "-"); return /^-?(\d+(\.\d+)?|\.\d+)$/.test(x) ? Number(x) : null; };
@@ -206,7 +206,7 @@ function follow(s) { /* מה הצעד הבא */
 function begin(s, v) { if (!v || !TP[v.t]) { s.plan.push({ k: "choose" }); return; } s.m = s.plan.length; s.pr = null; let n = v.n && N[v.n] && famOf(v.t).has(v.n) ? v.n : null; if (!n && v.how && v.how.g !== "chk") n = targetOf(s, v.t); if (v.how) { s.how[s.m] = { g: v.how.g === "show" ? "with" : v.how.g, ty: v.how.ty || "calc", c: v.how.c || null }; if (v.mt && MTH[n || ""]) s.mth[n] = v.mt; } s.mi[s.m] = n; if (n && TP[v.t].s !== "he") { s.cur[v.t] = n; s.an[n] = s.plan.length; delete s.hold[n]; } if (v.how && v.how.g === "show" && n) { s.plan.push({ k: "teach", t: v.t, n, m: s.m, q: pickQ(s, n), mt: mthOf(s, n) }); return; } if (!pushNext(s, v.t)) s.plan.push({ k: "end", t: v.t, cut: true }); }
 function stamp(s) { const r = rec(s); if (s.t0 != null) { r.ms = (r.ms || 0) + Math.max(0, (s.paused || Date.now()) - s.t0); if (s.paused) r.rest = (r.rest || 0) + (Date.now() - s.paused); } s.t0 = Date.now(); s.paused = null; }
 const nowMs = (s) => (rec(s).ms || 0) + Math.max(0, (s.paused || Date.now()) - s.t0);
-function enter(s) { const st = s.plan[s.i]; if (st && st.k === "break") rec(s).until = Date.now() + BREAK_MS; }
+function enter(s) { const st = s.plan[s.i]; if (st && st.k === "break") rec(s).until = Date.now() + (st.ms || s.brk || BREAK_MS); }
 function advance(s) { stamp(s); follow(s); s.i++; enter(s); }
 function finish(s) { if (s.screen === "report") return; if (s.plan[s.i] && rec(s).ms == null) stamp(s); s.ended = Date.now(); s.screen = "report"; }
 /* הסבר אחרי תשובה: רק במתמטיקה, ולא ברמות הבסיסיות. בטעימה תמיד */
@@ -243,6 +243,7 @@ function reduce(s, role, a) {
     case "go": if (!at) return; if (it) { if (r.done && (T || s.solo || a.alone)) advance(s); return; } if (st.k === "end") advance(s); return;
     case "pick": if (at && st.k === "pick" && choicesOf(s).includes(a.v)) { r.v = { t: a.v }; advance(s); } return;
     case "resume": if (at && st.k === "break") advance(s); return;
+    case "duo": { if (st.k !== "break" || !run) return; if (a.op === "new" && ARC[a.k] && ARC[a.k].duo) { r.duo = duoNew(a.k, r.duo); r.game = a.k; } else if (a.op === "quit") delete r.duo; else if (a.op === "put") duoPut(r.duo, T || (a.as === "h" && link !== "on") ? "h" : "g", a.v); return; }
     case "score": if (it || st.k !== "break") return; r.game = a.game; (r.best = r.best || {})[a.game] = Math.max((r.best || {})[a.game] || 0, +a.v || 0); return "quiet";
     case "away": if (run) r.away = (r.away || 0) + (+a.ms || 0); return "quiet";
   }
@@ -274,7 +275,7 @@ function reduce(s, role, a) {
     case "refix": if (at && st.g === "own" && r.done) { r.done = false; r.tries = (r.tries || 0) + 1; r.mk = r.bk; } return;
     case "taught": if (at && st.k === "teach") { s.an[st.n] = s.i + 1; (s.tb = s.tb || {})[st.n] = s.i + 1; s.log.push({ k: "teach", n: st.n, i: s.i }); advance(s); } return;
     case "skip": if (!at) return; if (it) { if (!r.done) r.skip = r.done = true; advance(s); } else if (st.k === "pick") { r.v = { t: choicesOf(s)[0] }; r.byT = true; advance(s); } else if (st.k === "build") { s.build = "ball"; advance(s); } else if (st.k !== "choose") advance(s); return;
-    case "break": if (!run || st.k === "break" || st.k === "meet") return; { const back = it || st.k === "teach" ? { t: st.t } : null; jump(s, st, r); s.plan.push({ k: "break", back, byT: true }); s.i++; enter(s); } return;
+    case "break": if (!run || st.k === "break" || st.k === "meet") return; { const back = it || st.k === "teach" ? { t: st.t } : null; jump(s, st, r); s.plan.push({ k: "break", back, byT: true, ms: a.ms }); s.i++; enter(s); } return;
     case "endT": if (!run || !(it || st.k === "teach")) return; jump(s, st, r); s.plan.push({ k: "end", t: st.t, cut: true }); s.i++; return;
     case "goto": if (!run || st.k === "meet") return; if (st.k === "choose" || st.k === "pick") { r.v = a.v; r.byT = true; advance(s); return; } jump(s, st, r); if ((it || st.k === "teach") && st.t) s.plan.push({ k: "end", t: st.t, cut: true, silent: true }), s.i++, rec(s).ms = 0; begin(s, a.v); s.i++; enter(s); return;
     case "more": if (st.k === "break") r.until = Math.max(r.until || 0, Date.now()) + 60000; return;

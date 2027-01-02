@@ -99,8 +99,8 @@ const net = {
       if (!live() || !m || c !== this.conn) return; this.last = Date.now();
       if (m.t === "who") { this.send({ t: "hello", token: this.token }); if (m.a) this.send({ t: "act", a: m.a }); return; }
       if (m.t === "busy") { this.stop(); disk.del("zinuk-remote"); setLink("busy"); return; }
-      if (m.t === "rec" && S && S.id === m.id && S.r) { kidLive.at = Date.now(); kidLive.hid = 0; S.r[m.i] = m.r; render(); return; } if (m.t === "live") { if (m.hid != null) kidLive.hid = m.hid ? Date.now() : 0; if (m.on) kidLive.at = Date.now(); return; }
-      if (m.t === "state") { if (!got) { got = true; clearTimeout(trial); this.relays.filter((r) => r !== c.relay).forEach((r) => r.end()); if (!c.direct && this.peer) { const p = this.peer; this.peer = null; p.destroy(); } } this.tries = 0; S = m.s; if (S.screen !== "lobby") { archive(); if (S.screen === "report") { /* נשמר גם כאן */ } } if (link !== "on") setLink("on"); else render(); netFlush(); }
+      if (m.t === "rec" && S && S.id === m.id && S.r) { kidLive.at = Date.now(); kidLive.hid = 0; S.r[m.i] = m.r; if (m.r && m.r.best) hiSave(S); render(); return; } if (m.t === "live") { if (m.hid != null) kidLive.hid = m.hid ? Date.now() : 0; if (m.on) kidLive.at = Date.now(); return; }
+      if (m.t === "state") { if (!got) { got = true; clearTimeout(trial); this.relays.filter((r) => r !== c.relay).forEach((r) => r.end()); if (!c.direct && this.peer) { const p = this.peer; this.peer = null; p.destroy(); } } this.tries = 0; S = m.s; if (S.screen !== "lobby") { archive(); hiSave(S); if (S.screen === "report") { /* נשמר גם כאן */ } } if (link !== "on") setLink("on"); else render(); netFlush(); }
     };
     try {
       const p = this.peer = new Peer(PEER_OPTS);

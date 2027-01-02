@@ -4,7 +4,7 @@ const netFlush = () => { const q = queue; queue = []; q.forEach((a) => net.send(
 function dispatch(role, a) {
   if (role === "h" && a.type === "setup") { S = newState(a.o); commit(); return; }
   if (role === "h" && a.type === "lobby") { S = lobby(); delActive(); commit(); return; }
-  const q = reduce(S, role, a); if (q === "quiet") { save(); if (role === "g") net.send({ t: "rec", i: S.i, r: S.r[S.i], id: S.id }); return; } commit();
+  const q = reduce(S, role, a); if (q === "quiet") { save(); if (a.type === "score") hiSave(S); if (role === "g") net.send({ t: "rec", i: S.i, r: S.r[S.i], id: S.id }); return; } commit();
 }
 const act = (a) => dispatch("g", a);                         /* הילד, במחשב */
 function tact(a) {                                          /* המורה, מהפלאפון או מהמגירה שבמחשב */
@@ -17,6 +17,6 @@ function tact(a) {                                          /* המורה, מה�
 function ownsActive() { const a = disk.get("zinuk-active"); return !a || a.code === code || !a.S || a.S.screen !== "run" || !S || !S.date || a.S.date <= S.date; }
 const delActive = () => { const a = disk.get("zinuk-active"); if (!a || a.code === code) disk.del("zinuk-active"); };
 function save() { if (mode !== "desk" || !S || S.screen === "lobby") return; if (S.screen === "report" && !far) archive(); if (ownsActive()) disk.set("zinuk-active", { code, S, at: Date.now() }); }
-function commit() { save(); net.send({ t: "state", s: S }); render(); }
+function commit() { save(); hiSave(S); net.send({ t: "state", s: S }); render(); }
 function archive() { if (!S || !S.id) return; const L = (disk.get("zinuk-history") || []).filter((x) => x.id !== S.id); L.unshift(clone(S)); let k = 40; while (k > 1 && !disk.set("zinuk-history", L.slice(0, k))) k = Math.floor(k / 2); }
 
