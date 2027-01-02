@@ -13,7 +13,7 @@ const ord = (o) => shuffle(o.map((_, i) => i));
 function newState(o) {
   const g = GRADES[o.grade] ? o.grade : 5, name = clean(o.name, 14) || "הילד";
   const old = (disk.get("zinuk-history") || []).find((x) => x.name === name), from = o.from || {};
-  return { id: Date.now().toString(36), date: Date.now(), grade: g, name, len: o.len || 50, list: (o.list || DEF[g]).filter((k) => TP[k]), screen: "run", plan: o.meet === false ? [{ k: g >= 7 ? "choose" : "build" }] : [{ k: "meet" }], i: 0, r: {}, m: 0, ov: {}, base: from.base || {}, prev: from.prev || {}, tier: from.tier || {}, cur: curNew(from.cur), miss0: from.miss || {}, todo: (from.todo || []).filter((n) => N[n]), pr: null, mi: {}, how: {}, hi: o.hi || hiFor(name), brk: o.brk || null, mth: { ...from.mth }, re: {}, an: {}, hold: {}, log: [], from: from.date || null, set: { ...from.set }, build: null, t0: Date.now(), paused: null, begun: Date.now(), ended: null, foc: [], nl: [], end: null, solo: !!o.solo, only: !!o.only, ...(o.pl && o.pl.length ? { pl: o.pl, pi: 0, pa: Date.now(), pt: {} } : {}), used: o.used && o.used.length ? o.used : old ? old.plan.filter((x) => x.k === "it").map((x) => qKey(x.q)) : [], meet: Meet.fresh(name, o.solo, g) };
+  return { id: Date.now().toString(36), date: Date.now(), grade: g, name, len: o.len || 50, list: (o.list || DEF[g]).filter((k) => TP[k]), screen: "run", plan: o.meet === false ? [{ k: g >= 7 ? "choose" : "build" }] : [{ k: "meet" }], i: 0, r: {}, m: 0, ov: {}, base: from.base || {}, prev: from.prev || {}, tier: from.tier || {}, cur: curNew(from.cur), miss0: from.miss || {}, todo: (from.todo || []).filter((n) => N[n]), pr: null, mi: {}, how: {}, hi: o.hi || hiFor(name), brk: o.brk || null, mth: { ...from.mth }, re: {}, an: {}, hold: {}, log: [], from: from.date || null, set: { ...from.set }, build: null, t0: Date.now(), paused: null, begun: Date.now(), ended: null, foc: [], nl: [], end: null, solo: !!o.solo, only: !!o.only, ...(o.pl && o.pl.length ? { pl: o.pl, pi: 0, pa: Date.now(), pt: {} } : {}), utx: Array.isArray(o.utx) ? o.utx.map(String).slice(0, 200) : [], used: o.used && o.used.length ? o.used : old ? old.plan.filter((x) => x.k === "it").map((x) => qKey(x.q)) : [], meet: Meet.fresh(name, o.solo, g) };
 }
 /* מזהה של שאלה, כדי שלא תחזור. בשאלות השוואה ובשאלות עם ציור המספרים הם בתשובות או בציור */
 const qKey = (q) => [q.q, q.x || "", q.text || "", q.say || ""].join("|") + (q.pic && typeof q.pic === "object" ? JSON.stringify(q.pic) : "") + (q.t === "mc" && !q.x && !q.text && !q.say && !/[0-9A-Za-z]/.test(q.q) && q.o.filter((o) => !HEB.test(o)).length > 1 ? q.o.slice().sort().join("/") : q.t === "mc" && !q.x && !q.text && !q.say && !q.tx ? "|" + q.o[0] : "");
@@ -37,6 +37,8 @@ function verdict(st, r) {
 }
 const GOOD = (v) => v === "ok" || v === "great", FAIL = (v) => v === "bad" || v === "hard";
 const itemsOf = (s, f) => s.plan.map((st, i) => ({ st, i, r: s.r[i] || {} })).filter((x) => x.st.k === "it" && f(x.st));
+/* שם קצר לקטע קריאה, כדי לזכור מה הילד כבר קרא */
+const txKey = (q) => (q && (q.tx || (q.text ? "t" + hashT(String(q.text)) : null))), setKey = (L) => txKey(L[0]) || "t" + hashT(String(L[0].q));
 const setOf = (s, n) => N[n].sets[s.set[n]] || N[n].sets[0];
 /* האם הילד שולט בנושא: תשובה אחת עם הסבר משכנע, או שתיים נכונות. ov = מה שהמורה קבע, base = מהשיעור הקודם, re = נבדק מחדש אחרי עלייה */
 function status(s, n) {
@@ -99,9 +101,11 @@ const howOf = (s) => (s.how || {})[s.m] || { g: "chk" }, mthOf = (s, n) => (MTH[
 /* הנושא המדויק: מה שבאימון, אחר כך מה שנפל, ואחר כך מה שאמורים לדעת עכשיו */
 const targetOf = (s, t) => { const L = startsOf(s, t); return s.cur[t] || L.find((n) => status(s, n) === "no") || L.find((n) => status(s, n) !== "ok") || L[L.length - 1] || [...famOf(t)][0]; };
 const stC = new Map();
+/* השלבים נבנים בכל מכשיר בנפרד. ההגרלה נקבעת לפי השאלה עצמה, ולכן המורה והילד רואים בדיוק אותן אפשרויות */
+const seedF = (t, f) => { let a = hashT(t); const o = Math.random; Math.random = () => { a = (a + 0x6D2B79F5) | 0; let x = Math.imul(a ^ (a >>> 15), 1 | a); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; }; try { return f(); } finally { Math.random = o; } };
 function stepsOf(st) {
-  if (!st || !STP[st.n] || !st.q || st.er) return null; const q = st.q, k = [st.n, st.mt || "", q.sx || "", qKey(q), q.pic ? JSON.stringify(q.pic) : ""].join("|");
-  if (!stC.has(k)) { let L = null; try { L = STP[st.n](q.sx ? { ...q, x: q.sx } : q, st.mt); } catch {} if (L && q.so) L = [sx("איזה תרגיל מתאים לסיפור?", `[${q.so.join("|")}]`, q.sy, null, ["כי יש שני מספרים, ותמיד מחברים", "כי המספר הראשון גדול יותר"]), ...L]; const same = q.pic && JSON.stringify(q.pic); if (L && same) L.forEach((p) => { if (p.p && JSON.stringify(p.p) === same) p.p = null; }); stC.set(k, L && L.length ? L : null); if (stC.size > 400) stC.delete(stC.keys().next().value); }
+  if (!st || !STP[st.n] || !st.q || st.er) return null; const q = st.q, k = JSON.stringify([st.n, st.mt || "", q]);
+  if (!stC.has(k)) { let L = null; try { L = seedF(k, () => STP[st.n](q.sx ? { ...q, x: q.sx } : q, st.mt)); } catch {} if (L && q.so) L = [sx("איזה תרגיל מתאים לסיפור?", `[${q.so.join("|")}]`, q.sy, null, ["כי יש שני מספרים, ותמיד מחברים", "כי המספר הראשון גדול יותר"]), ...L]; const same = q.pic && JSON.stringify(q.pic); if (L && same) L.forEach((p) => { if (p.p && JSON.stringify(p.p) === same) p.p = null; }); stC.set(k, L && L.length ? L : null); if (stC.size > 400) stC.delete(stC.keys().next().value); }
   return stC.get(k);
 }
 const blanks = (p) => p.x.flatMap((x) => [...x.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]));
@@ -140,7 +144,9 @@ function pickQ(s, n) {
   /* בלשון: קודם בלי מונחים. רק אחרי הצלחה שואלים עם המונח */
   const V = [...((s.re[n] == null && s.prev[n]) || []), ...X.map((x) => verdict(x.st, x.r)).filter(Boolean)], tm = !!D.tm && GOOD(V[V.length - 1]);
   if (D.gen) { const miss = missed(s, n); let q; for (let i = 0; i < 60; i++) { q = D.gen(k, { miss, tm }); if (!(i < 45 ? seen : last).has(qKey(q)) && !(i < 30 && q.t !== "aloud" && near.has(q.o ? q.o[0] : q.a) && !(q.t === "mc" && q.o.length < 4) && D.s !== "en")) break; } return clone(q); }
-  if (D.all) { if (s.set[n] == null) { const u = D.sets.findIndex((L) => L.every((q) => !s.used.includes(qKey(q)))); s.set[n] = u >= 0 ? u : R(0, D.sets.length - 1); } const Q = D.sets[s.set[n]]; return clone(Q[(k + (s.prev[n] || []).length) % Q.length]); }
+  if (D.all) {
+    const ids = () => [s.set[n], ...((s.sx || {})[n] || [])], next = () => { const was = ids(), A = D.sets.map((_, i) => i).filter((i) => !was.includes(i)), u = A.find((i) => !(s.utx || []).includes(setKey(D.sets[i])) && D.sets[i].some((q) => !s.used.includes(qKey(q)))); return u != null ? u : A.length ? P(A) : R(0, D.sets.length - 1); };
+    if (s.set[n] == null) s.set[n] = next(); let d = k + (s.prev[n] || []).length, j = 0, L = ids(); while (d >= D.sets[L[j]].length) { d -= D.sets[L[j]].length; if (++j >= L.length) { s.sx = s.sx || {}; (s.sx[n] = s.sx[n] || []).push(next()); L = ids(); } } return clone(D.sets[L[j]][d]); }
   const I = D.tm ? D.I.filter((q) => !!q.tm === tm) : D.I, free = I.filter((q) => !seen.has(qKey(q))), fresh = free.filter((q) => !s.used.includes(qKey(q))), rest = I.filter((q) => !last.has(qKey(q)));
   return clone((D.seq ? (a) => a[0] : P)(fresh.length ? fresh : free.length ? free : rest.length ? rest : I));
 }
@@ -150,7 +156,7 @@ function pickS(s, n) { let q = pickQ(s, n); for (let i = 0; i < 24 && STP[n] && 
 function missed(s, n) { const M = new Set(s.miss0[n] || []); itemsOf(s, (st) => st.n === n && st.q.L).filter((x) => x.r.done && x.r.miss).forEach((x) => x.st.q.L.forEach((l) => (x.r.miss.includes(l) ? M.add(l) : M.delete(l)))); return [...M]; }
 const known = (s, n) => { const K = new Set(), m = new Set(missed(s, n)); itemsOf(s, (st) => st.n === n && st.q.L).filter((x) => x.r.miss).forEach((x) => x.st.q.L.forEach((l) => !m.has(l) && K.add(l))); return [...K]; };
 function push(s, t, n, x = {}) {
-  const H0 = howOf(s), l = s.plan[s.plan.length - 1]; let q = l && l.er && l.n === n && l.m === s.m ? l.q0 : (["with", "own"].includes(H0.g) && !x.pr && !x.win ? pickS : pickQ)(s, n); const st = { k: "it", t, n, m: s.m, q, ...x };
+  const H0 = howOf(s), l = s.plan[s.plan.length - 1]; let q = l && l.er && l.n === n && l.m === s.m ? l.q0 : (["with", "own"].includes(H0.g) && !x.pr && !x.win ? pickS : pickQ)(s, n); if (s.home && q.t === "aloud") { q = { ...q, t: "write", wk: 1 }; delete q.op; } const st = { k: "it", t, n, m: s.m, q, ...x };
   if (H0.g !== "chk" && !x.pr && !x.win) {
     const k = itemsOf(s, (y) => y.m === s.m && y.n === n && !y.er).length, ty = H0.ty === "mix" ? ["calc", "word", "err"][k % 3] : H0.ty || "calc";
     /* ביקשו סיפור או ״למצוא את הטעות״, ולא כל תרגיל מתאים לזה: מחפשים אחד שמתאים */

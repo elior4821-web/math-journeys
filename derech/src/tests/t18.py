@@ -10,14 +10,17 @@ try:
         g=b.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',**k).new_page();g.set_default_timeout(9000);g.on('pageerror',lambda e:er.append(str(e)[:400]));return g
     U='http://127.0.0.1:8273/';T=dev(390,800,device_scale_factor=2);K=dev(1100,800);B=lambda g,n,e=False:g.get_by_role('button',name=n,exact=e).first.click();W=lambda ms=200:T.wait_for_timeout(ms)
     K.goto(U);B(K,'לפתוח שיעור',True);T.goto(U+'#'+K.locator('.code b').inner_text().replace(' ',''));T.wait_for_selector('#nm');T.evaluate('(g)=>tact({type:"setup",o:{name:"נועם",grade:g,len:50,meet:false,list:DEF[g]}})',gr);K.wait_for_function('S&&S.screen==="run"');K.evaluate('S.build="ball";S.plan=[{k:"choose"}];S.i=0;commit()');T.wait_for_function('S.plan[0].k==="choose"')
+    def same(t):
+        q='JSON.stringify(stepsOf(S.plan[S.i]))';T.wait_for_function('(i)=>S.i===i',arg=K.evaluate('S.i'));x,y=T.evaluate(q),K.evaluate(q)
+        if x!=y: bad.append(t+' steps differ')
     FILL='(()=>{const st=S.plan[S.i],r=S.r[S.i]||{},i=r.at||0,L=stepsOf(st);mine();blanks(L[i]).forEach((a,k)=>setCell(i,k,a.split("|")[0]));clearTimeout(draftT);send("draft",{b:local.b});render()})()'
     for j,n in enumerate(nodes):
         T.evaluate('(n)=>{openHow(topicOf(n),n);howV.g="show";render()}',n);W(100)
         if j==0:T.screenshot(path='/tmp/r0.png',full_page=True)
-        B(T,'להתחיל',True);K.wait_for_function('S.plan[S.i].k==="teach"');L=K.evaluate('stepsOf(S.plan[S.i]).length')
+        B(T,'להתחיל',True);K.wait_for_function('S.plan[S.i].k==="teach"');same(n+' show');L=K.evaluate('stepsOf(S.plan[S.i]).length')
         for i in range(L): T.get_by_role('button',name='לפתוח את השלב').first.click();W(80)
         W();T.screenshot(path=f'/tmp/r{j}a.png',full_page=True);K.screenshot(path=f'/tmp/r{j}ak.png',full_page=True)
-        B(T,'עכשיו פותרים ביחד');K.wait_for_function('S.plan[S.i].g==="with"');L=K.evaluate('stepsOf(S.plan[S.i]).length')
+        B(T,'עכשיו פותרים ביחד');K.wait_for_function('S.plan[S.i].g==="with"');same(n+' with');L=K.evaluate('stepsOf(S.plan[S.i]).length')
         for i in range(L):
             K.evaluate(FILL);W(120);
             if i==0:T.screenshot(path=f'/tmp/r{j}b.png',full_page=True)

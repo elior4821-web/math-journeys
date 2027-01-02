@@ -2,6 +2,8 @@
 const kidsRaw = () => disk.get("derech-kids") || {};
 const kidKey = (n) => clean(n, 14);
 const lessonsOf = (name) => (disk.get("zinuk-history") || []).filter((x) => x.name === name).sort((a, b) => b.date - a.date);
+/* קטעי קריאה שהילד כבר קרא, בשיעורים ובבית, כדי שלא יחזרו */
+const utxOf = (name) => [...new Set([...lessonsOf(name).flatMap((L) => (L.plan || []).filter((x) => x.k === "it").map((x) => txKey(x.q))), ...((kidsRaw()[name] || {}).htx || [])].filter(Boolean))];
 function kidNames() {
   const A = kidsRaw(), M = new Map(), add = (n, at) => { n = kidKey(n); if (n && n !== "הילד" && !(A[n] || {}).off) M.set(n, Math.max(M.get(n) || 0, at || 0)); };
   (disk.get("zinuk-history") || []).forEach((x) => add(x.name, x.date)); Object.keys(disk.get("zinuk-parents") || {}).forEach((n) => add(n, 1)); Object.entries(A).forEach(([n, k]) => add(n, k.at));

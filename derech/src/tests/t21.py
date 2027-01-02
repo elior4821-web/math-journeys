@@ -1,0 +1,24 @@
+# תרגול בבית בקריאה ובכתיבה: קטע שלם, שאלה פתוחה בכתב, ומה שהמורה רואה
+import subprocess,time,sys,json
+from playwright.sync_api import sync_playwright
+srv=subprocess.Popen(['python3','-m','http.server','8278','-d','/home/claude/derech/dt'],stdout=-3,stderr=-3);time.sleep(1);er=[];bad=[]
+def ck(n,ok,x=''): print('ok ' if ok else 'BAD',n,str(x)[:160]); (ok or bad.append(n))
+try:
+  with sync_playwright() as p:
+    b=p.chromium.launch();T=b.new_context(viewport={'width':390,'height':800},device_scale_factor=2,reduced_motion='reduce').new_page();T.set_default_timeout(6000);T.on('pageerror',lambda e:er.append(str(e)[:300]));T.goto('http://127.0.0.1:8278/')
+    T.fill('#kn','נועם');T.get_by_role('button',name='להוסיף').click();T.wait_for_timeout(100);T.evaluate('kidPut("נועם",{g:5,htx:["m5a"]});openPage({k:"hw",name:"נועם"})');T.evaluate('hwD={L:[hwRow("h5",{...kidOf("נועם"),mth:{}}),hwRow("lwrite",{...kidOf("נועם"),mth:{}})],tr:2,add:false,t:null};render()');T.wait_for_timeout(150);T.screenshot(path='/tmp/hw1.png',full_page=True)
+    ck('unread text first',T.evaluate('hwD.L[0].si[0]')==1,T.evaluate('JSON.stringify(hwD.L)'));T.get_by_role('button',name='לשמור ולהכין הודעה').click();T.wait_for_timeout(150);u=T.evaluate('homeUrl("נועם")');ck('assigned texts kept',T.evaluate('kidOf("נועם").htx.length')==3,T.evaluate('JSON.stringify(kidOf("נועם").htx)'))
+    K=b.new_context(viewport={'width':1100,'height':760},reduced_motion='reduce').new_page();K.set_default_timeout(6000);K.on('pageerror',lambda e:er.append('K '+str(e)[:300]));K.goto(u);K.wait_for_timeout(300);K.screenshot(path='/tmp/hw2.png');ck('home list',True,K.locator('.hwl').inner_text().replace('\n',' | '));K.get_by_role('button',name='מתחילים').click();n=0;seen=[]
+    for z in range(60):
+        K.wait_for_timeout(40);I=K.evaluate('(()=>{const st=S.plan[S.i],r=S.r[S.i]||{};return {k:st.k,n:st.n,t:st.q&&st.q.t,tx:st.q&&st.q.tx,q:st.q&&st.q.q,done:!!r.done,tries:r.tries||0,sim:!!st.sim}})()')
+        if I['k']=='hend':break
+        if I['done']: K.locator('#hnx').click();continue
+        if not seen or seen[-1]!=I['q']: seen.append(I['q'])
+        if I['sim']: bad.append('sim in reading')
+        if I['t']=='write': K.fill('#ans','כתבתי תשובה, כי ככה כתוב בקטע.');K.wait_for_timeout(50);K.screenshot(path=f"/tmp/hw-w{I['n']}.png",full_page=True);K.locator('#sub').click();continue
+        n+=0 if I['tries'] else 1;w=n%3==2;K.evaluate('(w)=>{const st=S.plan[S.i],r=S.r[S.i]||{};send("sel",{v:w?st.ord.find(x=>x!==0&&!(r.bx||[]).includes(x)):0})}',w);K.wait_for_timeout(30);K.locator('#sub').click()
+        if w and I['tries']: K.wait_for_timeout(60);K.screenshot(path='/tmp/hw-bad.png',full_page=True)
+    ck('whole text once',len(seen)==len(set(seen)),len(seen));K.wait_for_timeout(100);K.screenshot(path='/tmp/hw3.png');R=K.evaluate('JSON.stringify(hResult(S))');ck('written rows',sum(1 for x in json.loads(R)['L'] if x[4]==6)==2,[x[4] for x in json.loads(R)['L']]);print(K.locator('main').inner_text()[:300].replace('\n',' | '))
+    T.evaluate('(R)=>{resTake(JSON.parse(R));openPage({k:"kid",name:"נועם"})}',R);T.wait_for_timeout(200);T.evaluate('document.querySelectorAll("details").forEach(d=>d.open=true)');T.wait_for_timeout(150);T.screenshot(path='/tmp/hw4.png',full_page=True);ck('teacher sees the writing',T.locator('.ansl blockquote').count()==2,T.locator('.ansl li.w').first.inner_text().replace('\n',' | '))
+    print('ERRORS',er);print('BAD',bad)
+finally: srv.kill()

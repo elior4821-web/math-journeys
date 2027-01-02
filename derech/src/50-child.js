@@ -25,7 +25,7 @@ function answer(st, r, look) {
 }
 const KIDWHY = new Set([...KID8, "pron", "be", "ps", "pc", "past", "comp", "ord"]);
 const qBody = (q) => [q.t === "order" && h("p.lead", {}, q.ld || "בונים את המשפט באנגלית:"), h("h1.ask", {}, rich(q.q)), q.pic && picture(q.pic), q.t === "aloud" ? q.x && words(q) : q.x && h(HEB.test(q.x) && / /.test(q.x) ? "p.big.sen" : "p.big", {}, expr(q.x))];
-const readBox = (q) => (q.tx ? h("article.text", {}, TX[q.tx].map((p) => h("p", {}, p))) : q.text ? h("article.text", { dir: "ltr", lang: "en" }, h("p", {}, q.text)) : null);
+const readBox = (q) => (q.tx ? h("article.text", {}, TX[q.tx].map((p) => (p.tb ? h("table.ttb", {}, h("thead", {}, h("tr", {}, p.tb[0].map((c) => h("th", { scope: "col" }, c)))), h("tbody", {}, p.tb.slice(1).map((r) => h("tr", {}, r.map((c, i) => h(i ? "td" : "th", i ? {} : { scope: "row" }, c)))))) : h("p", {}, p)))) : q.text ? h("article.text", { dir: "ltr", lang: "en" }, h("p", {}, q.text)) : null);
 const bar0 = () => { const st = S.plan[S.i]; return h("div.prog" + (isTeen(S) ? ".tn" : ""), {}, gainV(S, progress(S)), h("p.note", {}, mark(SCOL[N[st.n].s]), " ", st.win ? "אחרונה, וממשיכים" : howOf(S).g !== "chk" && N[st.n].s === "ma" ? N[st.n].t : kidT(S, st.t).t, cntOf(S) && h("b.cnt", {}, cntOf(S).c ? `תרגיל ${cntOf(S).k} מתוך ${cntOf(S).c}` : `תרגיל ${cntOf(S).k}`))); };
 /* דוגמה פתורה שהמורה מסביר ממנה */
 function exLines(st) {

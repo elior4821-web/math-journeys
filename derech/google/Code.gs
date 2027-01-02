@@ -120,10 +120,10 @@ function decide_(id, yes, note) {
   put_("book", b.i, [b.id, b.c, b.name, b.d, b.h, b.md === "z" ? "זום" : "פרונטלי", b.area, "מאושר", note || b.note, String(b.at), ev]); return Object.assign(b, { st: "מאושר" });
 }
 /* תוצאה מהבית */
-const RST = ["נכון בפעם הראשונה", "תיקן לבד", "לא הצליח, ראה פתרון", "תרגיל דומה, צעד אחרי צעד", "", "נתקע גם בתרגיל הדומה"];
+const RST = ["נכון בפעם הראשונה", "תיקן לבד", "לא הצליח, ראה פתרון", "תרגיל דומה, צעד אחרי צעד", "", "נתקע גם בתרגיל הדומה", "כתב תשובה, מחכה לקריאה"];
 function result_(k, R) {
   if (!R || R.v !== 1 || !Array.isArray(R.L) || R.L.length > 200) return { err: "bad" }; const id = "h" + String(R.id).slice(0, 20) + "_" + (Number(R.run) || 0), d = day_(R.end || Date.now()); if (rows_("raw").some((x) => x.r[0] === id)) return { ok: 1 };
-  const nm = R.nm || {}, M = R.L.filter((x) => x[4] !== 3 && x[4] !== 5), c = (s) => M.filter((x) => x[4] === s).length, tp = R.L.map((x) => nm[x[0]] || x[0]).filter((x, i, a) => a.indexOf(x) === i);
+  const nm = R.nm || {}, M = R.L.filter((x) => [3, 5, 6].indexOf(x[4]) < 0), c = (s) => M.filter((x) => x[4] === s).length, tp = R.L.map((x) => nm[x[0]] || x[0]).filter((x, i, a) => a.indexOf(x) === i);
   rawPut_(id, "res", k.id, JSON.stringify(R)); add_("home", [[id, d, k.name, tp.join(", "), M.length, c(0), c(1), c(2), (R.stuck || []).map((n) => nm[n] || n).join(", "), Math.max(1, Math.round((R.sec || 0) / 60)), k.id]]);
   add_("ans", R.L.map((x) => [id, d, k.name, "בית", nm[x[0]] || x[0], String(x[1]).slice(0, 300), String(x[3]).slice(0, 600), x[2], (RST[x[4]] || "") + (x[9] ? ", נפל בשלב " + x[9] : ""), x[6]])); return { ok: 1 };
 }
